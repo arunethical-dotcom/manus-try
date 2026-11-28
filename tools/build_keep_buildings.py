@@ -140,56 +140,61 @@ def bake_shadow(img, pos, name, apron=False):
     return {'image': 'res://art/game/keep/%s_shadow.png' % name, 'pos': [pos[0] - PL, pos[1]]}
 
 data = {}
-# ---------------------------------------------------------------- The Holdfast (v6 art: the user's redrawn quarters, joined)
-# v9: the user's flame-free quarters, registered by feature matching and joined on min-error cuts
-# (tools/holdfast_v9_register.py, tools/holdfast_v9_join.py)
-HF_SRC = 'art/source/keep/v8/holdfast_v9_src.png'
-hf = np.array(Image.open(os.path.join(ROOT, HF_SRC)).convert('RGBA'))
-hf[..., 3] = np.where(hf[..., 3] > 128, 255, 0)
-# Size: 1235 px wide (0.65 of the reference-render width, approved in review). Place: centred on the old Holdfast
-# footprint (x 2489), base line as low as the slot allows with the whole ground footprint clear of the ring wall.
-# Size matched to the interior (data/holdfast_gf.json): the ground floor measures 1536 px across its corner towers
-# (96 tiles), so the outside is drawn 1536 px wide too; same 16 px tile, same Kael, inside == outside.
-w = 1536; s = w / hf.shape[1]
-img = scaled(hf, w); h = img.shape[0]
-if 'v8/holdfast_v9' in HF_SRC and w == 1536:
-    import holdfast_v9_fixes; img = holdfast_v9_fixes.fix(img)
-ring = np.asarray(Image.open(os.path.join(ROOT, 'art/source/walls/ring_world_v2.png')))[..., 3] > 0
-ringd = cv2.dilate(ring.astype(np.uint8), np.ones((17, 17), np.uint8)) > 0
-yy, xx = np.indices((h, w))
-TOP = round(h * 0.60)                                     # front range + corner-tower bases stand on the ground
-foot = (img[..., 3] > 0) & (yy >= TOP)
-cx = 2489
-x0 = cx - w // 2
-y1 = 2445
-while (ringd[y1 - h:y1, x0:x0 + w] & foot).any():
-    y1 += 4
-pos = (x0, y1 - h)
-# front portal (tools/holdfast_door.py): centred on the facade, bottom step 4 px below the ground line of that column
+# ---------------------------------------------------------------- The Holdfast (v10: the user's detailed redraw of the
+# plan-built prototype; see tools/holdfast_v10.py). The v9 build that this replaced is kept below, switched off.
 import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from holdfast_door import draw_door
-dr = draw_door(); dh, dw = dr.shape[:2]
-gcx = 878 if 'v8/holdfast_v9' in HF_SRC else w // 2      # v9: centre bay right of the middle pilaster
-gy = int(np.where(img[:, gcx, 3] > 0)[0].max())
-img = np.vstack([img, np.zeros((8, w, 4), np.uint8)])          # room for the steps below the old base
-dy0, dx0 = gy + 5 - dh, gcx - dw // 2
-reg_ = img[dy0:dy0 + dh, dx0:dx0 + dw]
-m_ = dr[..., 3] > 0
-reg_[m_] = dr[m_]
-h = img.shape[0]
-yy, xx = np.indices((h, w))
-foot = (img[..., 3] > 0) & (yy >= TOP)
-DOOR = [pos[0] + gcx, pos[1] + gy + 18]
-if 'v6' in HF_SRC:
-    import holdfast_fixes; img = holdfast_fixes.fix(img)                          # where Kael stands to press E
-Image.fromarray(img).save(os.path.join(OUT, 'holdfast.png'))
-col_mask = ndimage.binary_opening(foot & ~ringd[pos[1]:pos[1] + h, pos[0]:pos[0] + w] & (yy <= gy), iterations=2)
-# animated flames (game draws them): tower-top brazier, the two arcade fire bowls; the east lantern gets a glow
-FL = [(692, 199, 2.0, 'fire'), (520, 1157, 1.4, 'fire'), (1053, 1157, 1.4, 'fire'), (1623, 756, 0.6, 'glow')]
-flames = [[round(pos[0] + x * s), round(pos[1] + y * s), sc, k] for x, y, sc, k in FL]
-data['holdfast'] = {'name': 'The Holdfast', 'image': 'res://art/game/keep/holdfast.png', 'pos': pos, 'size': [w, h],
-                    'collision': polys(col_mask, pos[0], pos[1], 1.0), 'z_line': pos[1] + TOP, 'enter': DOOR,
-                    'shadow': bake_shadow(img, pos, 'holdfast'), 'flames': flames}
+import holdfast_v10
+data['holdfast'] = holdfast_v10.build(OUT, scaled, polys, bake_shadow)
+if False:
+    # (tools/holdfast_v9_register.py, tools/holdfast_v9_join.py)
+    HF_SRC = 'art/source/keep/v8/holdfast_v9_src.png'
+    hf = np.array(Image.open(os.path.join(ROOT, HF_SRC)).convert('RGBA'))
+    hf[..., 3] = np.where(hf[..., 3] > 128, 255, 0)
+    # Size: 1235 px wide (0.65 of the reference-render width, approved in review). Place: centred on the old Holdfast
+    # footprint (x 2489), base line as low as the slot allows with the whole ground footprint clear of the ring wall.
+    # Size matched to the interior (data/holdfast_gf.json): the ground floor measures 1536 px across its corner towers
+    # (96 tiles), so the outside is drawn 1536 px wide too; same 16 px tile, same Kael, inside == outside.
+    w = 1536; s = w / hf.shape[1]
+    img = scaled(hf, w); h = img.shape[0]
+    if 'v8/holdfast_v9' in HF_SRC and w == 1536:
+        import holdfast_v9_fixes; img = holdfast_v9_fixes.fix(img)
+    ring = np.asarray(Image.open(os.path.join(ROOT, 'art/source/walls/ring_world_v2.png')))[..., 3] > 0
+    ringd = cv2.dilate(ring.astype(np.uint8), np.ones((17, 17), np.uint8)) > 0
+    yy, xx = np.indices((h, w))
+    TOP = round(h * 0.60)                                     # front range + corner-tower bases stand on the ground
+    foot = (img[..., 3] > 0) & (yy >= TOP)
+    cx = 2489
+    x0 = cx - w // 2
+    y1 = 2445
+    while (ringd[y1 - h:y1, x0:x0 + w] & foot).any():
+        y1 += 4
+    pos = (x0, y1 - h)
+    # front portal (tools/holdfast_door.py): centred on the facade, bottom step 4 px below the ground line of that column
+    import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from holdfast_door import draw_door
+    dr = draw_door(); dh, dw = dr.shape[:2]
+    gcx = 878 if 'v8/holdfast_v9' in HF_SRC else w // 2      # v9: centre bay right of the middle pilaster
+    gy = int(np.where(img[:, gcx, 3] > 0)[0].max())
+    img = np.vstack([img, np.zeros((8, w, 4), np.uint8)])          # room for the steps below the old base
+    dy0, dx0 = gy + 5 - dh, gcx - dw // 2
+    reg_ = img[dy0:dy0 + dh, dx0:dx0 + dw]
+    m_ = dr[..., 3] > 0
+    reg_[m_] = dr[m_]
+    h = img.shape[0]
+    yy, xx = np.indices((h, w))
+    foot = (img[..., 3] > 0) & (yy >= TOP)
+    DOOR = [pos[0] + gcx, pos[1] + gy + 18]
+    if 'v6' in HF_SRC:
+        import holdfast_fixes; img = holdfast_fixes.fix(img)                          # where Kael stands to press E
+    Image.fromarray(img).save(os.path.join(OUT, 'holdfast.png'))
+    col_mask = ndimage.binary_opening(foot & ~ringd[pos[1]:pos[1] + h, pos[0]:pos[0] + w] & (yy <= gy), iterations=2)
+    # animated flames (game draws them): tower-top brazier, the two arcade fire bowls; the east lantern gets a glow
+    FL = [(692, 199, 2.0, 'fire'), (520, 1157, 1.4, 'fire'), (1053, 1157, 1.4, 'fire'), (1623, 756, 0.6, 'glow')]
+    flames = [[round(pos[0] + x * s), round(pos[1] + y * s), sc, k] for x, y, sc, k in FL]
+    data['holdfast'] = {'name': 'The Holdfast', 'image': 'res://art/game/keep/holdfast.png', 'pos': pos, 'size': [w, h],
+                        'collision': polys(col_mask, pos[0], pos[1], 1.0), 'z_line': pos[1] + TOP, 'enter': DOOR,
+                        'shadow': bake_shadow(img, pos, 'holdfast'), 'flames': flames}
+
 # ---------------------------------------------------------------- Throne Hall (v7: the user's matched quarters at 2x,
 # joined on a plain grid -> art/source/keep/v7/throne_hall_v4_src.png, 2171 x 2528)
 th = np.array(Image.open(os.path.join(ROOT, 'art/source/keep/v7/throne_hall_v4_src.png')).convert('RGBA'))
