@@ -14,6 +14,22 @@ c = np.array(Image.open(os.path.join(K, 'courtyard.png')).convert('RGBA')).astyp
 al = c[..., 3]
 ys, xs = np.nonzero(al > 200)
 c = c[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+# west curtain foot: the bottom-left quarter was drawn with the wall edge (and moat lip) 7 px further west than the
+# top-left quarter, so the edge stepped at the quarter seam (y 1008). Rows below the seam are slid east by 7 px at
+# the seam, easing to 0 over 220 rows; the slide fades out across x 225..250 and is held at 0 west of x 172
+# (the moat spikes were already in line).
+SEAM, SH, RUN = 1008, 7.0, 220
+for y in range(SEAM, SEAM + RUN):
+    d = SH * (1 - (y - SEAM) / RUN)
+    if d < 0.25: break
+    row = base[y].copy()
+    xs = np.arange(100, 250, dtype=np.float32)
+    k = np.clip((250 - xs) / 25, 0, 1) * np.clip((xs - 172) / 10, 0, 1)   # spikes (x < 172) stay put
+    src = xs - d * k
+    i0 = np.floor(src).astype(int); f = (src - i0)[:, None]
+    base[y, 100:250] = row[i0] * (1 - f) + row[i0 + 1] * f
+# tidy the notch the old step left on the seam row
+base[1005:1011, 176:200] = base[982:988, 176:200]
 # premultiplied resize so the dark background doesn't bleed in
 SCALE = 0.82                                   # of the slot width (user: a little smaller)
 CXC, Y0 = (1026 + 1717) / 2, 722
