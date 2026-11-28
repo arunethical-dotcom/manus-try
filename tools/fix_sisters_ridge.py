@@ -13,21 +13,20 @@ SLOPE = -13.3 / 15                       # dx per dy along the ridge
 c = lambda y: 527 + SLOPE * (y - 615)    # ridge centre line
 TOWER_X = 296                            # turret's east edge: nothing west of it changes
 HALF_L, HALF_R = 26, 14                 # band: ridge + its old misplaced lower end (west); tiles east untouched
-STEP = 60                                # copy distance in rows (4 ridge segments)
+STEP, DX = 105, -93                      # one copy, 105 rows down = 93 px west: 5 whole ridge segments (21 rows each)
+                                         # along the ridge line, in whole pixels - joints stay evenly spaced, no blur
 out = im.copy()
-for y in range(826, 905):
+for y in range(812, 905):
     sy = y - STEP
-    shift = SLOPE * STEP
-    hr = 20 if y < 862 else HALF_R          # the old segment's end cap sticks out east here
+    hr = 27 if 836 <= y < 868 else (20 if y < 836 else HALF_R)   # the old segment's end cap sticks out east here
     for x in range(TOWER_X, int(c(y)) + hr + 1):
         d = x - c(y)
         lim = hr if d > 0 else HALF_L
         d = abs(d)
         if d > lim: continue
-        sx = x - shift
-        i0 = int(np.floor(sx)); f = sx - i0
-        px = im[sy, i0] * (1 - f) + im[sy, i0 + 1] * f
+        px = im[sy, x - DX]                # from the clean original ridge higher up
         w = 1.0 if d < lim - 3 else (lim - d) / 3
+        w *= min(1.0, (y - 811) / 6)       # soft start
         out[y, x] = px * w + out[y, x] * (1 - w)
 Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA').save(P)
 print('ridge rebuilt')
