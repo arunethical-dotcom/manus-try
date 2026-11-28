@@ -106,5 +106,77 @@ out[..., :3] *= (1 - sh)[..., None]
 out[..., :3] = out[..., :3] * (1 - sh[..., None] * 0) + np.array([60, 40, 70]) * (sh[..., None] * 0.25)
 reg = out[Y0:Y1, X0:X1]
 reg[m] = A[m]
+
+# ---------------------------------------------------------------- the courtyard closed on the south, west and east
+# The arcade is the courtyard face of the north range. The other three sides get walls too: the courtyard floor
+# (cobbles, sunk below the roofs, in shade) lies in front of the arcade; the west and east walls are seen from above
+# as coping with merlons along their inner edge; the south wall shows its parapet face (scroll band + merlons) to
+# the camera, like the arcade's. Sun from the south-west: the west and south walls throw shade onto the floor.
+rng = np.random.default_rng(5)
+CW = 16                                         # wall-top width (W/E walls)
+DEPTH = 150                                     # visible courtyard floor, arcade foot -> south wall
+FX0, FX1, FY0, FY1 = X0, X1, Y1, Y1 + DEPTH
+# floor: cobbles in the castle's paving tones, darker (sunk, shaded)
+pav = base[FY1 + 60:FY1 + 140, X0:X1, :3].reshape(-1, 3)
+pav = pav[(pav.max(1) - pav.min(1) < 90) & (pav.mean(1) > 120)].mean(0)
+fh, fw = FY1 - FY0, FX1 - FX0
+yy, xx = np.mgrid[0:fh, 0:fw]
+row = yy // 9
+ox = xx + (row % 2) * 6
+cx = (ox % 12) - 5.5; cy = (yy % 9) - 4
+inside = cx ** 2 / 36 + cy ** 2 / 20 < 1
+tone = 0.84 + 0.22 * ((np.sin((ox // 12) * 12.9898 + row * 78.233) * 43758.5453) % 1.0)
+floor = pav[None, None] * tone[..., None]
+floor[~inside] = pav * 0.68
+lit = inside & ((cx + cy) < -3); floor[lit] *= 1.08
+floor += rng.normal(0, 3, (fh, fw, 1))
+shade = 0.86 * np.ones((fh, fw))
+shade *= 1 - 0.30 * np.exp(-xx / 40.0)                       # west wall's shade
+shade *= 1 - 0.35 * np.exp(-(fh - 1 - yy) / 26.0)            # south wall's shade
+shade *= 1 - 0.20 * np.exp(-yy / 14.0)                       # foot of the arcade
+floor *= shade[..., None]
+floor = floor * 0.95 + np.array([90, 66, 70]) * 0.05           # faint cool shadow tint
+out[FY0:FY1, FX0:FX1, :3] = np.clip(floor, 0, 255); out[FY0:FY1, FX0:FX1, 3] = 255
+# well in the middle of the court (plan: courtyard well)
+wc, wr = ((FX0 + FX1) // 2, FY0 + DEPTH // 2 + 4), 26
+WY, WX = np.mgrid[0:out.shape[0], 0:out.shape[1]]
+dd = np.hypot((WX - wc[0]), (WY - wc[1]) * 1.6)
+ring_ = (dd < wr) & (dd >= wr - 5)
+out[(dd < wr + 3) & (dd >= wr), :3] *= 0.6
+out[ring_, :3] = np.array([196, 170, 160]) * (0.85 + 0.15 * ((WY[ring_] - wc[1]) < 0))[:, None]
+out[dd < wr - 5, :3] = np.array([30, 40, 52])
+face = (np.abs(WX - wc[0]) < wr) & (WY > wc[1]) & (WY < wc[1] + 8) & (dd >= wr - 0.5) & (np.hypot(WX - wc[0], (WY - 8 - wc[1]) * 1.6) < wr)
+out[face, :3] = np.array([150, 120, 116])
+# west and east walls: coping seen from above, merlons along the courtyard edge
+cop = np.array([232, 206, 186], np.float32)
+for xa in (FX0 - CW, FX1):
+    ya, yb = Y0 + mh, FY1 + 6
+    blk = np.ones((yb - ya, CW, 3)) * cop
+    jy = (np.arange(yb - ya) % 12 == 0)
+    blk[jy] = cop * 0.62
+    blk[:, 0] = blk[:, -1] = np.array([90, 62, 60])
+    blk *= (0.93 + 0.1 * rng.random((yb - ya, 1, 1)))
+    out[ya:yb, xa:xa + CW, :3] = blk; out[ya:yb, xa:xa + CW, 3] = 255
+    # merlons on the inner edge, same gold blocks as the parapets
+    mx = xa + (CW - mw) if xa < FX0 else xa
+    for y in np.linspace(Y1 - mh, FY1 - mh - 4, max(2, round((FY1 - Y1) / (37 * PS)) + 1)).round().astype(int):
+        t = out[y:y + mh, mx:mx + mw]
+        t[mer_m, :3] = mer[mer_m, :3]
+# south wall: its parapet face toward the camera
+SP = np.zeros((PH, FX1 - FX0 + 2 * CW, 4), np.float32)
+for x in range(0, SP.shape[1], band.shape[1]):
+    seg = band[:, :min(band.shape[1], SP.shape[1] - x)]
+    SP[mh:PH, x:x + seg.shape[1]] = seg; SP[mh:PH, x:x + seg.shape[1], 3] = 255
+n_s = round((SP.shape[1] - mw) / (37 * PS)) + 1
+for x in np.linspace(1, SP.shape[1] - mw - 1, n_s).round().astype(int):
+    t = SP[0:mh, x:x + mw]; t[mer_m] = mer[mer_m]; t[mer_m, 3] = 255
+sy0, sx0 = FY1 - mh, FX0 - CW
+reg = out[sy0:sy0 + PH, sx0:sx0 + SP.shape[1]]
+sm = SP[..., 3] > 128
+reg[sm] = SP[sm]
+# its shadow on the roof to the east and a dark foot line on the roof
+out[sy0 + PH:sy0 + PH + 2, sx0:sx0 + SP.shape[1], :3] = np.array([80, 58, 64])
+ex = sx0 + SP.shape[1]
+out[Y0 + mh:sy0 + PH, ex:ex + 10, :3] *= np.linspace(0.72, 1, 10)[None, :, None]
 Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA').save(os.path.join(K, 'holdfast_v10_src.png'))
 print('arcade fitted', (X0, Y0, X1, Y1))
