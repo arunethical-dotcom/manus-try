@@ -15,8 +15,41 @@ al = c[..., 3]
 ys, xs = np.nonzero(al > 200)
 c = c[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
 # premultiplied resize so the dark background doesn't bleed in
-X0, X1, Y0 = 1026, 1717, 713
-W = X1 - X0; H = round(c.shape[0] * W / c.shape[1])
+SCALE = 0.82                                   # of the slot width (user: a little smaller)
+CXC, Y0 = (1026 + 1717) / 2, 722
+W = round((1717 - 1026) * SCALE); X0 = round(CXC - W / 2); X1 = X0 + W
+# clear the old arcade and its shadow out of the base: refill with the clean paving patch (rows 1080..1264 = 8
+# courses of 23 px, same columns, so the brick bond carries straight through)
+# The old arcade (and its shadow) still shows where the smaller courtyard doesn't cover it: two strips at the
+# sides and the bottom. Each is refilled with roof paving copied from elsewhere on the roof, at the offset whose
+# 6 px border ring matches the surroundings best (so brick bond and light carry straight through), then the
+# copy's edges are feathered into place.
+CYB = Y0 + round((1717 - 1026) * SCALE * 1010 / 1286)        # bottom of the new courtyard (approx.)
+STRIPS = [(780, 1040, 1040, X0 + 6), (780, 1040, X1 - 6, 1730)]
+g0 = base[..., :3].mean(2)
+for (sy0, sy1, sx0, sx1) in STRIPS:
+    if sy1 <= sy0 or sx1 <= sx0: continue
+    B = 6
+    ring = np.zeros((sy1 - sy0 + 2 * B, sx1 - sx0 + 2 * B), bool); ring[:] = True; ring[B:-B, B:-B] = False
+    tgt = g0[sy0 - B:sy1 + B, sx0 - B:sx1 + B]
+    import cv2
+    res = cv2.matchTemplate(g0.astype(np.float32), tgt.astype(np.float32), cv2.TM_SQDIFF,
+                            mask=ring.astype(np.float32))
+    th, tw = tgt.shape
+    yy_, xx_ = np.mgrid[0:res.shape[0], 0:res.shape[1]]
+    ok = ((xx_ > 1745) | (xx_ + tw < 1020) | (yy_ > 1075)) & (yy_ + th < 1300) & (xx_ > 120) & (xx_ + tw < 2700) & (yy_ > 450)
+    lo = ndimage.minimum_filter(g0, size=(th, tw), origin=(-(th // 2), -(tw // 2)))[:res.shape[0], :res.shape[1]]
+    ok &= lo > 110
+    res = np.where(ok, res, np.inf)
+    ty0, tx0 = np.unravel_index(np.argmin(res), res.shape)
+    best = (float(np.sqrt(res[ty0, tx0] / ring.sum())), ty0 - (sy0 - B), tx0 - (sx0 - B))
+    d, dy, dx = best
+    patch = base[sy0 + dy:sy1 + dy, sx0 + dx:sx1 + dx, :3].copy()
+    w = np.ones((sy1 - sy0, sx1 - sx0)); 
+    for k in range(3): w[k, :] *= (k + 1) / 4; w[-1 - k, :] *= (k + 1) / 4; w[:, k] *= (k + 1) / 4; w[:, -1 - k] *= (k + 1) / 4
+    base[sy0:sy1, sx0:sx1, :3] = patch * w[..., None] + base[sy0:sy1, sx0:sx1, :3] * (1 - w[..., None])
+    print('strip', (sy0, sy1, sx0, sx1), 'from offset', (dy, dx), 'err', round(d, 1))
+H = round(c.shape[0] * W / c.shape[1])
 a = c[..., 3:4] / 255
 pm = np.dstack([c[..., :3] * a, c[..., 3:4]]).astype(np.uint8)
 r = np.array(Image.fromarray(pm, 'RGBA').resize((W, H), Image.LANCZOS)).astype(np.float32)
