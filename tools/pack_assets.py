@@ -45,6 +45,7 @@ B = 'buildings'
 cp('art/game/keep/holdfast.png', P(B, 'holdfast/joined/holdfast.png'))
 cp('art/game/keep/holdfast_shadow.png', P(B, 'holdfast/joined/holdfast_shadow.png'))
 cp('art/source/keep/v10/holdfast_v10_src.png', P(B, 'holdfast/joined/holdfast_full_res.png'))
+cp('art/source/keep/v10/holdfast_v10_base.png', P(B, 'holdfast/joined/holdfast_full_res_before_courtyard.png'))
 for q in ('top-left', 'top-right', 'bottom-left', 'bottom-right'):
     cp(f'art/source/keep/v10/{q}.png', P(B, f'holdfast/separate/{q}.png'))
 cp('art/source/keep/v10/courtyard.png', P(B, 'holdfast/separate/courtyard.png'))
