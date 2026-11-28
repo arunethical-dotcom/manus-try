@@ -28,8 +28,20 @@ for y in range(SEAM, SEAM + RUN):
     src = xs - d * k
     i0 = np.floor(src).astype(int); f = (src - i0)[:, None]
     base[y, 100:250] = row[i0] * (1 - f) + row[i0 + 1] * f
-# tidy the notch the old step left on the seam row
-base[1005:1011, 176:200] = base[982:988, 176:200]
+# tidy the seam rows at the wall foot: rebuild rows 998..1016 (x 170..262) from one brick course (23 px) higher,
+# feathered into the bricks to the east, so the bond and the edge carry straight through
+for y in range(998, 1017):
+    w = np.clip((262 - np.arange(170, 262)) / 12, 0, 1)[:, None]
+    base[y, 170:262] = base[y - 23, 170:262] * w + base[y, 170:262] * (1 - w)
+# the top-left quarter outlines the wall foot with a dark line; carry it down the eased stretch below the seam
+OUTL = base[990, 186, :3].copy()
+for y in range(1017, 1240):
+    row = base[y, 170:240, :3].mean(1)
+    br = np.nonzero(row > 170)[0]
+    if len(br) == 0: continue
+    ex = 170 + br[0]
+    if not 183 <= ex <= 189: continue
+    base[y, ex - 1, :3] = OUTL
 # premultiplied resize so the dark background doesn't bleed in
 SCALE = 0.82                                   # of the slot width (user: a little smaller)
 CXC, Y0 = (1026 + 1717) / 2, 722
