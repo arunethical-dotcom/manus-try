@@ -42,6 +42,28 @@ for y in range(1017, 1240):
     ex = 170 + br[0]
     if not 183 <= ex <= 189: continue
     base[y, ex - 1, :3] = OUTL
+# the quarter seam across the west range roof (y ~995): one block of whole brick courses, x 172..360 (wall edge to
+# the privy line), y 968..1034, replaced by a block from the same columns higher or lower on the same roof - the
+# one whose surrounding 6 px ring matches best - so courses, bond and the wall edge run through unbroken
+import cv2
+BX0, BX1, BY0, BY1, B = 172, 349, 968, 1034, 6
+g0 = base[..., :3].mean(2).astype(np.float32)
+tgt = g0[BY0 - B:BY1 + B, BX0 - B:BX1 + B]
+ring = np.ones(tgt.shape, np.float32); ring[B:-B, B:-B] = 0
+col = g0[:, BX0 - B:BX1 + B]
+res = cv2.matchTemplate(col, tgt, cv2.TM_SQDIFF, mask=ring)[:, 0]
+ok = np.zeros_like(res, bool)
+for y in range(len(res)):
+    sy = y + B
+    ok[y] = (sy + (BY1 - BY0) < 960 or sy > 1045) and 700 < sy < 1250
+res = np.where(ok, res, np.inf)
+sy = int(np.argmin(res)) + B
+blk = base[sy:sy + (BY1 - BY0), BX0:BX1].copy()
+w = np.ones((BY1 - BY0, BX1 - BX0))
+for k in range(4):
+    w[k] *= (k + 1) / 5; w[-1 - k] *= (k + 1) / 5; w[:, -1 - k] *= (k + 1) / 5
+base[BY0:BY1, BX0:BX1] = blk * w[..., None] + base[BY0:BY1, BX0:BX1] * (1 - w[..., None])
+print('west seam block from y', sy)
 # premultiplied resize so the dark background doesn't bleed in
 SCALE = 0.82                                   # of the slot width (user: a little smaller)
 CXC, Y0 = (1026 + 1717) / 2, 722
