@@ -147,23 +147,23 @@ out[ring_, :3] = np.array([196, 170, 160]) * (0.85 + 0.15 * ((WY[ring_] - wc[1])
 out[dd < wr - 5, :3] = np.array([30, 40, 52])
 face = (np.abs(WX - wc[0]) < wr) & (WY > wc[1]) & (WY < wc[1] + 8) & (dd >= wr - 0.5) & (np.hypot(WX - wc[0], (WY - 8 - wc[1]) * 1.6) < wr)
 out[face, :3] = np.array([150, 120, 116])
-# west and east walls: coping seen from above, merlons along the courtyard edge
-cop = np.array([232, 206, 186], np.float32)
+# west and east walls: drawn the way this art draws every other wall seen end-on from above - a continuous column
+# of the gold coping blocks (tile cut from the west wall walk, base x 456..481, one block = 27 px), with the
+# stepped shadow it throws to the east
+TILE = base[703:730, 456:482].copy()
+CW = TILE.shape[1]
 for xa in (FX0 - CW, FX1):
-    ya, yb = Y0 + mh, FY1 + 6
-    blk = np.ones((yb - ya, CW, 3)) * cop
-    jy = (np.arange(yb - ya) % 12 == 0)
-    blk[jy] = cop * 0.62
-    blk[:, 0] = blk[:, -1] = np.array([90, 62, 60])
-    blk *= (0.93 + 0.1 * rng.random((yb - ya, 1, 1)))
-    out[ya:yb, xa:xa + CW, :3] = blk; out[ya:yb, xa:xa + CW, 3] = 255
-    # merlons on the inner edge, same gold blocks as the parapets
-    mx = xa + (CW - mw) if xa < FX0 else xa
-    for y in np.linspace(Y1 - mh, FY1 - mh - 4, max(2, round((FY1 - Y1) / (37 * PS)) + 1)).round().astype(int):
-        t = out[y:y + mh, mx:mx + mw]
-        t[mer_m, :3] = mer[mer_m, :3]
+    ya, yb = Y0, FY1 - mh + 4
+    for y in range(ya, yb, TILE.shape[0]):
+        t = TILE[:min(TILE.shape[0], yb - y)]
+        out[y:y + t.shape[0], xa:xa + CW] = t
+    # stepped shadow to the east (onto the court for the west wall, onto the roof for the east wall)
+    sx = xa + CW
+    for y in range(ya + 6, yb):
+        k = 10 if ((y - ya) % 27) < 14 else 6
+        out[y, sx:sx + k, :3] *= 0.74
 # south wall: its parapet face toward the camera
-SP = np.zeros((PH, FX1 - FX0 + 2 * CW, 4), np.float32)
+SP = np.zeros((PH, FX1 - FX0 + 2 * CW, 4), np.float32)  # spans both side walls
 for x in range(0, SP.shape[1], band.shape[1]):
     seg = band[:, :min(band.shape[1], SP.shape[1] - x)]
     SP[mh:PH, x:x + seg.shape[1]] = seg; SP[mh:PH, x:x + seg.shape[1], 3] = 255
