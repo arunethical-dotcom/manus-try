@@ -54,6 +54,32 @@ def match(src_px, ref_px):
 rgb[stone] = 0.8 * match(rgb[stone], refs) + 0.2 * rgb[stone]
 if len(refg) > 50:
     rgb[gold & m] = 0.6 * match(rgb[gold & m], refg) + 0.4 * rgb[gold & m]
+# ---- one brick for the whole castle: the arcade's own small bricks are replaced by the castle's paving brick
+# (clean patch base[1080:1264, 1050:1700], 8 courses of 23 px), shaded like a wall face; columns, arch rings and the
+# gold work keep the arcade's drawing
+PAVE = base[1080:1264, 1050:1700, :3].copy()
+def brick(h, w, oy=0, ox=0, k=0.92):
+    t = np.tile(PAVE, (h // PAVE.shape[0] + 2, w // PAVE.shape[1] + 2, 1))
+    return t[oy:oy + h, ox:ox + w] * k
+Ha, Wa = rgb.shape[:2]
+arch_row = int(Ha * 0.82)
+segs = np.nonzero(stone[arch_row])[0]
+runs = np.split(segs, np.nonzero(np.diff(segs) > 1)[0] + 1)
+runs = [r_ for r_ in runs if len(r_) >= 4]
+rail = [y for y in range(int(Ha * 0.35), int(Ha * 0.7)) if gold[y].mean() > 0.6]
+rail_y = rail[0] if rail else int(Ha * 0.5)
+keep = gold | glass | dark | ~m
+colm = np.zeros_like(m)
+mid = len(runs) // 2
+for i, r_ in enumerate(runs):
+    tall = i in (0, mid, len(runs) - 1)
+    colm[(0 if tall else rail_y):, r_[0]:r_[-1] + 1] = True
+vous = ndimage.binary_dilation(dark, structure=np.ones((9, 9)), iterations=1) & ~dark
+nearg = ndimage.binary_dilation(gold, iterations=2)
+wallp = stone & ~colm & ~vous & ~nearg
+shade_lo = ndimage.gaussian_filter(lum, 12) / max(ndimage.gaussian_filter(lum, 12)[stone].mean(), 1)
+B_ = brick(Ha, Wa, 5, 0) * np.clip(shade_lo, 0.8, 1.1)[..., None]
+rgb[wallp] = B_[wallp]
 # arch openings: darker toward the vault, a faint glimpse of floor at the foot
 H, W = rgb.shape[:2]
 yy = np.arange(H)[:, None] / H
@@ -70,7 +96,7 @@ A[..., :3] = np.clip(rgb, 0, 255)
 
 # parapet on top, like the castle's other blocks (great tower lower block): its gold scroll band and merlons, taken
 # from the great tower's parapet in the same art, scaled 0.75 so the roof walk between it and the tower stays open
-PS = 0.75
+PS = 1.0
 band = Image.fromarray(base[572:611, 1050:1400].astype(np.uint8), 'RGBA')
 band = np.array(band.resize((round(350 * PS), round(39 * PS)), Image.LANCZOS)).astype(np.float32)
 bh = band.shape[0]
@@ -121,15 +147,7 @@ pav = base[FY1 + 60:FY1 + 140, X0:X1, :3].reshape(-1, 3)
 pav = pav[(pav.max(1) - pav.min(1) < 90) & (pav.mean(1) > 120)].mean(0)
 fh, fw = FY1 - FY0, FX1 - FX0
 yy, xx = np.mgrid[0:fh, 0:fw]
-row = yy // 9
-ox = xx + (row % 2) * 6
-cx = (ox % 12) - 5.5; cy = (yy % 9) - 4
-inside = cx ** 2 / 36 + cy ** 2 / 20 < 1
-tone = 0.84 + 0.22 * ((np.sin((ox // 12) * 12.9898 + row * 78.233) * 43758.5453) % 1.0)
-floor = pav[None, None] * tone[..., None]
-floor[~inside] = pav * 0.68
-lit = inside & ((cx + cy) < -3); floor[lit] *= 1.08
-floor += rng.normal(0, 3, (fh, fw, 1))
+floor = brick(fh, fw, 9, 40, 1.0)
 shade = 0.86 * np.ones((fh, fw))
 shade *= 1 - 0.30 * np.exp(-xx / 40.0)                       # west wall's shade
 shade *= 1 - 0.35 * np.exp(-(fh - 1 - yy) / 26.0)            # south wall's shade
@@ -163,11 +181,17 @@ for xa in (FX0 - CW, FX1):
         k = 10 if ((y - ya) % 27) < 14 else 6
         out[y, sx:sx + k, :3] *= 0.74
 # south wall: its parapet face toward the camera
+PS2 = 1.0
+band = np.array(Image.fromarray(base[572:611, 1050:1400].astype(np.uint8), 'RGBA')).astype(np.float32)
+mer = np.array(Image.fromarray(base[540:573, 1080:1108].astype(np.uint8), 'RGBA')).astype(np.float32)
+mh, mw = mer.shape[:2]; bh = band.shape[0]; PH = bh + mh
+mr, mg, mb = mer[..., 0], mer[..., 1], mer[..., 2]
+mer_m = (mr > 120) & (mr - mb > 60) | (mer.mean(2) < 60)
 SP = np.zeros((PH, FX1 - FX0 + 2 * CW, 4), np.float32)  # spans both side walls
 for x in range(0, SP.shape[1], band.shape[1]):
     seg = band[:, :min(band.shape[1], SP.shape[1] - x)]
     SP[mh:PH, x:x + seg.shape[1]] = seg; SP[mh:PH, x:x + seg.shape[1], 3] = 255
-n_s = round((SP.shape[1] - mw) / (37 * PS)) + 1
+n_s = round((SP.shape[1] - mw) / 37) + 1
 for x in np.linspace(1, SP.shape[1] - mw - 1, n_s).round().astype(int):
     t = SP[0:mh, x:x + mw]; t[mer_m] = mer[mer_m]; t[mer_m, 3] = 255
 sy0, sx0 = FY1 - mh, FX0 - CW
