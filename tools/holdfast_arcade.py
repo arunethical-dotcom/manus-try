@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SUPERSEDED by tools/holdfast_courtyard.py (the user drew the whole courtyard as one piece).
 """Fit the user's courtyard arcade (art/source/keep/v10/arcade.png) into the Holdfast source so it reads as part of
 the building, not a pasted panel:
   * its stone is graded to the same cream/rose sandstone as the castle's other wall faces (histogram matched,
