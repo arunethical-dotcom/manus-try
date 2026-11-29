@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from exterior_kit import Scene, A
+from exterior_props import *
 
 T = 16          # tile
 F = 80          # storey
@@ -44,7 +45,7 @@ def kingsguard_hall():
         S.window(o, uu, 2 * F + 22, 'lancet', w=10, h=28)
     for z in (30, F + 30, 2 * F + 30, 3 * F + 20):
         S.window(t, 0, z, 'slit', h=22)
-    return S.render()
+    return S
 
 
 # ---------------------------------------------------------------- Chapel (sister & chapel sheet)
@@ -79,7 +80,7 @@ def chapel():
     S.window(nave, 156, 40, 'lancet', w=10, h=40)
     S.window(v, x1 + 29, 22, 'lancet', w=10, h=30)
     S.door(v, x1 + 12, 0, w=14, h=32, kind='square')
-    return S.render()
+    return S
 
 
 # ---------------------------------------------------------------- Inner gatehouse (lower ward)
@@ -99,16 +100,18 @@ def inner_gatehouse():
     S.window(b, 125, F + 20, 'lancet', w=12, h=32, lights=1, gold=True)
     S.window(b, 195, F + 20, 'lancet', w=12, h=32, lights=1, gold=True)
     S.window(b, 125, 26, 'slit', h=26); S.window(b, 195, 26, 'slit', h=26)
-    img = S.render()
-    # portcullis teeth in the arch
-    from PIL import ImageDraw
-    d = ImageDraw.Draw(img)
-    _, sy = S.screen(160, 150, 0)
-    for x in range(146, 176, 5):
-        d.line((x, sy - 58, x, sy - 6), fill=(60, 60, 66, 255), width=2)
-    for yy in range(sy - 54, sy - 6, 10):
-        d.line((146, yy, 174, yy), fill=(60, 60, 66, 255), width=1)
-    return img
+    def portcullis(img, S_):
+        from PIL import ImageDraw
+        d = ImageDraw.Draw(img)
+        _, sy = S_.screen(160, 150, 0)
+        for x in range(146, 176, 5):
+            d.line((x, sy - 58, x, sy - 6), fill=(60, 60, 66, 255), width=2)
+            d.polygon([(x - 1, sy - 6), (x + 2, sy - 6), (x + 0.5, sy - 2)], fill=(60, 60, 66, 255))
+        for yy in range(sy - 54, sy - 6, 10):
+            d.line((146, yy, 174, yy), fill=(60, 60, 66, 255), width=1)
+        return img
+    S.post.append(portcullis)
+    return S
 
 
 # ---------------------------------------------------------------- Alarm bell tower (gates sheet)
@@ -135,7 +138,7 @@ def alarm_bell_tower():
         d.line((x, y + 28, x, y + 40), fill=(220, 210, 180, 255))         # rope down to the rope room
         return img
     S.post.append(bell)
-    return S.render()
+    return S
 
 
 # ---------------------------------------------------------------- Stables (lower ward)
@@ -159,7 +162,7 @@ def stables():
     for u in (110, 220, 330):                                       # loft hatches in the roof
         S.window(b, u, 50, 'louvre', w=16, h=10)
     S.put(S.rect(60, 120, 76, 130), 8, 'water', 0)                  # trough
-    return S.render()
+    return S
 
 
 # ---------------------------------------------------------------- Timber yard buildings (working yards sheet)
@@ -175,12 +178,13 @@ def _timber(w, d, eave, pitch=0.85, wall='timber', doors=(), windows=(), louvres
         S.put(S.rect(cxp - 6, 38, cxp + 6, 48), eave + d * pitch / 2 + 22, 'dark', c)
     for u, kind, wd in doors:
         S.door(b, 30 + u, 0, w=wd, h=38, kind=kind, cart=wd > 30)
+    S.objs[b]['win'] = list(windows)
     for u, z in windows:
         S.window(b, 30 + u, z, 'square', w=12, h=14, blue=True)
     for u, z, wd in louvres:
         S.window(b, 30 + u, z, 'louvre', w=wd, h=12)
     if extra: extra(S, b)
-    return S.render()
+    return S
 
 
 def laundry():
@@ -200,11 +204,8 @@ def laundry():
                 d.rectangle((x, ya + 1, x + 12, ya + 14 + (i % 2) * 4), fill=c + (255,), outline=(120, 110, 96, 255))
             return img
         S.post.append(cloth)
-    img = _timber(150, 80, 60, doors=[(70, 'square', 18)], windows=[(30, 18), (115, 18)], louvres=[(75, 50, 18)],
+    return _timber(150, 80, 60, doors=[(70, 'square', 18)], windows=[(30, 18), (115, 18)], louvres=[(75, 50, 18)],
                   chimney=130, extra=lines)
-    from PIL import ImageDraw
-    d = ImageDraw.Draw(img)
-    return img
 
 
 def servants_hall():
@@ -241,7 +242,7 @@ def stewards_house():
     S.window(b, 96, 18, 'square', w=12, h=14, blue=True)
     S.window(b, 56, F + 4, 'square', w=12, h=16, blue=True)
     S.window(b, 96, F + 4, 'square', w=12, h=16, blue=True)
-    return S.render()
+    return S
 
 
 def kennels():
@@ -255,7 +256,7 @@ def kennels():
     for i in range(5):
         S.opening(b, 24 + i * 40, 56 + i * 40, 0, 34)
         S.window(b, 40 + i * 40, 0, 'louvre', w=24, h=12)          # low gate
-    return S.render()
+    return S
 
 
 def hay_barn():
@@ -279,7 +280,7 @@ def larder_pantry_buttery():
     for u in (115, 212):                                            # party walls: stone copings over the roof
         m = S.rect(u - 3, 24, u + 3, 116)
         S.put(m, S.Hf + 4, 'stone_top', b)
-    return S.render()
+    return S
 
 
 # ---------------------------------------------------------------- Courts
@@ -312,7 +313,7 @@ def garden_court():
     S.put(S.circ(150, 140, 5), 26, 'stone_top', f)
     S.put(S.circ(150, 140, 2), 32, 'water', f)
     S.door(wall, x0 + 135, 0, w=26, h=20, kind='square')
-    return S.render()
+    return S
 
 
 def service_court():
@@ -351,7 +352,7 @@ def service_court():
     S.put(S.rect(240, 250, 290, 268), 10, 'water', 0); S.put(S.rect(238, 248, 292, 270) & ~S.rect(240, 250, 290, 268), 12, 'oak', 0)
     S.put(S.rect(330, 254, 344, 266), -0.4, 'iron', 0, mode='set')
     S.paint_ground(S.rect(240, y0 + 14, 310, 200), 'dirt')
-    return S.render()
+    return S
 
 
 ALL = dict(kingsguard_hall=kingsguard_hall, chapel=chapel, inner_gatehouse=inner_gatehouse,
@@ -359,10 +360,70 @@ ALL = dict(kingsguard_hall=kingsguard_hall, chapel=chapel, inner_gatehouse=inner
            storehouses=storehouses, stewards_house=stewards_house, kennels=kennels, hay_barn=hay_barn,
            larder_pantry_buttery=larder_pantry_buttery, garden_court=garden_court, service_court=service_court)
 
+def _y1(S, o):
+    return S.objs[o].get('y1', 0)
+
+
+def _decor(name, S):
+    """Props, planting and dressing per building (world coords; drawn in front of the faces they belong to)."""
+    P = S.post.append
+    if name == 'kingsguard_hall':
+        P(prop(tree, 40, 255, h=80, r=30)); P(prop(tree, 262, 240, h=70, r=26, seed=2))
+        P(prop(banner, 118, 223, 3 * F - 16, h=46)); P(prop(banner, 168, 228, 3 * F - 16, h=46))
+        P(prop(lantern, 136, 231, 40)); P(prop(lantern, 180, 231, 40))
+        P(prop(flag, 150, 150, 3 * F + 160)); P(prop(bush, 104, 252, r=10, flowers=(240, 220, 110)))
+        P(prop(bush, 206, 254, r=9, flowers=(220, 70, 80))); P(prop(ivy, 92, 210, 0, w=22, h=70))
+        P(prop(barrel, 214, 246)); P(prop(barrel, 226, 250))
+    elif name == 'chapel':
+        P(prop(tree, 30, 330, h=74, r=28, kind='blossom')); P(prop(tree, 226, 320, h=64, r=24, seed=3))
+        P(prop(lantern, 100, 301, 34)); P(prop(lantern, 136, 301, 34)); P(prop(flag, 118, 274, 3 * 64 + 140))
+        P(prop(bush, 84, 312, r=8, flowers=(240, 240, 240))); P(prop(bush, 152, 312, r=8, flowers=(240, 240, 240)))
+        P(prop(ivy, 76, 266, 0, w=16, h=60)); P(prop(bench, 196, 300)); P(prop(bush, 60, 270, r=9))
+    elif name == 'inner_gatehouse':
+        P(prop(banner, 112, 151, 2 * F - 10, h=56)); P(prop(banner, 208, 151, 2 * F - 10, h=56))
+        P(prop(lantern, 138, 152, 50)); P(prop(lantern, 182, 152, 50))
+        P(prop(flag, 78, 150, 2 * F + 72)); P(prop(flag, 242, 150, 2 * F + 72))
+        P(prop(ivy, 52, 182, 0, w=20, h=60)); P(prop(bush, 30, 205, r=10)); P(prop(bush, 292, 200, r=11))
+        P(prop(barrel, 112, 176)); P(prop(crate, 208, 178))
+    elif name == 'alarm_bell_tower':
+        P(prop(ivy, 46, 104, 0, w=14, h=50)); P(prop(lantern, 86, 105, 34)); P(prop(bench, 116, 130))
+    elif name == 'stables':
+        P(prop(hay, 34, 132)); P(prop(hay, 46, 136)); P(prop(cart, 214, 150))
+        P(prop(anvil, 486, 136)); P(prop(lantern, 430, 117, 40)); P(prop(tree, 8, 150, h=60, r=22))
+        for u in (130, 274, 382): P(prop(barrel, u, 126))
+    elif name == 'larder_pantry_buttery':
+        P(prop(sacks, 98, 126)); P(prop(barrel, 196, 124)); P(prop(barrel, 208, 128)); P(prop(crate, 292, 126))
+        P(prop(lantern, 165, 112, 42)); P(prop(bush, 14, 130, r=9))
+    elif name in ('servants_hall', 'laundry', 'storehouses', 'hay_barn'):
+        y1 = _y1(S, 1)
+        w = S.objs[1]['x1']
+        for u, z in S.objs[1].get('win', []):
+            P(prop(flower_box, 30 + u, y1 + 1, z - 3))
+        P(prop(bush, 18, y1 + 18, r=9, flowers=(250, 220, 90))); P(prop(tree, w + 20, y1 + 40, h=60, r=22))
+        if name == 'servants_hall': P(prop(bench, 120, y1 + 26)); P(prop(woodpile, 210, y1 + 14))
+        if name == 'storehouses': P(prop(sacks, 70, y1 + 22)); P(prop(crate, 150, y1 + 20)); P(prop(crate, 162, y1 + 24))
+        if name == 'hay_barn': P(prop(hay, 140, y1 + 24)); P(prop(hay, 152, y1 + 30)); P(prop(cart, 60, y1 + 50))
+        if name == 'laundry': P(prop(barrel, 160, y1 + 18))
+    elif name == 'stewards_house':
+        P(prop(flower_box, 96, 119, 16)); P(prop(flower_box, 56, 119, F + 1)); P(prop(flower_box, 96, 119, F + 1))
+        P(prop(lantern, 76, 119, 36)); P(prop(bush, 20, 136, r=9, flowers=(220, 70, 80))); P(prop(tree, 136, 160, h=56, r=20))
+    elif name == 'kennels':
+        P(prop(dog, 80, 92)); P(prop(dog, 150, 96)); P(prop(barrel, 226, 92)); P(prop(ivy, 16, 36, 0, w=12, h=80))
+    elif name == 'garden_court':
+        P(prop(tree, 56, 200, h=56, r=20, kind='blossom')); P(prop(tree, 246, 200, h=56, r=20, kind='blossom', seed=4))
+        P(prop(bench, 100, 210)); P(prop(bench, 200, 210)); P(prop(ivy, 276, 240, 0, w=12, h=50))
+    elif name == 'service_court':
+        P(prop(cart, 450, 98)); P(prop(cart, 500, 98)); P(prop(woodpile, 230, 90, n=5)); P(prop(woodpile, 300, 90, n=5))
+        P(prop(dog, 80, 302)); P(prop(hay, 380, 300)); P(prop(barrel, 196, 300)); P(prop(crate, 214, 304))
+        P(prop(sacks, 330, 220))
+
+
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     names = sys.argv[2:] or list(ALL)
     for n in names:
-        img = crop(ALL[n]())
+        S = ALL[n]()
+        _decor(n, S)
+        img = crop(S.render())
         img.save(os.path.join(out, n + '.png'))
         print(n, img.size)

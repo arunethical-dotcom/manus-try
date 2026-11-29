@@ -223,6 +223,13 @@ class Scene:
                 cc[np.floor(tz[m] / 5.0) != np.floor((tz[m] + 1.0) / 5.0)] = A['slate_d']
                 cc[(ao % 12) == 0] = A['slate'] * 0.62
                 cc[(np.floor(tz[m]) % 5 == 2)] *= 1.08
+                tl = (ao % 12); fr = (tz[m] % 5)
+                round_ = (fr < 1.2) & ((tl < 2) | (tl > 9))                    # rounded tile corners
+                cc[round_] = A['slate_d'] * 0.9
+                hue = hsh(ao // 12, row, 4)[:, None]
+                cc = cc + np.array([-10, 6, 18], np.float32) * (hue > 0.75) + np.array([14, 4, -16], np.float32) * (hue < 0.12)
+                lich = (hsh(ao // 3, row, 7) > 0.996)
+                cc[lich] = np.array([150, 160, 90])
             elif nm == 'thatch':
                 cc = A['thatch'] * (0.8 + 0.3 * hsh(along // 2, row * 3 + along % 5))[:, None]
                 cc[np.floor(tz[m] / 7.0) != np.floor((tz[m] + 1.0) / 7.0)] *= 0.7
@@ -280,7 +287,14 @@ class Scene:
         course = np.floor(fz / 8).astype(np.int64); uo = np.floor(u + (course % 2) * 8).astype(np.int64)
         b = A['stone'] * (0.88 + 0.16 * hsh(uo // 16, course, fo))[:, None]
         j = (np.floor(fz) % 8 == 0) | (uo % 16 == 0); b[j] = A['mortar']
-        b[(np.floor(fz) % 8 == 7) & ~j] *= 1.08
+        b[(np.floor(fz) % 8 == 7) & ~j] *= 1.10                      # lit top arris
+        b[(np.floor(fz) % 8 == 1) & ~j] *= 0.86                      # shaded foot of each block
+        b[(uo % 16 == 15) & ~j] *= 0.88                               # shaded right edge
+        b[(uo % 16 == 1) & ~j] *= 1.06
+        warm = hsh(uo // 16, course, 9)[:, None]
+        b = b * (1 - 0.10 * (warm > 0.8)) + np.array([30, 10, -10], np.float32) * (warm > 0.9)
+        chip = (hsh(uo // 16, course, 5) > 0.82) & (np.floor(fz) % 8 >= 6) & (uo % 16 >= 13)
+        b[chip] = A['mortar'] * 1.05
         base[ash] = b[ash]
         # rubble (kennels, sheds base)
         rb = wallk == 'rubble'
@@ -351,6 +365,14 @@ class Scene:
         fsh = 0.55 + 0.42 * np.clip(lamf / np.hypot(*SUN[:2]), 0, 1)
         fshd = fz < Ssh[np.minimum(fy + 1, H - 1), fx] - 1
         fs = np.where(fshd, 0.58, fsh)
+        # weathering: grime rising from the ground, moss on stone near the foot, rain streaks down the walls
+        stone_like = (wallk == 'ashlar') | (wallk == 'rubble')
+        foot = np.clip(1 - fz / 26, 0, 1) * (fz >= 0)
+        base *= (1 - 0.22 * foot)[:, None]
+        moss = stone_like & (fz < 18) & (hsh(np.floor(u / 3), np.floor(fz / 3), 11) > 0.78 - 0.02 * (18 - fz))
+        base[moss] = base[moss] * 0.5 + np.array([70, 110, 50], np.float32) * 0.5
+        streak = stone_like & (hsh(np.floor(u / 2), 13)[...] > 0.93)
+        base[streak] *= (0.9 + 0.05 * np.sin(fz[streak] * 0.3))[:, None]
         col[f] = base * fs[:, None] + fnoise
 
         out = np.zeros((SH, W, 4), np.uint8)
@@ -361,7 +383,7 @@ class Scene:
         s.OFF = OFF
         for fn in s.post:
             img = fn(img, s)
-        return img
+        return stylize(img)
 
     def screen(s, x, y, z):
         return x, round(y * KY) + s.OFF - (z + ZB)
@@ -449,3 +471,32 @@ def _deco(S, m, d):
         paint(m & ins & (np.abs(zr - h * 0.45) < 1.3) & (np.abs(np.abs(du) - 3) < 1.3), A['gold'])
         if d.get('cart'):
             paint(m & ins & (np.abs(np.abs(du) - (zr * (hw / h))) < 1.2), A['oak'] * 0.7)
+
+
+def stylize(img):
+    """Pixel-art finish: dark outline round the silhouette and along strong material breaks, colour grading
+    (shadows cool violet, lights warm), a soft rim light on top-left edges."""
+    a = np.array(img).astype(np.float32)
+    al = a[..., 3] > 0
+    rgb = a[..., :3]
+    lum = rgb.mean(2)
+    # colour grade
+    sh = np.clip((110 - lum) / 110, 0, 1)[..., None]
+    hi = np.clip((lum - 150) / 105, 0, 1)[..., None]
+    rgb = rgb + sh * np.array([-6, -10, 14]) + hi * np.array([10, 6, -8])
+    rgb = (rgb - 128) * 1.06 + 128
+    # interior lines: strong luminance steps get a dark 1 px line on the darker side
+    gy = np.zeros_like(lum); gy[1:] = lum[1:] - lum[:-1]
+    gx = np.zeros_like(lum); gx[:, 1:] = lum[:, 1:] - lum[:, :-1]
+    edge = (np.abs(gy) > 70) | (np.abs(gx) > 70)
+    rgb[edge & al] *= 0.72
+    # silhouette outline
+    out = al & ~ndimage.binary_erosion(al)
+    rgb[out] = rgb[out] * 0.35 + np.array([40, 26, 30]) * 0.65
+    # rim light on the top-left edges of solid shapes
+    up = np.zeros_like(al); up[1:] = al[:-1]
+    left = np.zeros_like(al); left[:, 1:] = al[:, :-1]
+    rim = al & (~up | ~left) & ~out
+    rgb[rim] = rgb[rim] * 0.8 + 255 * 0.2
+    a[..., :3] = np.clip(rgb, 0, 255)
+    return Image.fromarray(a.astype(np.uint8), 'RGBA')
