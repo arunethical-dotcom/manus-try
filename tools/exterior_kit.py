@@ -397,6 +397,30 @@ class Scene:
                 base[band & (np.floor(fz) == zc - K)] = gc * 0.6
                 base[mm & (fz >= zc - 3 * K) & (fz < zc - K)] = A['mortar'] * 0.8
 
+        # machicolation: a corbel table carrying the parapet - stepped stone corbels every 14 game px, each with a
+        # dark drop-hole between, a lit lip on every step
+        for k, o in s.objs.items():
+            if 'machi' not in o: continue
+            mm = fo == k
+            z1 = o['machi'] * K; z0 = z1 - 16 * K
+            cz = fz - z0
+            cu = np.floor(u) % (14 * K)
+            band = mm & (cz >= 0) & (cz < 16 * K)
+            step = np.floor(cz / (4 * K))                                  # 3 stepped corbel courses + top slab
+            half = np.where(cz >= 12 * K, 99, (3 + 0.75 * step) * K)
+            corb = band & (np.abs(cu - 7 * K) < half)
+            hole = band & ~corb & (cz >= 2 * K)
+            corb |= band & (cz < 2 * K) & False
+            hd = np.clip(cz / (16 * K), 0, 1)
+            base[hole] = (A['dark'] * (0.6 + 0.5 * hd[hole])[:, None])
+            cc = A['stone_top'] * (0.85 + 0.15 * (cz / (16 * K)))[:, None]
+            cc[(np.floor(cz) % (4 * K)) == 4 * K - 1] = A['stone_top'] * 0.5 + 255 * 0.5
+            cc[(np.floor(cz) % (4 * K)) == 0] = A['mortar']
+            cc[np.abs(np.abs(cu - 7 * K) - half + 1) < 1] = A['mortar']
+            base[corb] = cc[corb]
+            ring = mm & (fz >= z1) & (fz < z1 + 3 * K)                        # moulded string under the parapet
+            base[ring] = A['gold'] if o.get('gold_course') else A['stone_top']
+            base[ring & (np.floor(fz) == z1 + 3 * K - 1)] = A['gold'] * 0.5 + 255 * 0.5
         for k, o in s.objs.items():
             mm = fo == k
             if not mm.any(): continue

@@ -22,29 +22,61 @@ def crop(img, pad=6):
 
 # ---------------------------------------------------------------- Kingsguard hall (lower ward)
 def kingsguard_hall():
-    """Round hall of three floors (round hall / commander & armory / six knights' cells) under a conical roof; spiral
-    stair turret on the south-east, one floor taller; door on the south. Diameter 10 tiles."""
-    S = Scene(300, 300, ground='grass')
-    cx, cy, r = 150, 150, 80
-    S.paint_ground(S.circ(cx, cy, r + 26), 'cobble')
-    S.paint_ground(S.rect(cx - 22, cy + r, cx + 6, 300), 'cobble')
-    o = S.cyl(cx, cy, r, 3 * F, courses=[F, 2 * F], gold_course=True)
-    S.put(S.circ(cx, cy, r + 7) & ~S.circ(cx, cy, r), 14, 'stone_top', o)            # plinth
-    S.cone(cx, cy, r + 8, 3 * F - 2, 150, obj=o)
-    # eaves: corbel band under the roof
-    S.objs[o]['courses'].append(3 * F - 10)
-    a = np.deg2rad(40); tx, ty = cx + (r + 4) * np.cos(a), cy + (r + 4) * np.sin(a)
-    t = S.cyl(tx, ty, 24, 4 * F - 20, courses=[F, 2 * F, 3 * F], gold_course=True)
-    S.cone(tx, ty, 28, 4 * F - 22, 70, obj=t)
-    S.door(o, 8, 0, w=24, h=44, gold=True)
-    for uu in (-48, 56):
-        S.window(o, uu, 30, 'slit', h=26)
-    for uu in (-52, 8, 60):
-        S.window(o, uu, F + 18, 'lancet', w=12, h=34, lights=1, gold=True)
-    for uu in (-60, -20, 20, 60):
-        S.window(o, uu, 2 * F + 22, 'lancet', w=10, h=28)
-    for z in (30, F + 30, 2 * F + 30, 3 * F + 20):
-        S.window(t, 0, z, 'slit', h=22)
+    """Kingsguard hall, built to the plan's section: a round keep of three floors (round hall / Lord Commander's
+    chamber, armory, lobby / six knights' cells) whose walls rise past the top floor into a battlemented parapet on a
+    machicolated corbel table; the conical roof stands INSIDE the parapet, behind a wall walk (as the section draws
+    it). The spiral stair turret on the south-east climbs one stage higher, to the wall walk and a look-out, under
+    its own cone.
+    Engineering: battered plinth (talus) so the base sheds water and resists mining; a ring of stone at each floor
+    line where the joists bear; openings narrow at the bottom (slits on the ground floor, which is the defended
+    level), larger lancets above; the six cells each get one window, centred on the cell (cells are 60 deg apart);
+    the stair's slits climb with the spiral; the door is raised three steps and set in a gilded arch."""
+    S = Scene(330, 330, ground='grass')
+    cx, cy, r = 160, 150, 80
+    H3 = 3 * F                       # top of the third floor = wall walk
+    PAR = H3 + 22                    # parapet
+    S.paint_ground(S.circ(cx, cy, r + 34), 'cobble')
+    S.paint_ground(S.rect(cx - 20, cy + r, cx + 20, 330), 'flag')
+    o = S.cyl(cx, cy, r, PAR, courses=[F, 2 * F], gold_course=True, machi=H3)
+    d = np.hypot(S.XX - cx, S.YY - cy)
+    pl = S.cyl(cx, cy, r + 6, 26, courses=[], wall='ashlar', top='stone_top')   # projecting plinth with a cap
+    S.put((d >= r + 6) & (d < r + 9), 8, 'stone_top', pl)                  # footing course
+    # parapet: merlons round the rim, crenels between
+    rim = S.circ(cx, cy, r) & ~S.circ(cx, cy, r - 9)
+    ang = np.arctan2(S.YY - cy, S.XX - cx) * r
+    S.put(rim & ((ang % 23) < 14), PAR + 14, 'stone_top', o)
+    # wall walk inside the parapet, then the conical roof standing on the inner wall
+    S.put(S.circ(cx, cy, r - 9), H3 + 2, 'walk', o, mode='set')
+    rr = r - 18
+    S.cone(cx, cy, rr, H3 + 2, 128, obj=o)
+    S.objs[o]['eave'] = 1e9                                               # walls run straight up into the parapet
+    # entrance: three steps up to a gilded arched door on the south
+    st = S.new(kind='box', wall='ashlar')
+    for i, h in enumerate((20, 13, 6)):                                   # flight up to the plinth top (door sill)
+        S.put(S.rect(cx - 18 - 3 * i, cy + r + 4 + 7 * i, cx + 18 + 3 * i, cy + r + 11 + 7 * i), h, 'walk', st)
+    S.door(o, 0, 26, w=26, h=46, gold=True)
+    # ground floor (round hall): defensive slits only
+    for a in (-38, 38):
+        S.window(o, np.deg2rad(a) * r, 40, 'slit', h=26)
+    # level 1: armory (south-west) and the lobby (south-east): two lancets and one
+    for a in (-48, -16):
+        S.window(o, np.deg2rad(a) * r, F + 20, 'lancet', w=12, h=36, lights=1, gold=True)
+    S.window(o, np.deg2rad(22) * r, F + 26, 'lancet', w=9, h=28, gold=True)
+    # level 2: six cells at 60 deg; the cells facing south-west, south and south-east show (cell centres at 30 deg
+    # off the radial walls drawn on the plan -> windows at -60, 0, +60 from due south)
+    for a in (-60, 0, 60):
+        S.window(o, np.deg2rad(a) * r, 2 * F + 20, 'lancet', w=11, h=34, lights=1)
+    # stair turret on the south-east, engaged in the wall, one stage higher with its own parapet ring and cone
+    a = np.deg2rad(42); tx, ty = cx + (r + 2) * np.cos(a), cy + (r + 2) * np.sin(a)
+    tr = 26
+    t = S.cyl(tx, ty, tr, PAR + 46, courses=[F, 2 * F], gold_course=True, machi=PAR + 26)
+    dt = np.hypot(S.XX - tx, S.YY - ty)
+    S.cyl(tx, ty, tr + 5, 26, wall='ashlar', top='stone_top')
+    S.cone(tx, ty, tr + 4, PAR + 46, 86, obj=t)
+    S.objs[t]['eave'] = 1e9
+    # its slits climb with the spiral: one per half-turn, stepping round the turret as they rise
+    for i, z in enumerate(range(24, PAR + 30, 40)):
+        S.window(t, (-0.6 + 0.6 * (i % 3)) * tr, z, 'slit', h=20)
     return S
 
 
