@@ -143,6 +143,7 @@ class Scene:
     def _sc(s, d):
         for key in ('u', 'z0', 'w', 'h', 'u0', 'u1', 'z1'):
             if key in d: d[key] = d[key] * s.K
+        d['K'] = s.K
         return d
 
     def window(s, o, u, z0, kind='lancet', w=12, h=30, **kw):
@@ -496,22 +497,62 @@ def _deco(S, m, d):
         return
     du = u - d['u']; zr = fz - d['z0']; w, h = d['w'], d['h']; hw = w / 2
     if k == 'lancet':
-        sp = h - w * 0.85
+        # Gothic lancet set in a thick wall: dressed jamb blocks and voussoirs round the opening, a keystone, a hood
+        # mould over the arch ending in label stops, a deep splayed reveal (left jamb and soffit in shadow, right jamb
+        # lit by the south-west sun), leaded glass with iron saddle bars, and a projecting sill with its drip shadow.
+        Kk = d.get('K', 1)
+        sp = h - w * 0.86                                   # springing line of the arch
 
         def pointed(e):
             R = w + e
-            return (np.abs(du) < hw + e) & (zr >= 0) & ((zr < sp) | ((((du + hw) ** 2 + (zr - sp) ** 2) < R * R) &
-                                                         (((du - hw) ** 2 + (zr - sp) ** 2) < R * R)))
-        op = m & pointed(0); sur = m & pointed(3) & (zr >= -2)
-        hood = m & pointed(5) & ~pointed(3) & (zr >= sp - 2)
-        paint(hood, A['gold'] if d.get('gold') else A['stone_top'] * 1.1)
-        paint(sur, A['stone_top']); paint(op, A['glass'])
-        lead = ((np.floor(du + zr) % 5) == 0) | ((np.floor(du - zr + 40) % 5) == 0)
-        paint(op & lead, A['glass'] * 0.5)
-        paint(op & (du < -1) & (zr > sp * 0.4) & (zr < sp + 3) & ~lead, A['glass'] * 1.8)
-        if d.get('lights', 1) == 2: paint(op & (np.abs(du) < 1.2), A['stone_top'])
-        paint(m & (np.abs(du) < hw + 4) & (zr >= -4) & (zr < -1), A['stone_top'] * 1.1)
-        paint(m & (np.abs(du) < hw + 4) & (zr >= -6) & (zr < -4), A['mortar'] * 0.6)
+            return (np.abs(du) < hw + e) & ((zr < sp) | ((((du + hw) ** 2 + (zr - sp) ** 2) < R * R) &
+                                                        (((du - hw) ** 2 + (zr - sp) ** 2) < R * R)))
+        E_ = 4 * Kk
+        op = m & pointed(0) & (zr >= 0)
+        sur = m & pointed(E_) & ~pointed(0) & (zr >= -Kk)
+        hood = m & pointed(E_ + 3 * Kk) & ~pointed(E_ + Kk) & (zr >= sp - Kk)
+        stops = m & (np.abs(np.abs(du) - (hw + E_ + 2 * Kk)) < 2 * Kk) & (zr >= sp - 4 * Kk) & (zr < sp)
+        # surround: jamb blocks (alternating long/short) and arch voussoirs, with mortar joints
+        sc = np.tile(A['stone_top'], (len(u), 1)) * (0.92 + 0.1 * hsh(np.floor(zr / (8 * Kk)), np.sign(du), 3))[:, None]
+        jamb_joint = (zr < sp) & (np.floor(zr) % (8 * Kk) == 0)
+        long_ = (np.floor(zr / (8 * Kk)) % 2) == 0
+        jamb_joint |= (zr < sp) & ~long_ & (np.abs(np.abs(du) - hw - 2 * Kk) < 0.6 * Kk)
+        ang = np.arctan2(zr - sp, du)
+        vous = (zr >= sp) & ((np.floor(ang * 7 / np.pi * 2) % 2) == 0)
+        arch_joint = (zr >= sp) & (np.abs(((ang * 14 / np.pi) % 1) - 0.5) > 0.45)
+        sc[vous] *= 0.94
+        sc[jamb_joint | arch_joint] = A['mortar']
+        key = (zr >= h - Kk) & (np.abs(du) < 3 * Kk)
+        sc[key] = A['gold'] if d.get('gold') else A['stone_top'] * 1.12
+        sc[np.abs(np.abs(du) - (hw + E_)) < 0.7 * Kk] = A['mortar'] * 0.8       # outer edge of the surround
+        base[sur] = sc[sur]
+        hc = A['gold'] if d.get('gold') else A['stone_top'] * 1.08
+        paint(hood | stops, hc)
+        paint((hood | stops) & (zr >= sp) & (du < 0) & m, hc * 0.6 + 255 * 0.4)
+        # deep reveal
+        rv = 2 * Kk
+        inner = op & ~pointed(-rv)
+        lit_side = inner & (du > 0) & (zr < sp + hw * 0.3)
+        base[inner] = A['stone'] * 0.5
+        base[lit_side] = A['stone_top'] * 0.92
+        glass = op & pointed(-rv)
+        gz = zr[glass]; gu = du[glass]
+        g = A['glass'] * (0.75 + 0.35 * np.clip(gz / h, 0, 1))[:, None]          # darker low, sky-lit high
+        lead = ((np.floor((gu + gz) / Kk) % 5) == 0) | ((np.floor((gu - gz) / Kk + 400) % 5) == 0)
+        g[lead] = A['glass'] * 0.45
+        bar = (np.floor(gz) % (12 * Kk)) < Kk
+        g[bar] = A['iron'] * 1.2
+        glint = (gu < -Kk) & (gz > sp * 0.35) & (gz < sp + 2 * Kk) & ~lead
+        g[glint] = g[glint] * 0.4 + np.array([200, 225, 255]) * 0.6
+        base[glass] = g
+        if d.get('lights', 1) == 2:
+            paint(glass & (np.abs(du) < Kk), A['stone_top'])
+        # sill + drip shadow on the wall below
+        sw = hw + E_ + 2 * Kk
+        paint(m & (np.abs(du) < sw) & (zr >= -3 * Kk) & (zr < -Kk), A['stone_top'] * 1.05)
+        paint(m & (np.abs(du) < sw) & (zr >= -Kk) & (zr < 0) & ~op, A['stone_top'] * 0.6 + 255 * 0.4)
+        sh = m & (np.abs(du) < sw) & (zr >= -6 * Kk) & (zr < -3 * Kk)
+        base[sh] *= 0.6
     elif k == 'round':
         sp = h - hw
         ins = (np.abs(du) < hw) & (zr >= 0) & ((zr < sp) | ((du ** 2 + (zr - sp) ** 2 < hw * hw) & (k == 'door_arched')))
@@ -536,9 +577,23 @@ def _deco(S, m, d):
         paint(sh & ((np.floor(zr) % 4) == 0), A['oak'])
         paint(m & (np.abs(du) < hw + 3) & (zr >= -4) & (zr < -2), A['oak'])
     elif k == 'slit':
-        paint(m & (np.abs(du) <= 4) & (zr >= -2) & (zr < h + 2), A['stone_top'])
-        paint(m & (np.abs(du) <= 1.2) & (zr >= 0) & (zr < h), A['dark'])
-        paint(m & (np.abs(zr - h * 0.55) <= 0.8) & (np.abs(du) <= 3.5), A['dark'])
+        # cross arrow-loop in a dressed stone frame: tall slit with round oillets at the ends and on the sighting arm,
+        # splayed (shaded) reveal, frame blocks with joints
+        Kk = d.get('K', 1)
+        fr = m & (np.abs(du) <= 5 * Kk) & (zr >= -2 * Kk) & (zr < h + 2 * Kk)
+        fc = np.tile(A['stone_top'], (len(u), 1)) * (0.9 + 0.1 * hsh(np.floor(zr / (9 * Kk)), 1))[:, None]
+        fc[(np.floor(zr + 2 * Kk) % (9 * Kk)) == 0] = A['mortar']
+        fc[np.abs(np.abs(du) - 5 * Kk) < 0.7 * Kk] = A['mortar']
+        base[fr] = fc[fr]
+        rev = m & (np.abs(du) <= 3 * Kk) & (zr >= 0) & (zr < h)
+        base[rev] = A['stone'] * 0.55
+        base[rev & (du > Kk)] = A['stone'] * 0.75
+        dk = A['dark']
+        cy_ = h * 0.55
+        slit = (np.abs(du) <= Kk) & (zr >= Kk) & (zr < h - Kk)
+        arm = (np.abs(zr - cy_) <= Kk * 0.8) & (np.abs(du) <= 4 * Kk)
+        oil = ((du ** 2 + (zr - 2 * Kk) ** 2) < (2.2 * Kk) ** 2) | ((du ** 2 + (zr - h + 2 * Kk) ** 2) < (2.2 * Kk) ** 2)
+        paint(m & (slit | arm | oil), dk)
     elif k == 'louvre':          # open bell stage / hay loft opening with slats
         ins = (np.abs(du) < hw) & (zr >= 0) & (zr < h)
         paint(m & ins, A['dark']); paint(m & ins & (np.floor(zr) % 4 == 0), A['oak'])

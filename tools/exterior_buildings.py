@@ -55,17 +55,20 @@ def kingsguard_hall():
     for i, h in enumerate((20, 13, 6)):                                   # flight up to the plinth top (door sill)
         S.put(S.rect(cx - 18 - 3 * i, cy + r + 4 + 7 * i, cx + 18 + 3 * i, cy + r + 11 + 7 * i), h, 'walk', st)
     S.door(o, 0, 26, w=26, h=46, gold=True)
-    # ground floor (round hall): defensive slits only
-    for a in (-38, 38):
-        S.window(o, np.deg2rad(a) * r, 40, 'slit', h=26)
-    # level 1: armory (south-west) and the lobby (south-east): two lancets and one
-    for a in (-48, -16):
-        S.window(o, np.deg2rad(a) * r, F + 20, 'lancet', w=12, h=36, lights=1, gold=True)
-    S.window(o, np.deg2rad(22) * r, F + 26, 'lancet', w=9, h=28, gold=True)
-    # level 2: six cells at 60 deg; the cells facing south-west, south and south-east show (cell centres at 30 deg
-    # off the radial walls drawn on the plan -> windows at -60, 0, +60 from due south)
-    for a in (-60, 0, 60):
-        S.window(o, np.deg2rad(a) * r, 2 * F + 20, 'lancet', w=11, h=34, lights=1)
+    # Openings are stacked in vertical bays, one above the other (so the masonry between them carries straight
+    # down), symmetrical about the door axis; sills sit 22 px (~1.5 m) above each floor; openings grow with height:
+    # ground floor (the defended level) = cross loops, first floor = tall gilded lancets, second = cell lancets.
+    # Bays: the door axis (0 deg) and 36 deg either side; the east bay is behind the stair turret, so it is blind.
+    bays = (36, 0)            # +u runs west round the drum (u = 0 due south)
+    for a in bays:
+        uu = np.deg2rad(a) * r
+        if a != 0:
+            S.window(o, uu, 36, 'slit', h=30)
+        S.window(o, uu, F + 18, 'lancet', w=14, h=44, lights=2 if a == 0 else 1, gold=True)
+        S.window(o, uu, 2 * F + 18, 'lancet', w=12, h=38, lights=1)
+    S.window(o, np.deg2rad(72) * r, F + 18, 'lancet', w=14, h=44, gold=True)
+    S.window(o, np.deg2rad(72) * r, 2 * F + 18, 'lancet', w=12, h=38)
+    S.window(o, np.deg2rad(72) * r, 36, 'slit', h=30)
     # stair turret on the south-east, engaged in the wall, one stage higher with its own parapet ring and cone
     a = np.deg2rad(42); tx, ty = cx + (r + 2) * np.cos(a), cy + (r + 2) * np.sin(a)
     tr = 26
