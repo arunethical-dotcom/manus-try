@@ -546,16 +546,51 @@ def _deco(S, m, d):
         g[glint] = g[glint] * 0.4 + np.array([200, 225, 255]) * 0.6
         base[glass] = g
         if d.get('lights', 1) == 2:
-            paint(glass & (np.abs(du) < Kk), A['stone_top'])
+            mull = glass & (np.abs(du) < Kk) & (zr < sp + hw * 0.2)
+            paint(mull, A['stone_top']); paint(mull & (du > 0), A['stone_top'] * 0.75)
+            if d.get('tracery'):
+                # two pointed sub-arches under a quatrefoil in the head
+                q = hw * 0.5
+                for sgn in (-1, 1):
+                    c0 = sgn * q
+                    sub = glass & (np.abs(np.hypot(du - c0 - sgn * q * 0.5, zr - sp) - q * 1.15) < 0.8 * Kk) & (zr >= sp) & (np.sign(du) == sgn)
+                    paint(sub, A['stone_top'])
+                hz = sp + hw * 0.95
+                rr = np.hypot(du, zr - hz)
+                ring = glass & (np.abs(rr - hw * 0.42) < 0.9 * Kk)
+                paint(ring, A['stone_top'])
+                foil = glass & (rr < hw * 0.42) & (np.minimum(np.abs(du), np.abs(zr - hz)) < 0.7 * Kk)
+                paint(foil, A['stone_top'] * 0.9)
+                paint(glass & (rr < hw * 0.36) & ~foil, np.array([200, 60, 60]))      # ruby glass in the quatrefoil
         # sill + drip shadow on the wall below
         sw = hw + E_ + 2 * Kk
         paint(m & (np.abs(du) < sw) & (zr >= -3 * Kk) & (zr < -Kk), A['stone_top'] * 1.05)
         paint(m & (np.abs(du) < sw) & (zr >= -Kk) & (zr < 0) & ~op, A['stone_top'] * 0.6 + 255 * 0.4)
         sh = m & (np.abs(du) < sw) & (zr >= -6 * Kk) & (zr < -3 * Kk)
         base[sh] *= 0.6
+    elif k == 'rose':
+        # rose window: a circle of stone set in a moulded ring; eight petal lights round a central oculus, a gold
+        # ring of tracery, ruby and blue glass; centre at z0 + h/2
+        Kk = d.get('K', 1)
+        R = hw
+        cz = d['z0'] + 0 - d['z0']
+        zc = h / 2
+        rr = np.hypot(du, zr - zc); ang = np.arctan2(zr - zc, du)
+        ring = m & (rr < R + 4 * Kk) & (rr >= R)
+        paint(ring, A['stone_top']); paint(ring & (np.abs(((ang * 12 / np.pi) % 1) - 0.5) > 0.44), A['mortar'])
+        paint(m & (np.abs(rr - R - 4 * Kk) < Kk), A['gold'] if d.get('gold') else A['stone_top'] * 1.1)
+        inside = m & (rr < R)
+        paint(inside, A['stone_top'] * 0.9)
+        petal = inside & (rr > R * 0.38) & (rr < R - 1.5 * Kk) & (np.abs(((ang * 8 / (2 * np.pi)) % 1) - 0.5) < 0.36)
+        base[petal] = A['glass'] * (0.8 + 0.5 * (rr[petal] / R))[:, None]
+        paint(petal & (np.abs(((ang * 8 / (2 * np.pi)) % 1) - 0.5) < 0.1) & (rr > R * 0.6), np.array([200, 60, 60]))
+        paint(inside & (np.abs(rr - R * 0.38) < Kk), A['gold'])
+        paint(inside & (rr < R * 0.3), np.array([200, 60, 60]))
+        paint(inside & (rr < R * 0.12), A['gold'])
+        paint(m & (np.abs(du) < R + 6 * Kk) & (zr >= -3 * Kk) & (zr < -Kk), A['stone_top'] * 1.05)
     elif k == 'round':
         sp = h - hw
-        ins = (np.abs(du) < hw) & (zr >= 0) & ((zr < sp) | ((du ** 2 + (zr - sp) ** 2 < hw * hw) & (k == 'door_arched')))
+        ins = (np.abs(du) < hw) & (zr >= 0) & ((zr < sp) | (du ** 2 + (zr - sp) ** 2 < hw * hw))
         sur = (np.abs(du) < hw + 3) & (zr >= -2) & ((zr < sp) | (du ** 2 + (zr - sp) ** 2 < (hw + 3) ** 2))
         paint(m & sur, A['gold'] if d.get('gold') else A['stone_top']); paint(m & ins, A['glass'])
         lead = ((np.floor(du + zr) % 5) == 0) | ((np.floor(du - zr + 40) % 5) == 0)
