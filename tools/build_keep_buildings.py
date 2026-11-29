@@ -145,6 +145,8 @@ data = {}
 import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import holdfast_v10
 data['holdfast'] = holdfast_v10.build(OUT, scaled, polys, bake_shadow)
+import kingsguard_v1
+data['kingsguard_hall'] = kingsguard_v1.build(OUT, scaled, polys, bake_shadow)
 if False:
     # (tools/holdfast_v9_register.py, tools/holdfast_v9_join.py)
     HF_SRC = 'art/source/keep/v8/holdfast_v9_src.png'
