@@ -8,7 +8,7 @@ import os, sys
 import numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from exterior_kit import Scene, A
+from exterior_kit import Scene, A, post1x
 from exterior_props import *
 
 T = 16          # tile
@@ -103,12 +103,15 @@ def inner_gatehouse():
     def portcullis(img, S_):
         from PIL import ImageDraw
         d = ImageDraw.Draw(img)
+        k = S_.K
         _, sy = S_.screen(160, 150, 0)
-        for x in range(146, 176, 5):
-            d.line((x, sy - 58, x, sy - 6), fill=(60, 60, 66, 255), width=2)
-            d.polygon([(x - 1, sy - 6), (x + 2, sy - 6), (x + 0.5, sy - 2)], fill=(60, 60, 66, 255))
-        for yy in range(sy - 54, sy - 6, 10):
-            d.line((146, yy, 174, yy), fill=(60, 60, 66, 255), width=1)
+        for x in range(146 * k, 176 * k, 5 * k):
+            d.line((x, sy - 58 * k, x, sy - 6 * k), fill=(40, 40, 46, 255), width=3)
+            d.line((x - 1, sy - 58 * k, x - 1, sy - 6 * k), fill=(110, 110, 120, 255), width=1)
+            d.polygon([(x - 2, sy - 6 * k), (x + 3, sy - 6 * k), (x + 0.5, sy - 2 * k)], fill=(40, 40, 46, 255))
+        for yy in range(sy - 54 * k, sy - 6 * k, 10 * k):
+            d.line((146 * k, yy, 174 * k, yy), fill=(40, 40, 46, 255), width=3)
+            d.line((146 * k, yy - 1, 174 * k, yy - 1), fill=(110, 110, 120, 255), width=1)
         return img
     S.post.append(portcullis)
     return S
@@ -121,7 +124,7 @@ def alarm_bell_tower():
     S = Scene(150, 170, ground='cobble')
     t = S.box(40, 40, 104, 104, F + 58, courses=[F, F + 56], gold_course=True)
     S.pyramid(34, 34, 110, 110, F + 56, 64, obj=t)
-    S.objs[t]['eave'] = F + 56
+    S.objs[t]['eave'] = (F + 56) * S.K
     S.opening(t, 50, 94, F + 6, F + 50)
     S.door(t, 72, 0, w=18, h=38, kind='square')
     S.window(t, 72, 46, 'slit', h=20)
@@ -129,13 +132,17 @@ def alarm_bell_tower():
     def bell(img, S_):
         from PIL import ImageDraw
         d = ImageDraw.Draw(img)
+        k = S_.K
         x, y = S_.screen(72, 104, F + 44)
-        d.line((x, y, x, y + 6), fill=(60, 50, 40, 255), width=2)
-        d.polygon([(x - 4, y + 6), (x + 4, y + 6), (x + 9, y + 26), (x - 9, y + 26)], fill=(214, 158, 40, 255),
-                  outline=(120, 80, 20, 255))
-        d.line((x - 2, y + 9, x - 5, y + 23), fill=(250, 220, 120, 255))
-        d.rectangle((x - 10, y + 25, x + 10, y + 28), fill=(170, 116, 30, 255), outline=(100, 66, 16, 255))
-        d.line((x, y + 28, x, y + 40), fill=(220, 210, 180, 255))         # rope down to the rope room
+        d.rectangle((x - 14 * k, y - 2 * k, x + 14 * k, y), fill=(110, 66, 34, 255), outline=(60, 36, 18, 255))  # headstock
+        d.line((x, y, x, y + 6 * k), fill=(60, 50, 40, 255), width=2 * k)
+        d.polygon([(x - 4 * k, y + 6 * k), (x + 4 * k, y + 6 * k), (x + 6 * k, y + 14 * k), (x + 9 * k, y + 26 * k),
+                   (x - 9 * k, y + 26 * k), (x - 6 * k, y + 14 * k)], fill=(214, 158, 40, 255), outline=(110, 70, 16, 255))
+        d.line((x - 2 * k, y + 8 * k, x - 5 * k, y + 24 * k), fill=(255, 230, 140, 255), width=2)
+        d.line((x + 4 * k, y + 10 * k, x + 6 * k, y + 24 * k), fill=(150, 100, 24, 255), width=2)
+        d.rectangle((x - 10 * k, y + 24 * k, x + 10 * k, y + 28 * k), fill=(184, 128, 34, 255), outline=(100, 66, 16, 255))
+        d.line((x - 9 * k, y + 25 * k, x + 9 * k, y + 25 * k), fill=(250, 214, 110, 255))
+        d.line((x, y + 28 * k, x, y + 40 * k), fill=(220, 210, 180, 255), width=2)         # rope
         return img
     S.post.append(bell)
     return S
@@ -203,7 +210,7 @@ def laundry():
                 x = xa + 10 + i * 20
                 d.rectangle((x, ya + 1, x + 12, ya + 14 + (i % 2) * 4), fill=c + (255,), outline=(120, 110, 96, 255))
             return img
-        S.post.append(cloth)
+        S.post.append(post1x(cloth))
     return _timber(150, 80, 60, doors=[(70, 'square', 18)], windows=[(30, 18), (115, 18)], louvres=[(75, 50, 18)],
                   chimney=130, extra=lines)
 
@@ -225,7 +232,7 @@ def storehouses():
             d.line((x, y + 10, x, y + 34), fill=(200, 180, 140, 255))
             d.rectangle((x - 3, y + 34, x + 3, y + 37), fill=(70, 70, 76, 255))
             return img
-        S.post.append(beam)
+        S.post.append(post1x(beam))
     return _timber(180, 84, 66, doors=[(45, 'square', 18), (135, 'square', 18)], louvres=[(90, 52, 20)],
                    extra=hoist)
 
@@ -252,7 +259,7 @@ def kennels():
     wall = S.box(10, 20, 230, 36, 90, wall='ashlar')
     b = S.box(20, 36, 220, 74, 40, wall='plank')
     S.put(S.rect(16, 34, 224, 78), 46 + (78 - S.YY) * 0.9, 'slate', b)
-    S.objs[b]['eave'] = 44; S.objs[b]['roof'] = 'slate'; S.objs[b]['ridge_axis'] = 'x'
+    S.objs[b]['eave'] = (44) * S.K; S.objs[b]['roof'] = 'slate'; S.objs[b]['ridge_axis'] = 'x'
     for i in range(5):
         S.opening(b, 24 + i * 40, 56 + i * 40, 0, 34)
         S.window(b, 40 + i * 40, 0, 'louvre', w=24, h=12)          # low gate
@@ -279,7 +286,7 @@ def larder_pantry_buttery():
         S.window(b, u + 30, 22, 'slit', h=18)
     for u in (115, 212):                                            # party walls: stone copings over the roof
         m = S.rect(u - 3, 24, u + 3, 116)
-        S.put(m, S.Hf + 4, 'stone_top', b)
+        S.put(m, S.Hf / S.K + 4, 'stone_top', b)
     return S
 
 
@@ -423,7 +430,6 @@ if __name__ == '__main__':
     names = sys.argv[2:] or list(ALL)
     for n in names:
         S = ALL[n]()
-        _decor(n, S)
         img = crop(S.render())
         img.save(os.path.join(out, n + '.png'))
         print(n, img.size)

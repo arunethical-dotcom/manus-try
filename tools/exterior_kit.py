@@ -18,8 +18,8 @@ from scipy import ndimage
 KY = 0.62
 ZB = 40
 P = dict(
-    stone=(214, 168, 104), stone_top=(236, 202, 142), mortar=(138, 96, 48), gold=(232, 176, 40),
-    gold_d=(150, 96, 20), slate=(46, 90, 182), slate_d=(26, 52, 118), ridge=(200, 186, 160),
+    stone=(232, 182, 92), stone_top=(246, 212, 140), mortar=(92, 54, 22), gold=(232, 176, 40),
+    gold_d=(150, 96, 20), slate=(52, 98, 214), slate_d=(22, 36, 110), ridge=(200, 186, 160),
     plaster=(236, 222, 190), oak=(110, 66, 34), oak_l=(150, 98, 52), grass=(92, 150, 58), dirt=(150, 104, 62),
     cobble=(180, 150, 108), walk=(222, 190, 140), glass=(30, 52, 108), iron=(54, 54, 60), water=(52, 110, 168),
     hay=(222, 186, 90), dark=(40, 30, 28), lead=(150, 150, 160), hedge=(56, 110, 44), bed=(110, 78, 46),
@@ -36,13 +36,17 @@ def hsh(*a):
 
 
 class Scene:
-    def __init__(s, w, h, ground='grass', margin=40):
-        s.W, s.H = w, h
-        s.Hf = np.zeros((h, w), np.float32)
-        s.MAT = np.full((h, w), ground, object)
-        s.OBJ = np.zeros((h, w), np.int32)
+    def __init__(s, w, h, ground='grass', margin=40, K=2):
+        # drawn K times finer than the game (like the painted keep art, which is downscaled into the game);
+        # every input stays in game px, heights are stored in fine px
+        s.K = K
+        s.W, s.H = w * K, h * K
+        s.Hf = np.zeros((s.H, s.W), np.float32)
+        s.MAT = np.full((s.H, s.W), ground, object)
+        s.OBJ = np.zeros((s.H, s.W), np.int32)
         s.objs = {0: dict(kind='ground', wall='earth')}
-        s.YY, s.XX = np.mgrid[0:h, 0:w].astype(np.float32)
+        gy_, gx_ = np.mgrid[0:s.H, 0:s.W].astype(np.float32)
+        s.YY, s.XX = (gy_ + 0.5) / K, (gx_ + 0.5) / K
         s.deco = []          # (oid, fn) face decorations
         s.post = []          # image-space callbacks
         s.ground = ground
@@ -51,6 +55,9 @@ class Scene:
     def new(s, **kw):
         oid = len(s.objs)
         kw.setdefault('wall', 'ashlar'); kw.setdefault('courses', [])
+        for key in ('eave', 'x0', 'x1', 'y0', 'y1', 'cx', 'cy', 'r'):
+            if key in kw: kw[key] = kw[key] * s.K
+        kw['courses'] = [c * s.K for c in kw['courses']]
         s.objs[oid] = kw
         return oid
 
@@ -61,12 +68,12 @@ class Scene:
         return (s.XX - cx) ** 2 + (s.YY - cy) ** 2 < r * r
 
     def put(s, mask, z, mat, oid, mode='max'):
-        z = np.broadcast_to(np.asarray(z, np.float32), s.Hf.shape)
+        z = np.broadcast_to(np.asarray(z, np.float32) * s.K, s.Hf.shape)
         m = mask & (z >= s.Hf) if mode == 'max' else mask
         s.Hf[m] = z[m]; s.MAT[m] = mat; s.OBJ[m] = oid
 
     def paint_ground(s, mask, mat):
-        m = mask & (s.Hf <= 0.5)
+        m = mask & (s.Hf <= 0.5 * s.K)
         s.MAT[m] = mat
 
     def box(s, x0, y0, x1, y1, h, wall='ashlar', top='walk', **kw):
@@ -82,7 +89,7 @@ class Scene:
     def gable(s, x0, y0, x1, y1, eave, pitch=0.9, axis='x', obj=None, mat='slate', over=6):
         """Gabled roof. axis='x': ridge runs east-west (south slope faces the camera)."""
         o = obj if obj is not None else s.new(kind='box', wall='plaster', eave=eave, x0=x0, x1=x1, y0=y0, y1=y1)
-        s.objs[o].update(eave=eave, roof=mat, ridge_axis=axis)
+        s.objs[o].update(eave=eave * s.K, roof=mat, ridge_axis=axis)
         X0, Y0, X1, Y1 = x0 - over, y0 - over, x1 + over, y1 + over
         m = s.rect(X0, Y0, X1, Y1)
         if axis == 'x':
@@ -95,13 +102,13 @@ class Scene:
 
     def hip(s, x0, y0, x1, y1, eave, pitch=0.9, obj=None, mat='slate', over=6):
         o = obj if obj is not None else s.new(kind='box', wall='plaster', eave=eave)
-        s.objs[o].update(eave=eave, roof=mat)
+        s.objs[o].update(eave=eave * s.K, roof=mat)
         X0, Y0, X1, Y1 = x0 - over, y0 - over, x1 + over, y1 + over
         m = s.rect(X0, Y0, X1, Y1)
         d = np.minimum.reduce([s.YY - Y0, Y1 - 1 - s.YY, s.XX - X0, X1 - 1 - s.XX])
         s.put(m, eave - 3 + pitch * d, mat, o)
         dm = np.where(m, d, -1)
-        s.objs[o]['ridge_mask'] = m & (ndimage.maximum_filter(dm, 3) <= dm + 0.01) & (dm > 4)
+        s.objs[o]['ridge_mask'] = m & (ndimage.maximum_filter(dm, 3) <= dm + 0.001) & (dm > 4)
         return o
 
     def cone(s, cx, cy, r, base, height, obj=None, mat='slate', finial=True):
@@ -115,7 +122,7 @@ class Scene:
 
     def pyramid(s, x0, y0, x1, y1, base, height, obj=None, mat='slate', finial=True):
         o = obj if obj is not None else s.new(kind='box', wall='ashlar', eave=base)
-        s.objs[o].update(roof=mat, eave=min(base, s.objs[o].get('eave', base)))
+        s.objs[o].update(roof=mat, eave=min(base * s.K, s.objs[o].get('eave', base * s.K)))
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         hw, hh = (x1 - x0) / 2, (y1 - y0) / 2
         t = np.maximum(np.abs(s.XX - cx) / hw, np.abs(s.YY - cy) / hh)
@@ -125,7 +132,7 @@ class Scene:
         return o
 
     def battlements(s, mask, z, oid, thick=8, merlon=14, gap=9, mh=14, along=None):
-        band = mask & ~ndimage.binary_erosion(mask, iterations=thick)
+        band = mask & ~ndimage.binary_erosion(mask, iterations=thick * s.K)
         s.put(band, z + 16, 'stone_top', oid)
         if along is None:
             along = s.XX + s.YY
@@ -133,18 +140,24 @@ class Scene:
         s.put(mer, z + 16 + mh, 'stone_top', oid)
 
     # ------------------------------------------------------------------ face details
+    def _sc(s, d):
+        for key in ('u', 'z0', 'w', 'h', 'u0', 'u1', 'z1'):
+            if key in d: d[key] = d[key] * s.K
+        return d
+
     def window(s, o, u, z0, kind='lancet', w=12, h=30, **kw):
-        s.deco.append((o, dict(kind=kind, u=u, z0=z0, w=w, h=h, **kw)))
+        s.deco.append((o, s._sc(dict(kind=kind, u=u, z0=z0, w=w, h=h, **kw))))
 
     def door(s, o, u, z0=0, w=20, h=38, kind='arched', **kw):
-        s.deco.append((o, dict(kind='door_' + kind, u=u, z0=z0, w=w, h=h, **kw)))
+        s.deco.append((o, s._sc(dict(kind='door_' + kind, u=u, z0=z0, w=w, h=h, **kw))))
 
     def opening(s, o, u0, u1, z0, z1):
-        s.deco.append((o, dict(kind='open', u0=u0, u1=u1, z0=z0, z1=z1)))
+        s.deco.append((o, s._sc(dict(kind='open', u0=u0, u1=u1, z0=z0, z1=z1))))
 
     # ------------------------------------------------------------------ render
     def render(s):
         W, H = s.W, s.H
+        K = s.K
         Hs = np.round(s.Hf).astype(np.int64) + ZB
         YS = np.round(np.arange(H) * KY).astype(np.int64)
         OFF = int(Hs.max()) + 4
@@ -160,8 +173,9 @@ class Scene:
         sy_i, gx = np.nonzero(valid)
         gy = GY[valid]; zz = ZS[valid] - ZB
         htop = Hs[gy, gx] - ZB
-        is_top = zz >= htop
         mat = s.MAT[gy, gx]; oid = s.OBJ[gy, gx]
+        roofm = (mat == 'slate') | (mat == 'thatch') | (mat == 'plankroof')
+        is_top = zz >= htop - np.where(roofm, 3 * K, 0)          # slopes: the gap rows between cells are roof surface too
         n = len(gy)
         rng = np.random.default_rng(7)
         col = np.zeros((n, 3), np.float32)
@@ -177,7 +191,7 @@ class Scene:
             src[ys0:ys1, xs0:xs1] = s.Hf[ys0 + dy:ys1 + dy, xs0 + dx:xs1 + dx]
             np.maximum(Ssh, src - k * rise, out=Ssh)
             if k * rise > s.Hf.max() + 10: break
-        Hsm = ndimage.gaussian_filter(s.Hf, 0.7)
+        Hsm = ndimage.gaussian_filter(s.Hf, 0.7 * K)
         gyd, gxd = np.gradient(Hsm)
         nl = np.sqrt(gxd ** 2 + gyd ** 2 + 1)
         lam = (-gxd * SUN[0] - gyd * SUN[1] + SUN[2]) / nl
@@ -189,6 +203,8 @@ class Scene:
         noise = rng.normal(0, 1, (t.sum(), 1)).astype(np.float32)
 
         def M(name): return tm == name
+        txr, tyr = tx, ty
+        tx, ty = tx // K, ty // K                      # ground textures in game px (blocks stay game-sized)
         m = M('grass'); c[m] = A['grass'] * (0.9 + 0.14 * hsh(tx[m] // 3, ty[m] // 3)[:, None]) + noise[m] * 4
         tuft = m & (hsh(tx, ty) > 0.97); c[tuft] = A['grass'] * 1.22
         m = M('hedge'); c[m] = A['hedge'] * (0.8 + 0.3 * hsh(tx[m] // 2, ty[m] // 2)[:, None])
@@ -214,22 +230,26 @@ class Scene:
         for nm in ('slate', 'thatch', 'plankroof'):
             m = M(nm)
             if not m.any(): continue
-            ax = np.abs(gyd[ty[m], tx[m]]) >= np.abs(gxd[ty[m], tx[m]])
-            along = np.where(ax, tx[m], ty[m]).astype(np.int64)
-            row = np.floor(tz[m] / 5.0).astype(np.int64)
-            ao = along + (row % 2) * 6
+            ax = np.abs(gyd[tyr[m], txr[m]]) >= np.abs(gxd[tyr[m], txr[m]])
+            along = np.where(ax, txr[m], tyr[m]).astype(np.int64)
+            TH, TW = 8 * K, 12 * K
+            row = np.floor(tz[m] / TH).astype(np.int64)
+            ao = along + (row % 2) * (TW // 2)
             if nm == 'slate':
-                cc = A['slate'] * (0.82 + 0.26 * hsh(ao // 12, row))[:, None]
-                cc[np.floor(tz[m] / 5.0) != np.floor((tz[m] + 1.0) / 5.0)] = A['slate_d']
-                cc[(ao % 12) == 0] = A['slate'] * 0.62
-                cc[(np.floor(tz[m]) % 5 == 2)] *= 1.08
-                tl = (ao % 12); fr = (tz[m] % 5)
-                round_ = (fr < 1.2) & ((tl < 2) | (tl > 9))                    # rounded tile corners
-                cc[round_] = A['slate_d'] * 0.9
-                hue = hsh(ao // 12, row, 4)[:, None]
-                cc = cc + np.array([-10, 6, 18], np.float32) * (hue > 0.75) + np.array([14, 4, -16], np.float32) * (hue < 0.12)
-                lich = (hsh(ao // 3, row, 7) > 0.996)
-                cc[lich] = np.array([150, 160, 90])
+                fr = np.floor(tz[m]).astype(np.int64) % TH; tl = ao % TW
+                cc = A['slate'] * (0.84 + 0.26 * hsh(ao // TW, row))[:, None]
+                hue = hsh(ao // TW, row, 4)[:, None]
+                cc = cc + np.array([-8, 8, 20], np.float32) * (hue > 0.7) + np.array([16, 0, -24], np.float32) * (hue < 0.1)
+                grad = (fr / TH)[:, None]
+                cc = cc * (0.86 + 0.24 * grad)                                                # each tile lighter at its top
+                lip = (fr >= TH - 4) & (fr <= TH - 3)
+                cc[lip] = cc[lip] * 0.45 + np.array([160, 200, 255]) * 0.55                  # lit upper lip
+                cc[(tl <= 2) & (tl >= 1)] = cc[(tl <= 2) & (tl >= 1)] * 0.8 + np.array([150, 190, 255]) * 0.2
+                cc[(fr <= 1) | (tl == 0)] = A['slate_d']                                     # dark outline
+                cc[(fr <= 4) & ((tl == 1) | (tl == TW - 1))] = A['slate_d']                  # rounded corners
+                cc[(fr <= 2) & ((tl == 2) | (tl == TW - 2))] = A['slate_d']
+                crack = (hsh(ao // TW, row, 9) > 0.9) & (np.abs(tl - TW // 2 - (fr - TH // 2)) < 0.6)
+                cc[crack] = A['slate_d'] * 1.2
             elif nm == 'thatch':
                 cc = A['thatch'] * (0.8 + 0.3 * hsh(along // 2, row * 3 + along % 5))[:, None]
                 cc[np.floor(tz[m] / 7.0) != np.floor((tz[m] + 1.0) / 7.0)] *= 0.7
@@ -240,8 +260,8 @@ class Scene:
             for oo in np.unique(to[m]):
                 rm = s.objs[oo].get('ridge_mask')
                 if rm is None: continue
-                k2 = m & (to == oo) & rm[ty, tx]
-                c[k2] = A['ridge'] * (0.86 + 0.2 * ((tx[k2] + ty[k2]) % 7 == 0))[:, None]
+                k2 = m & (to == oo) & rm[tyr, txr]
+                c[k2] = A['gold'] * (0.8 + 0.3 * ((txr[k2] + tyr[k2]) % (8 * K) < 2))[:, None]   # gilded ridge capping
         for nm in ('gold', 'iron', 'water', 'hay', 'dark', 'lead', 'oak', 'plank'):
             m = M(nm)
             if m.any(): c[m] = A[nm] * (0.92 + 0.12 * hsh(tx[m], ty[m]))[:, None]
@@ -251,13 +271,13 @@ class Scene:
             c[m & (hsh(tx // 2, ty) > 0.94)] = np.array([200, 230, 250])
         m = M('plank')
         if m.any(): c[m][(ty[m] % 6) == 0] = A['oak']
-        lt = lam[ty, tx]
+        lt = lam[tyr, txr]
         shade = 0.6 + 0.5 * np.clip(lt, 0, 1)
-        shd = tz < Ssh[ty, tx] - 1
+        shd = tz < Ssh[tyr, txr] - K
         shade = np.where(shd, 0.62 + 0.06 * np.clip(lt, 0, 1), shade)
         c *= shade[:, None]
-        ao = np.clip(ndimage.gaussian_filter(s.Hf, 8) - s.Hf, 0, 50) / 50
-        c *= (1 - 0.3 * ao[ty, tx] * (tz < 2))[:, None]
+        ao = np.clip(ndimage.gaussian_filter(s.Hf, 8 * K) - s.Hf, 0, 50 * K) / (50 * K)
+        c *= (1 - 0.3 * ao[tyr, txr] * (tz < 2 * K))[:, None]
         col[t] = c
 
         # ---- faces
@@ -282,45 +302,61 @@ class Scene:
         ax_x = np.array([s.objs[o].get('ridge_axis') == 'x' for o in fo])
         lip = roofed & (fz >= eave - 3)
         gable_end = lip & ~ax_x & (fm == 'slate') & False
-        # ashlar
+        # ashlar: blocks 16 x 8 game px, drawn in fine px with 1-px dark joints, lit top edge, shaded foot
         ash = (wallk == 'ashlar')
-        course = np.floor(fz / 8).astype(np.int64); uo = np.floor(u + (course % 2) * 8).astype(np.int64)
-        b = A['stone'] * (0.88 + 0.16 * hsh(uo // 16, course, fo))[:, None]
-        j = (np.floor(fz) % 8 == 0) | (uo % 16 == 0); b[j] = A['mortar']
-        b[(np.floor(fz) % 8 == 7) & ~j] *= 1.10                      # lit top arris
-        b[(np.floor(fz) % 8 == 1) & ~j] *= 0.86                      # shaded foot of each block
-        b[(uo % 16 == 15) & ~j] *= 0.88                               # shaded right edge
-        b[(uo % 16 == 1) & ~j] *= 1.06
-        warm = hsh(uo // 16, course, 9)[:, None]
-        b = b * (1 - 0.10 * (warm > 0.8)) + np.array([30, 10, -10], np.float32) * (warm > 0.9)
-        chip = (hsh(uo // 16, course, 5) > 0.82) & (np.floor(fz) % 8 >= 6) & (uo % 16 >= 13)
-        b[chip] = A['mortar'] * 1.05
+        BH, BW = 8 * K, 16 * K
+        course = np.floor(fz / BH).astype(np.int64); uo = np.floor(u + (course % 2) * (BW // 2)).astype(np.int64)
+        fzr = np.floor(fz).astype(np.int64) % BH; ur = uo % BW
+        b = A['stone'] * (0.86 + 0.2 * hsh(uo // BW, course, fo))[:, None]
+        b = b * (0.92 + 0.14 * (fzr / BH))[:, None]                               # each block lighter toward its top
+        speck = hsh(np.floor(u), np.floor(fz), 3)
+        b[speck > 0.93] *= 0.86; b[speck < 0.05] *= 1.1                       # sandstone grain
+        b[(fzr == BH - 2)] = b[(fzr == BH - 2)] * 0.45 + np.array([255, 238, 176]) * 0.55
+        b[(ur == 1)] = b[(ur == 1)] * 0.75 + np.array([255, 232, 160]) * 0.25
+        b[(fzr == 1)] *= 0.72
+        b[(ur == BW - 1)] *= 0.78
+        chip = (hsh(uo // BW, course, 5) > 0.85) & (fzr >= BH - 4) & (ur >= BW - 5) & ((BW - ur) + (BH - fzr) < 7)
+        b[chip] = A['mortar'] * 1.3
+        b[(fzr == 0) | (ur == 0) | (fzr == BH - 1)] = A['mortar']
+        moss_b = (hsh(uo // BW, course, 21) > 0.94) & (fzr < 4)
+        b[moss_b] = b[moss_b] * 0.55 + np.array([110, 150, 50]) * 0.45
         base[ash] = b[ash]
-        # rubble (kennels, sheds base)
+        # rubble
         rb = wallk == 'rubble'
-        course2 = np.floor(fz / 6).astype(np.int64); uo2 = np.floor(u + (course2 % 2) * 5).astype(np.int64)
-        b = A['stone'] * 0.85 * (0.8 + 0.3 * hsh(uo2 // (7 + course2 % 4), course2, 3))[:, None]
-        j = (np.floor(fz) % 6 == 0) | (uo2 % (7 + course2 % 4) == 0); b[j] = A['mortar'] * 0.85
+        course2 = np.floor(fz / (6 * K)).astype(np.int64); uo2 = np.floor(u + (course2 % 2) * 5 * K).astype(np.int64)
+        per = (7 + course2 % 4) * K
+        b = A['stone'] * 0.85 * (0.8 + 0.3 * hsh(uo2 // per, course2, 3))[:, None]
+        j = (np.floor(fz) % (6 * K) == 0) | (uo2 % per == 0); b[j] = A['mortar'] * 0.85
         base[rb] = b[rb]
-        # timber frame: stone plinth, plaster panels, oak posts every 26 px, rails, braces
+        # timber frame: stone plinth, plaster panels, oak posts every 26 game px, rails, braces
         tf = wallk == 'timber'
-        b = np.tile(A['plaster'], (nf, 1)) * (0.94 + 0.06 * hsh(u // 4, fz // 4))[:, None]
-        post = (np.floor(u) % 26) < 4
-        rail = (np.abs(fz - 34) < 2) | (np.abs(fz - (eave - 4)) < 2)
-        uu = np.floor(u) % 26
-        brace = ((np.abs((uu - 4) - (fz - 36) * 0.9) < 1.6) & (fz > 36) & (fz < eave - 6)) | \
-                ((np.abs((uu - 4) - (34 - fz) * 0.9) < 1.6) & (fz < 34) & (fz > 10))
-        b[post | rail | brace] = A['oak'] * (0.9 + 0.15 * hsh(u // 3, fz // 6))[post | rail | brace][:, None]
-        b[post & ((np.floor(u) % 26) == 0)] = A['oak_l']
-        plinth = fz < 10
-        b[plinth] = (A['stone'] * 0.9)[None]
-        b[plinth & ((np.floor(fz) % 5 == 0) | (np.floor(u + (fz // 5) * 6) % 12 == 0))] = A['mortar']
+        ug, zg = u / K, fz / K
+        b = np.tile(A['plaster'], (nf, 1)) * (0.93 + 0.07 * hsh(u // 3, fz // 3))[:, None]
+        b *= (1 - 0.1 * (hsh(u // 9, fz // 9, 2) > 0.8))[:, None]                 # patchy limewash
+        pu = np.floor(ug) % 26
+        post = pu < 4
+        eg = eave / K
+        rail = (np.abs(zg - 34) < 2) | (np.abs(zg - (eg - 4)) < 2)
+        brace = ((np.abs((pu - 4) - (zg - 36) * 0.9) < 1.4) & (zg > 36) & (zg < eg - 6)) | \
+                ((np.abs((pu - 4) - (34 - zg) * 0.9) < 1.4) & (zg < 34) & (zg > 10))
+        wood = post | rail | brace
+        grain = (0.88 + 0.16 * hsh(np.floor(u / 2), np.floor(fz / 7), 4))
+        b[wood] = A['oak'][None] * grain[wood][:, None]
+        b[post & (np.floor(u) % (26 * K) < 1)] = A['oak'] * 0.55                     # dark edges of the posts
+        b[post & (np.floor(u) % (26 * K) == 4 * K - 1)] = A['oak'] * 0.55
+        b[post & (np.floor(u) % (26 * K) == 1)] = A['oak_l'] * 1.1
+        b[wood & (hsh(np.floor(u / K), np.floor(fz / K), 8) > 0.97)] = A['iron']            # peg heads
+        plinth = zg < 10
+        b[plinth] = (A['stone'] * 0.9)[None] * (0.9 + 0.15 * hsh(np.floor(ug / 12), np.floor(zg / 5)))[plinth][:, None]
+        b[plinth & ((np.floor(fz) % (5 * K) == 0) | (np.floor(u + (fz // (5 * K)) * 6 * K) % (12 * K) == 0))] = A['mortar']
         base[tf] = b[tf]
         # plank sheds
         pk = wallk == 'plank'
-        b = A['plank'] * (0.85 + 0.2 * hsh(np.floor(u / 7), 2))[:, None]
-        b[(np.floor(u) % 7) == 0] = A['oak'] * 0.8
-        b[np.abs(fz - 18) < 1.5] = A['oak']
+        b = A['plank'] * (0.82 + 0.24 * hsh(np.floor(u / (7 * K)), 2))[:, None]
+        b *= (0.92 + 0.12 * hsh(np.floor(u / 2), np.floor(fz / 9), 6))[:, None]
+        b[(np.floor(u) % (7 * K)) == 0] = A['oak'] * 0.6
+        b[(np.floor(u) % (7 * K)) == 1] = A['plank'] * 1.12
+        b[np.abs(fz / K - 18) < 1.2] = A['oak']
         base[pk] = b[pk]
         # plaster (gable infill)
         pl = wallk == 'plaster'
@@ -330,22 +366,22 @@ class Scene:
         gb = np.tile(A['plaster'], (nf, 1))
         if (ge & ash).any(): gb[ge & ash] = base[ge & ash]
         base[ge & ~ash] = gb[ge & ~ash]
-        base[ge & ~ash & ((np.floor(u) % 10) < 2)] = A['oak']
+        base[ge & ~ash & ((np.floor(u) % (10 * K)) < 2 * K)] = A['oak']
         # roof edges: verge / eaves board seen from below (slate pixels on faces)
-        sl = ((fm == 'slate') | (fm == 'thatch') | (fm == 'plankroof')) & ((fz >= eave - 4) | ~roofed)
+        sl = ((fm == 'slate') | (fm == 'thatch') | (fm == 'plankroof')) & ((fz >= eave - 4 * K) | ~roofed)
         fm = np.where(((fm == 'slate') | (fm == 'thatch') | (fm == 'plankroof')) & ~sl, 'wallface', fm)
         base[sl & (fm == 'slate')] = A['slate_d']
         base[sl & (fm == 'thatch')] = A['thatch'] * 0.65
         base[sl & (fm == 'plankroof')] = A['oak']
         # eaves shadow just below the roof on the wall
-        under = roofed & ~sl & (fz > eave - 9) & (fz < eave)
+        under = roofed & ~sl & (fz > eave - 9 * K) & (fz < eave)
         base[under] *= 0.62
         for nm in ('gold', 'iron', 'hay', 'dark', 'water', 'stone_top', 'oak', 'plank'):
             mm = fm == nm
             if not mm.any(): continue
             if nm == 'stone_top':
                 mm &= ~ash & ~tf
-                base[mm] = A['stone'] * (0.9 + 0.12 * hsh(u[mm] // 14, fz[mm] // 8))[:, None]
+                base[mm] = A['stone'] * (0.9 + 0.12 * hsh(u[mm] // (14 * K), fz[mm] // (8 * K)))[:, None]
             else:
                 base[mm] = A[nm] * 0.8
         ground = fo == 0
@@ -354,24 +390,56 @@ class Scene:
         for k, o in s.objs.items():
             mm = fo == k
             for zc in o.get('courses', []):
-                band = mm & (fz >= zc - 1) & (fz < zc + 2)
-                base[band] = A['gold'] if o.get('gold_course') else A['stone_top'] * 1.03
-                base[mm & (fz >= zc - 3) & (fz < zc - 1)] = A['mortar'] * 0.8
+                band = mm & (fz >= zc - K) & (fz < zc + 2 * K)
+                gc = A['gold'] if o.get('gold_course') else A['stone_top'] * 1.03
+                base[band] = gc
+                base[band & (np.floor(fz) == zc + 2 * K - 1)] = gc * 0.5 + 255 * 0.5          # lit top of the band
+                base[band & (np.floor(fz) == zc - K)] = gc * 0.6
+                base[mm & (fz >= zc - 3 * K) & (fz < zc - K)] = A['mortar'] * 0.8
 
+        for k, o in s.objs.items():
+            mm = fo == k
+            if not mm.any(): continue
+            if o.get('kind') == 'box' and o.get('wall') == 'ashlar' and 'x0' in o:
+                for edge, sgn in ((o['x0'], 1), (o['x1'], -1)):
+                    du_ = (u - edge) * sgn
+                    q = np.floor(fz / (10 * K)).astype(np.int64)
+                    wq = np.where(q % 2 == 0, 14 * K, 9 * K)
+                    qm = mm & (du_ >= 0) & (du_ < wq) & (fz < o.get('eave', 1e9) - 2 * K)
+                    qz = np.floor(fz) % (10 * K)
+                    qc = A['stone_top'] * (0.92 + 0.08 * hsh(q, edge))[:, None] * (0.9 + 0.12 * qz / (10 * K))[:, None]
+                    qc[(qz == 10 * K - 2)] = qc[(qz == 10 * K - 2)] * 0.5 + 255 * 0.5
+                    qc[(qz == 0) | (qz == 10 * K - 1) | (np.abs(du_ - wq + 1) < 1) | (du_ < 1)] = A['mortar']
+                    base[qm] = qc[qm]
+            if 'roof' in o and o.get('wall') in ('ashlar', 'timber', 'plaster'):
+                ev = o['eave']
+                cu = np.floor(u) % (22 * K)
+                cz = fz - (ev - 10 * K)
+                # carved corbel: wider at the top, a rounded foot, lit left face
+                width = np.where(cz > 4 * K, 6 * K, 3 * K + cz * 0.75)
+                cb = mm & (cz >= 0) & (fz < ev - 3 * K) & (cu < width)
+                cc = np.tile(A['oak_l'], (len(u), 1))
+                cc[(cu < 1) | (np.abs(cu - width + 1) < 1) | (cz < 1)] = A['oak'] * 0.5
+                cc[(cu >= 1) & (cu < 2)] = A['oak_l'] * 1.3
+                base[cb] = cc[cb]
+                fascia = mm & (fz >= ev - 3 * K) & (fz < ev)
+                base[fascia] = A['oak'] * 1.1
+                base[fascia & (np.floor(fz) == ev - 1)] = A['oak_l'] * 1.3
+                base[mm & (np.floor(fz) == ev - 3 * K)] = A['oak'] * 0.5
         S_ = dict(u=u, fz=fz, base=base, fo=fo)
         for o, d in s.deco:
             _deco(S_, fo == o, d)
         lamf = hn[:, 0] * SUN[0] + hn[:, 1] * SUN[1]
         fsh = 0.55 + 0.42 * np.clip(lamf / np.hypot(*SUN[:2]), 0, 1)
-        fshd = fz < Ssh[np.minimum(fy + 1, H - 1), fx] - 1
+        fshd = fz < Ssh[np.minimum(fy + K, H - 1), fx] - K
         fs = np.where(fshd, 0.58, fsh)
         # weathering: grime rising from the ground, moss on stone near the foot, rain streaks down the walls
         stone_like = (wallk == 'ashlar') | (wallk == 'rubble')
-        foot = np.clip(1 - fz / 26, 0, 1) * (fz >= 0)
+        foot = np.clip(1 - fz / (26 * K), 0, 1) * (fz >= 0)
         base *= (1 - 0.22 * foot)[:, None]
-        moss = stone_like & (fz < 18) & (hsh(np.floor(u / 3), np.floor(fz / 3), 11) > 0.78 - 0.02 * (18 - fz))
+        moss = stone_like & (fz < 18 * K) & (hsh(np.floor(u / (2 * K)), np.floor(fz / (2 * K)), 11) > 0.8 - 0.02 * (18 - fz / K))
         base[moss] = base[moss] * 0.5 + np.array([70, 110, 50], np.float32) * 0.5
-        streak = stone_like & (hsh(np.floor(u / 2), 13)[...] > 0.93)
+        streak = stone_like & (hsh(np.floor(u / (2 * K)), 13)[...] > 0.95)
         base[streak] *= (0.9 + 0.05 * np.sin(fz[streak] * 0.3))[:, None]
         col[f] = base * fs[:, None] + fnoise
 
@@ -386,7 +454,7 @@ class Scene:
         return stylize(img)
 
     def screen(s, x, y, z):
-        return x, round(y * KY) + s.OFF - (z + ZB)
+        return x * s.K, round(y * s.K * KY) + s.OFF - (z * s.K + ZB)
 
 
 def _deco(S, m, d):
@@ -471,6 +539,20 @@ def _deco(S, m, d):
         paint(m & ins & (np.abs(zr - h * 0.45) < 1.3) & (np.abs(np.abs(du) - 3) < 1.3), A['gold'])
         if d.get('cart'):
             paint(m & ins & (np.abs(np.abs(du) - (zr * (hw / h))) < 1.2), A['oak'] * 0.7)
+
+
+def post1x(fn):
+    """Run a drawing callback written in game px on a game-px layer, then enlarge it into the fine image."""
+    def run(img, S):
+        class P_: pass
+        p = P_(); p.K = 1
+        p.screen = lambda x, y, z: tuple(v // S.K for v in S.screen(x, y, z))
+        layer = Image.new('RGBA', (img.width // S.K + 1, img.height // S.K + 1), (0, 0, 0, 0))
+        layer = fn(layer, p)
+        up = layer.resize((layer.width * S.K, layer.height * S.K), Image.NEAREST).crop((0, 0, img.width, img.height))
+        img.alpha_composite(up)
+        return img
+    return run
 
 
 def stylize(img):
