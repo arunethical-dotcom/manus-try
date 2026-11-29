@@ -85,63 +85,77 @@ def kingsguard_hall():
 
 # ---------------------------------------------------------------- Chapel (sister & chapel sheet)
 def chapel():
-    """Chapel, redesigned. Same plan sizes as before (0.40 game px per plan px: nave 123 x 264, tower 70 square,
-    vestry 62 x 79) but laid east-west, so its long south side - where a church shows its windows - faces the
-    camera, with the bell tower at the west end over the porch (the plan's tower-at-the-end layout, turned).
-    Engineering: the nave is three bays; each bay is a tall two-light window with tracery, and between the bays
-    stepped buttresses (two offsets, weathered tops) carry the roof's thrust down to the plinth, each finished with a
-    pinnacle above the eave whose weight steadies the buttress. The eave sits on a corbel table; the steep (54 deg)
-    roof shows its slope to the camera. The tower rises clear of the ridge in three stages (porch door / ringing room
-    with a rose window / bell chamber with paired louvred openings), with diagonal buttresses at its corners, a
-    battlemented parapet on corbels, corner pinnacles and a spire set back inside the parapet walk. The vestry sits
-    against the north side (behind)."""
-    S = Scene(440, 270, ground='grass')
+    """Chapel, exterior reworked on the plan's layout (unchanged): nave north-south 123 x 264, bell tower 70 square
+    over the porch on the nave's south end, vestry 62 x 79 on the north-east, the three nave windows in the west wall.
+    Sizes at the Kingsguard scale (0.40 game px per plan px); heights from the section.
+    Exterior: the nave's long walls are stiffened by stepped buttresses between the three window bays (and angle
+    buttresses at the corners), each finished with a pinnacle above the eave; the eaves sit on corbel tables; the roof
+    (54 deg) carries a gilded ridge; the south gable is a coped stone gable with kneelers, a traceried window each side
+    of the tower. The tower rises clear of the ridge in three stages - porch door / rose window to the ringing room /
+    paired louvred belfry openings - with diagonal buttresses at its free corners, a battlemented parapet on a corbel
+    table, corner pinnacles and a spire set back behind the parapet walk. The vestry is lower, hipped, with its own
+    door and window."""
+    S = Scene(330, 440, ground='grass')
     NH, RR = 112, 85
-    x0, x1 = 120, 384                # nave 264 long (east-west)
-    y0, y1 = 60, 183                 # 123 deep
-    cyn = (y0 + y1) / 2
-    S.paint_ground(S.rect(x0 - 100, y1 + 4, x1 + 20, y1 + 40), 'flag')
+    x0, x1 = 104, 227                # nave 123 wide
+    y0, y1 = 40, 304                 # 264 long
+    cxn = (x0 + x1) / 2
+    S.paint_ground(S.rect(x0 - 30, y1 + 4, x1 + 30, y1 + 86), 'flag')
+    S.paint_ground(S.rect(cxn - 18, y1 + 86, cxn + 18, 440), 'flag')
     S.box(x0 - 4, y0 - 4, x1 + 4, y1 + 4, 14, wall='ashlar', top='stone_top')                  # plinth
     nave = S.box(x0, y0, x1, y1, NH, wall='ashlar', courses=[22], gold_course=True, machi=NH - 4)
-    S.gable(x0, y0, x1, y1, NH, pitch=RR / ((y1 - y0) / 2), axis='x', obj=nave, over=8)
-    # vestry on the north side, lower, hipped (behind the nave)
-    v = S.box(x1 - 90, y0 - 79, x1 - 28, y0, 72, wall='ashlar')
-    S.hip(x1 - 90, y0 - 79, x1 - 28, y0, 72, pitch=0.9, obj=v)
-    # three bays, buttresses between and at the ends
-    bays = [x0 + 44 + i * 88 for i in range(3)]
-    for bx in [x0 + 4, x0 + 88, x0 + 176, x1 - 4]:
-        lo = S.box(bx - 7, y1, bx + 7, y1 + 16, 54, wall='ashlar', top='stone_top')            # first offset
-        hi = S.box(bx - 6, y1, bx + 6, y1 + 9, NH - 8, wall='ashlar', top='stone_top')        # second offset
-        S.put(S.rect(bx - 7, y1 + 9, bx + 7, y1 + 16), 54 + (y1 + 16 - S.YY) * 1.6, 'stone_top', lo)   # weathering
-        S.put(S.rect(bx - 6, y1, bx + 6, y1 + 9), NH - 8 + (y1 + 9 - S.YY) * 1.4, 'stone_top', hi)
-        pn = S.box(bx - 4, y1, bx + 4, y1 + 8, NH + 30, wall='ashlar')                          # pinnacle shaft
-        S.pyramid(bx - 5, y1 - 1, bx + 5, y1 + 9, NH + 30, 26, obj=pn)
-    for bx in bays:
-        S.window(nave, bx, 24, 'lancet', w=26, h=70, lights=2, tracery=True, gold=True)
-    # west tower
+    S.gable(x0, y0, x1, y1, NH, pitch=RR / ((x1 - x0) / 2), axis='y', obj=nave, over=8)
+    # coped south gable with kneelers
+    gab = S.new(kind='box', wall='ashlar', x0=x0 - 9, x1=x1 + 9, y0=y1 - 8, y1=y1 + 8, eave=NH, courses=[22],
+                gold_course=True)
+    S.objs[gab]['eave'] = 1e9
+    prof = NH + RR * (1 - np.abs(S.XX - cxn) / ((x1 - x0) / 2)) + 16           # coping stands proud of the slates
+    S.put(S.rect(x0 - 9, y1 - 8, x1 + 9, y1 + 8), prof, 'stone_top', gab)
+    for kx in (x0 - 9, x1 + 1):
+        S.put(S.rect(kx, y1 - 8, kx + 8, y1 + 8), NH + 12, 'stone_top', gab)                     # kneelers
+    for gx in (x0 + 4, x1 - 4):
+        S.window(gab, gx, 30, 'lancet', w=12, h=52, lights=1, gold=True)
+    # buttresses between the three bays on both long walls, angle buttresses at the corners; pinnacles above eave
+    for by in (y0 + 6, y0 + 88, y0 + 176, y1 - 14):
+        for side in (-1, 1):
+            bx0, bx1 = (x0 - 16, x0) if side < 0 else (x1, x1 + 16)
+            lo = S.box(bx0, by - 7, bx1, by + 7, 54, wall='ashlar', top='stone_top')
+            ix0, ix1 = (x0 - 9, x0) if side < 0 else (x1, x1 + 9)
+            hi = S.box(ix0, by - 6, ix1, by + 6, NH - 8, wall='ashlar', top='stone_top')
+            out = (x0 - S.XX) if side < 0 else (S.XX - x1)
+            S.put(S.rect(bx0, by - 7, bx1, by + 7) & (out > 9), 54 + (16 - out) * 1.6, 'stone_top', lo)
+            S.put(S.rect(ix0, by - 6, ix1, by + 6), NH - 8 + (9 - out) * 1.4, 'stone_top', hi)
+            px = x0 - 4 if side < 0 else x1 + 4
+            pn = S.box(px - 4, by - 4, px + 4, by + 4, NH + 30, wall='ashlar')
+            S.pyramid(px - 5, by - 5, px + 5, by + 5, NH + 30, 26, obj=pn)
+    # vestry, north-east
+    v = S.box(x1, y0 + 18, x1 + 62, y0 + 97, 72, wall='ashlar', courses=[22])
+    S.hip(x1, y0 + 18, x1 + 62, y0 + 97, 72, pitch=0.9, obj=v)
+    S.window(v, x1 + 40, 22, 'lancet', w=12, h=34, lights=1)
+    S.door(v, x1 + 18, 0, w=16, h=36, kind='square')
+    # bell tower over the porch, centred on the south end
     TW, TH = 70, 216
-    tx0, tx1 = x0 - TW, x0
-    ty0, ty1 = cyn - TW / 2, cyn + TW / 2
-    S.box(tx0 - 4, ty0 - 4, tx1 + 4, ty1 + 4, 16, wall='ashlar', top='stone_top')
+    tx0, tx1 = cxn - TW / 2, cxn + TW / 2
+    ty0, ty1 = y1, y1 + TW
+    S.box(tx0 - 4, ty0, tx1 + 4, ty1 + 4, 16, wall='ashlar', top='stone_top')
     tw = S.box(tx0, ty0, tx1, ty1, TH, wall='ashlar', courses=[72, 144], gold_course=True, machi=TH)
     rim = S.rect(tx0, ty0, tx1, ty1) & ~S.rect(tx0 + 7, ty0 + 7, tx1 - 7, ty1 - 7)
     S.put(rim, TH + 18, 'stone_top', tw)
-    S.put(rim & (((S.XX + S.YY) % 17) < 10), TH + 30, 'stone_top', tw)                          # battlements
+    S.put(rim & (((S.XX + S.YY) % 17) < 10), TH + 30, 'stone_top', tw)
     S.put(S.rect(tx0 + 7, ty0 + 7, tx1 - 7, ty1 - 7), TH + 2, 'walk', tw, mode='set')
-    S.pyramid(tx0 + 11, ty0 + 11, tx1 - 11, ty1 - 11, TH + 2, 120, obj=tw)                       # spire inside the walk
+    S.pyramid(tx0 + 11, ty0 + 11, tx1 - 11, ty1 - 11, TH + 2, 120, obj=tw)
     S.objs[tw]['eave'] = 1e9
     for (px, py) in ((tx0 + 4, ty0 + 4), (tx1 - 4, ty0 + 4), (tx0 + 4, ty1 - 4), (tx1 - 4, ty1 - 4)):
         p = S.box(px - 4, py - 4, px + 4, py + 4, TH + 36, wall='ashlar')
         S.pyramid(px - 5, py - 5, px + 5, py + 5, TH + 36, 30, obj=p)
-    for (cx_, sgn) in ((tx0, -1), (tx1, 1)):                                                     # diagonal buttresses
-        if sgn > 0: continue
-        b = S.box(cx_ - 10, ty1 - 8, cx_ + 2, ty1 + 8, 144, wall='ashlar', top='stone_top')
-        S.box(cx_ - 14, ty1 - 6, cx_ - 2, ty1 + 14, 72, wall='ashlar', top='stone_top')
-    cxt = (tx0 + tx1) / 2
-    S.door(tw, cxt, 16, w=28, h=50, gold=True)
-    S.window(tw, cxt, 72 + 10, 'rose', w=40, h=44, gold=True)
+    for cx_ in (tx0, tx1):                                           # diagonal buttresses at the free corners
+        sg = -1 if cx_ == tx0 else 1
+        S.box(cx_ - 6, ty1 - 6, cx_ + 6, ty1 + 10, 144, wall='ashlar', top='stone_top')
+        S.box(cx_ + sg * 3 - 7, ty1 + 2, cx_ + sg * 3 + 7, ty1 + 18, 72, wall='ashlar', top='stone_top')
+    S.door(tw, cxn, 16, w=28, h=50, gold=True)
+    S.window(tw, cxn, 72 + 10, 'rose', w=40, h=44, gold=True)
     for du in (-12, 12):
-        S.window(tw, cxt + du, 144 + 10, 'louvre', w=14, h=50)
+        S.window(tw, cxn + du, 144 + 10, 'louvre', w=14, h=50)
     return S
 
 
