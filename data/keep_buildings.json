@@ -2226,5 +2226,45 @@
     4336
    ]
   }
+ },
+ "royal_stable": {
+  "name": "Royal Stable",
+  "image": "res://art/game/keep/royal_stable.png",
+  "pos": [
+   4826,
+   4433
+  ],
+  "size": [
+   512,
+   167
+  ],
+  "collision": [
+   [
+    [
+     4832.0,
+     4564.0
+    ],
+    [
+     4832.0,
+     4597.0
+    ],
+    [
+     5331.0,
+     4597.0
+    ],
+    [
+     5331.0,
+     4564.0
+    ]
+   ]
+  ],
+  "z_line": 4582,
+  "shadow": {
+   "image": "res://art/game/keep/royal_stable_shadow.png",
+   "pos": [
+    4786,
+    4433
+   ]
+  }
  }
 }
