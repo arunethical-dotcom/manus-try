@@ -6,7 +6,7 @@
   * a south wall closing the court, built from the north wall's own stones and stretched 1530/1440 wide (the near
     wall is wider in the 3/4 view, the same splay as the side walls), with a gateway and two piers in the middle
 Placed in the west ward, where the plan has it (west side, south of the kitchen, north of the barracks).
-Scale: supply gate ~58 px tall (cart gate), barn door ~43, kennel stalls ~ dog-sized; sprite 0.38 of source.
+Scale: 900 px wide to match the waiting gallery (supply gate ~90 px, barn door ~70); sprite 900/1530 of source.
 The whole walled footprint is solid (one sprite, one z_line, like the Holdfast); the interior is not walkable yet.
 
     python3 tools/service_court_v1.py      # rebuilds the art and the service_court entry only
@@ -18,8 +18,8 @@ from PIL import Image, ImageDraw
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, 'art/source/keep/service_court')
 JOINED, FINAL = os.path.join(D, 'service_court_joined.png'), os.path.join(D, 'service_court_final.png')
-SCALE = 0.38
-CX, BASE_Y = 1890, 4215            # bottom centre in the world
+SCALE = 900 / 1530
+CX, BASE_Y = 1850, 4280            # bottom centre in the world
 NORTH_GROUND = 205                 # source row where the north wall meets the ground (top of the footprint)
 
 TARGET_LAB = np.array([80.0, 137.0, 94.0])   # the keep's slate (Kingsguard / bell tower / stable mean)
