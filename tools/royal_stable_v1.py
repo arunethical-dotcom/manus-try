@@ -3,7 +3,8 @@
 placed in the lower ward on the grass block east of the main gate road, facing south onto the ward path, near the
 gate as a stable should be.
 
-Scale: 0.24 -> 512 x 167; a stall door is ~44 px (1.7 x Kael), the same door scale as the Kingsguard hall.
+Scale: 0.28 -> 600 x 196; a stall door is ~52 px (2 x Kael): a horse stands taller and wider than a man, so the
+stall doors are larger than the Kingsguard hall's man-sized door.
 Collision: the building's ground footprint (bottom 36 px of the sprite, between the end walls); the path in front
 stays free. z_line: the footprint's middle.
 
@@ -15,9 +16,9 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'art/source/keep/royal_stable/royal_stable_joined.png')
-W_GAME = 512
-BASE_X, BASE_Y = 4826, 4600            # left edge and ground line in the world
-FOOT = 36
+W_GAME = 600
+BASE_X, BASE_Y = 4772, 4606            # left edge and ground line in the world
+FOOT = 42
 
 
 def build(OUT, scaled, polys, bake_shadow):

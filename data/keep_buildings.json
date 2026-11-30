@@ -2231,39 +2231,39 @@
   "name": "Royal Stable",
   "image": "res://art/game/keep/royal_stable.png",
   "pos": [
-   4826,
-   4433
+   4772,
+   4411
   ],
   "size": [
-   512,
-   167
+   600,
+   195
   ],
   "collision": [
    [
     [
-     4832.0,
+     4778.0,
      4564.0
     ],
     [
-     4832.0,
-     4597.0
+     4778.0,
+     4603.0
     ],
     [
-     5331.0,
-     4597.0
+     5365.0,
+     4603.0
     ],
     [
-     5331.0,
+     5365.0,
      4564.0
     ]
    ]
   ],
-  "z_line": 4582,
+  "z_line": 4585,
   "shadow": {
    "image": "res://art/game/keep/royal_stable_shadow.png",
    "pos": [
-    4786,
-    4433
+    4732,
+    4411
    ]
   }
  }
