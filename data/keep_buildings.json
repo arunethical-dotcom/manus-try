@@ -2266,5 +2266,49 @@
     4411
    ]
   }
+ },
+ "alarm_bell_tower": {
+  "name": "Alarm Bell Tower",
+  "image": "res://art/game/keep/alarm_bell_tower.png",
+  "pos": [
+   4429,
+   4898
+  ],
+  "size": [
+   82,
+   252
+  ],
+  "collision": [
+   [
+    [
+     4432.0,
+     5128.0
+    ],
+    [
+     4432.0,
+     5148.0
+    ],
+    [
+     4507.0,
+     5148.0
+    ],
+    [
+     4507.0,
+     5128.0
+    ]
+   ]
+  ],
+  "z_line": 5139,
+  "shadow": {
+   "image": "res://art/game/keep/alarm_bell_tower_shadow.png",
+   "pos": [
+    4389,
+    4898
+   ]
+  },
+  "bell_beam": [
+   4470,
+   5009
+  ]
  }
 }
