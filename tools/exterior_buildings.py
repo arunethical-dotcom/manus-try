@@ -154,8 +154,7 @@ def chapel():
         S.box(cx_ + sg * 3 - 7, ty1 + 2, cx_ + sg * 3 + 7, ty1 + 18, 72, wall='ashlar', top='stone_top')
     S.door(tw, cxn, 16, w=28, h=50, gold=True)
     S.window(tw, cxn, 72 + 10, 'rose', w=40, h=44, gold=True)
-    for du in (-12, 12):
-        S.window(tw, cxn + du, 144 + 10, 'louvre', w=14, h=50)
+    S.window(tw, cxn, 144 + 8, 'lancet', w=34, h=56, lights=2, belfry=True, gold=True)
     return S
 
 

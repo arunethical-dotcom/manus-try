@@ -545,6 +545,22 @@ def _deco(S, m, d):
         glint = (gu < -Kk) & (gz > sp * 0.35) & (gz < sp + 2 * Kk) & ~lead
         g[glint] = g[glint] * 0.4 + np.array([200, 225, 255]) * 0.6
         base[glass] = g
+        if d.get('belfry'):
+            # belfry opening: no glass - open to let the bells be heard. Sloping oak louvre boards fill the lower
+            # part (each board: lit top edge, face, dark gap below, so rain is thrown outward); the arch head is open
+            # and dark, with the bell's gold shoulder just showing.
+            bz = np.floor(zr).astype(np.int64) % (5 * Kk)
+            boards = glass & (zr < sp + hw * 0.15)
+            bc = np.tile(A['oak'], (len(u), 1)) * 1.1
+            bc[bz == 5 * Kk - 1] = A['oak_l'] * 1.35
+            bc[bz < Kk] = A['dark'] * 0.8
+            bc[(bz >= Kk) & (bz < 2 * Kk)] = A['oak'] * 0.75
+            base[boards] = bc[boards]
+            head = glass & ~boards
+            base[head] = A['dark'] * (0.7 + 0.3 * np.clip((zr[head] - sp) / hw, 0, 1))[:, None]
+            bell = head & (np.hypot(du * 1.2, zr - sp - hw * 0.05) < hw * 0.55) & (zr < sp + hw * 0.3)
+            base[bell] = A['gold'] * 0.75
+            paint(bell & (du < -Kk), A['gold'])
         if d.get('lights', 1) == 2:
             mull = glass & (np.abs(du) < Kk) & (zr < sp + hw * 0.2)
             paint(mull, A['stone_top']); paint(mull & (du > 0), A['stone_top'] * 0.75)
