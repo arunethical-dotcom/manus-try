@@ -2875,5 +2875,45 @@
     4200
    ]
   }
+ },
+ "kennels": {
+  "name": "Kennels",
+  "image": "res://art/game/keep/kennels.png",
+  "pos": [
+   4420,
+   1340
+  ],
+  "size": [
+   345,
+   157
+  ],
+  "collision": [
+   [
+    [
+     4423.0,
+     1467.0
+    ],
+    [
+     4423.0,
+     1494.0
+    ],
+    [
+     4761.0,
+     1494.0
+    ],
+    [
+     4761.0,
+     1467.0
+    ]
+   ]
+  ],
+  "z_line": 1482,
+  "shadow": {
+   "image": "res://art/game/keep/kennels_shadow.png",
+   "pos": [
+    4380,
+    1340
+   ]
+  }
  }
 }
