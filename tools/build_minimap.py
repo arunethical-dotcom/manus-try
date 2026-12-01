@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Minimap (art/game/minimap.png, world / 8): the whole map as the game draws it - ground chunks, the
 buildings' ground details (approach paths), wall and building shadows, every building from data/keep_buildings.json
-(painted in z_line order, as the game sorts them), then the ring wall on top.
+(painted in z_line order), drawn after the ring wall, since every building stands in front of its inner face.
 Run after any building is added or moved:  python3 tools/build_minimap.py
 """
 import json, os
@@ -38,11 +38,12 @@ for c in L['chunks']:
 for b in B.values():
     if 'shadow' in b:
         put(res(b['shadow']['image']), *b['shadow']['pos'])
-for b in sorted(B.values(), key=lambda b: b['z_line']):
-    put(res(b['image']), b['pos'][0], b['pos'][1], tuple(b['size']))
 for c in L['chunks']:
     if c.get('wall'):
         put(os.path.join(ROOT, 'art/game/walls/wall_%d_%d.png' % (c['x'], c['y'])), c['x'], c['y'])
+# buildings after the wall: every building stands inside the ring, in front of the wall's inner face (as the game sorts them)
+for b in sorted(B.values(), key=lambda b: b['z_line']):
+    put(res(b['image']), b['pos'][0], b['pos'][1], tuple(b['size']))
 
 out = mm.convert('RGB').resize((WW // 8, WH // 8), Image.LANCZOS)
 out.save(os.path.join(ROOT, 'art/game/minimap.png'))
