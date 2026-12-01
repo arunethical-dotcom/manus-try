@@ -16,7 +16,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'art/source/keep/kennels/kennels_joined.png')
-W_GAME = 345
+W_GAME = 520                             # x1.5
 BASE_X, BASE_Y = 4420, 1497            # inside the north wall, east of the Holdfast
 FOOT = 30
 

@@ -16,7 +16,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'art/source/keep/kingsguard/kingsguard_hall_joined.png')
-W_GAME = 228
+W_GAME = 365                             # x1.6: storeys match the big halls (~160 px)
 RING_CY = 2645                    # centre of the cobbled ring, source px
 DRUM = (104, 1279)                # drum + turret span at the foot, source px
 RING_CX_WORLD, RING_CY_WORLD = 8270, 4827   # east side of the outer ward (master plan)

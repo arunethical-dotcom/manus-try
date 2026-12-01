@@ -16,9 +16,9 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'art/source/keep/storehouse/storehouse_joined.png')
-W_GAME = 680
+W_GAME = 1090                            # x1.6
 BASE_X, BASE_Y = 6819, 2318            # larder spot (master plan), bottom-left of the sprite
-FOOT = 48
+FOOT = 77
 
 
 def build(OUT, scaled, polys, bake_shadow):

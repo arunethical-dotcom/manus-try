@@ -16,9 +16,9 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'art/source/keep/royal_stable/royal_stable_joined.png')
-W_GAME = 900
-BASE_X, BASE_Y = 1460, 4793            # south-west, beside the barracks, clear of the outer ward
-FOOT = 63                              # footprint depth at 900 px (was 42 at 600)
+W_GAME = 1440                            # x1.6: storeys match the big halls (~160 px)
+BASE_X, BASE_Y = 920, 4813             # south-west, beside the barracks, clear of the outer ward
+FOOT = 100
 
 
 def build(OUT, scaled, polys, bake_shadow):

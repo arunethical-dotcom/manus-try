@@ -16,9 +16,9 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'art/source/keep/servants_hall/servants_hall_joined.png')
-W_GAME = 755
+W_GAME = 1135                            # x1.5
 BASE_X, BASE_Y = 4840, 2495            # west of the court gateway, laundry/steward row (master plan)
-FOOT = 36
+FOOT = 54
 
 
 def build(OUT, scaled, polys, bake_shadow):

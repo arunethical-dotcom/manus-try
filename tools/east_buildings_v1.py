@@ -24,7 +24,7 @@ B = {
     'maesters_rookery': ("Maester's Rookery", 'maes', 0.95, 0.24, 0, 0),    # door ~80 px
     # kitchens: between the storehouse and the Great Hall, centred over the Great Hall so the serving door (south)
     # opens straight toward it; door ~88 px
-    'kitchens':         ("Kitchens and Bakehouse", 'kitch', 0.46, 0.24, -360, -40),
+    'kitchens':         ("Kitchens and Bakehouse", 'kitch', 0.53, 0.24, -360, -40),
 }
 
 

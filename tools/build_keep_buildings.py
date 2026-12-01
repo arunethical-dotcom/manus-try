@@ -140,6 +140,10 @@ def bake_shadow(img, pos, name, apron=False):
     return {'image': 'res://art/game/keep/%s_shadow.png' % name, 'pos': [pos[0] - PL, pos[1]]}
 
 data = {}
+# hand-placed entries this script does not generate (kept from the existing file)
+_old = json.load(open(os.path.join(ROOT, 'data/keep_buildings.json')))
+for _k in ('barracks_armory',):
+    if _k in _old: data[_k] = _old[_k]
 # ---------------------------------------------------------------- The Holdfast (v10: the user's detailed redraw of the
 # plan-built prototype; see tools/holdfast_v10.py). The v9 build that this replaced is kept below, switched off.
 import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -261,7 +265,7 @@ th_s = img.shape[1] / 2171.0                                # (img / pos are sti
 body_l = pos[0] + 640 * th_s; front_y = pos[1] + 2450 * th_s
 wg = np.array(Image.open(os.path.join(ROOT, 'art/source/keep/v9/waiting_gallery_src.png')).convert('RGBA'))
 wg[..., 3] = np.where(wg[..., 3] > 128, 255, 0)
-w = 902; s = w / wg.shape[1]
+w = 1443; s = w / wg.shape[1]                     # x1.6: storeys match the big halls (~160 px)
 img = scaled(wg, w); h = img.shape[0]
 pos = (round(body_l - 20 * SXp - w), round(front_y - h))
 Image.fromarray(img).save(os.path.join(OUT, 'waiting_gallery.png'))

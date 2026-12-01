@@ -10,7 +10,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'art/source/keep/alarm_bell_tower/alarm_bell_tower_joined.png')
-W_GAME = 82
+W_GAME = 131                             # x1.6: storeys match the big halls (~160 px)
 CX, BASE_Y = 4470, 5150
 FOOT = 22
 

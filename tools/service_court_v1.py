@@ -18,8 +18,8 @@ from PIL import Image, ImageDraw
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, 'art/source/keep/service_court')
 JOINED, FINAL = os.path.join(D, 'service_court_joined.png'), os.path.join(D, 'service_court_final.png')
-SCALE = 900 / 1530
-CX, BASE_Y = 5796, 1981            # bottom centre, supply gate in line with the castle's north gate (master plan)
+SCALE = 1440 / 1530                    # x1.6: storeys match the big halls (~160 px)
+CX, BASE_Y = 5796, 2061            # bottom centre, supply gate in line with the castle's north gate (master plan)
 NORTH_GROUND = 205                 # source row where the north wall meets the ground (top of the footprint)
 
 TARGET_LAB = np.array([80.0, 137.0, 94.0])   # the keep's slate (Kingsguard / bell tower / stable mean)

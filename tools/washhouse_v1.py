@@ -15,9 +15,9 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'art/source/keep/washhouse/washhouse_joined.png')
-W_GAME = 448
-BASE_X, BASE_Y = 5960, 2510            # laundry spot (master plan), bottom-left of the sprite
-FOOT = 42
+W_GAME = 717                             # x1.6
+BASE_X, BASE_Y = 6000, 2570            # laundry spot (master plan), bottom-left of the sprite
+FOOT = 67
 
 
 def build(OUT, scaled, polys, bake_shadow):
