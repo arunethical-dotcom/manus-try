@@ -251,64 +251,70 @@ def chapel():
 
 # ------------------------------------------------------------------ 3. Tower of the Hand
 def hand_tower():
-    """Tower of the Hand: the Hand's round tower (two floors over a cellar: hall below; solar, library and bedchamber
-    above) standing against the north-east wall, and on its west the Hand's hall block with the guard room, its door to
-    the south. Tower: battered plinth, gilded string courses at the floors, two-light windows for the solar, a balcony
-    on the upper floor, a tall slate cone with a lucarne and a gilded vane, a stair turret on the south-west. The hall
-    block has a crow-stepped south gable, a pointed door between two lanterns under the Hand's banner. Ivy climbs the
-    tower's east face to the bedchamber window."""
+    """Tower of the Hand: the king's chief minister lives here, so it is a lord's residence rather than a fighting
+    tower. One broad round tower, three storeys over a cellar (hall with the guard at the door; solar and library;
+    bedchamber), on a battered plinth. Openings stand in three vertical bays over the door, growing richer upward:
+    mullioned hall windows, a tall traceried two-light window for the solar, lancets for the bedchamber. The walls end
+    in a corbel table carrying the eaves, and a tall slate cone springs straight from them with three gabled lucarnes
+    and the Hand's flag on its gilded finial. A slender square stair turret on the south-east climbs past the eaves to
+    its own spire. The door is up a flight of steps, set in a gilded pointed arch under the Hand's carved arms, with a
+    lantern either side. Ivy climbs the west side to the bedchamber window."""
     S = Scene(330, 300, ground='grass', clear=True)
-    cx, cy, r = 210, 140, 62
-    TH = 3 * F - 10
-    S.paint_ground(S.rect(60, 196, 176, 300), 'flag')
-    S.cyl(cx, cy, r + 7, 22, wall='ashlar', top='stone_top')
-    t = S.cyl(cx, cy, r, TH, courses=[F - 10, 2 * F - 10], gold_course=True, machi=TH)
-    rim = S.circ(cx, cy, r) & ~S.circ(cx, cy, r - 8)
-    ang = np.arctan2(S.YY - cy, S.XX - cx) * r
-    S.put(rim & ((ang % 21) < 13), TH + 30, 'stone_top', t)
-    S.put(rim, TH + 16, 'stone_top', t)
-    S.put(S.circ(cx, cy, r - 8), TH + 2, 'walk', t, mode='set')
-    S.cone(cx, cy, r - 14, TH + 2, 150, obj=t)
-    S.objs[t]['eave'] = 1e9
-    # lucarne in the cone (south face)
-    lu = S.box(cx - 9, cy + 24, cx + 9, cy + 40, TH + 50, wall='ashlar')
-    S.gable(cx - 9, cy + 24, cx + 9, cy + 40, TH + 50, pitch=1.2, axis='y', obj=lu, over=2)
-    S.window(lu, cx, TH + 26, 'lancet', w=8, h=18, lights=1)
-    for a, z, kind in ((0, 30, 'slit'), (34, 30, 'slit'), (0, F + 10, 'lancet2'), (34, F + 12, 'lancet'),
-                       (-34, F + 12, 'lancet'), (0, 2 * F + 4, 'lancet'), (34, 2 * F + 6, 'lancet')):
-        uu = np.deg2rad(a) * r
-        if kind == 'slit':
-            S.window(t, uu, z, 'slit', h=26)
-        else:
-            S.window(t, uu, z, 'lancet', w=20 if kind == 'lancet2' else 12, h=46 if kind == 'lancet2' else 36,
-                     lights=2 if kind == 'lancet2' else 1, tracery=kind == 'lancet2', gold=True)
-    # balcony on the solar floor: a stone slab on corbels with an iron rail (drawn), in front of the two-light window
-    # stair turret on the south-west
-    sa = np.deg2rad(205); sx, sy = cx + (r - 2) * np.cos(sa), cy + (r - 2) * np.sin(sa)
-    st = S.cyl(sx, sy, 17, TH + 44, courses=[F - 10, 2 * F - 10], gold_course=True)
-    S.cone(sx, sy, 21, TH + 44, 66, obj=st)
-    for i, z in enumerate(range(26, TH + 20, 44)):
-        S.window(st, (-0.4 + 0.4 * (i % 3)) * 17, z, 'slit', h=18)
-    # the Hand's hall block, crow-stepped gable to the south
-    hx0, hx1, hy0, hy1 = 64, 170, 96, 190
-    HE = 2 * F - 20
-    h = S.box(hx0, hy0, hx1, hy1, HE, wall='ashlar', courses=[12, F - 10], gold_course=True)
-    S.gable(hx0, hy0, hx1, hy1, HE, pitch=1.1, axis='y', obj=h, over=4)
-    apex = HE + 1.1 * ((hx1 - hx0) / 2 + 4)
-    crow_gable(S, hx0 - 4, hx1 + 4, hy1, 8, HE - 6, apex - 8, steps=5)
-    S.door(h, 117, 14, w=22, h=44, kind='pointed', gold=True)
-    steps(S, 117, hy1, 28, n=3)
-    for u in (86, 148):
-        S.window(h, u, 28, 'cross', w=18, h=30)
-        S.window(h, u, F + 8, 'cross', w=18, h=34, gold=True)
-    S.window(h, 117, F + 22, 'round', w=14, h=18, rose=True, gold=True)
-    chimney(S, 76, 100, 96, 116, HE + 74, pots=2)
-    prop(S, pr.lantern, 101, hy1 + 9, 44); prop(S, pr.lantern, 133, hy1 + 9, 44)
-    prop(S, pr.banner, 117, hy1 + 1, F + 52, w=18, h=46, c=(160, 30, 40))
-    prop(S, pr.flag, cx, cy, TH + 158, c=(160, 30, 40))
-    prop(S, pr.ivy, cx + r - 18, cy + 46, 0, w=34, h=200)
-    prop(S, pr.ivy, cx + r - 6, cy + 28, 0, w=18, h=160, seed=2)
+    cx, cy, r = 160, 140, 74
+    TH = 3 * F + 10
+    S.paint_ground(S.circ(cx, cy + r + 18, 44) & (S.YY > cy + r - 4), 'flag')
+    S.paint_ground(S.rect(cx - 18, cy + r, cx + 18, 300), 'flag')
+    S.cyl(cx, cy, r + 8, 24, wall='ashlar', top='stone_top')
+    d = np.hypot(S.XX - cx, S.YY - cy)
+    pl = S.new(kind='cyl', wall='ashlar', cx=cx, cy=cy, r=r + 8, eave=1e9)
+    S.put((d >= r) & (d < r + 8), 24 + (r + 8 - d) * 1.4, 'stone_top', pl)          # sloped weathering on the plinth
+    t = S.cyl(cx, cy, r, TH, courses=[F + 16, 2 * F + 14], gold_course=True)
+    S.cone(cx, cy, r + 2, TH, 156, obj=t)
+    S.objs[t]['eave'] = TH * S.K
+    # lucarnes in the cone: gabled stone dormers on the south slopes
+    for a in (-38, 0, 38):
+        ax, ay = cx + (r - 12) * np.sin(np.deg2rad(a)), cy + (r - 12) * np.cos(np.deg2rad(a))
+        lu = S.box(ax - 10, ay - 14, ax + 10, ay + 2, TH + 44, wall='ashlar')
+        S.gable(ax - 10, ay - 14, ax + 10, ay + 2, TH + 44, pitch=1.3, axis='y', obj=lu, over=2, verge=0)
+        S.window(lu, ax, TH + 16, 'lancet', w=8, h=22, lights=1, gold=a == 0)
+    # openings in three vertical bays (u = arc length from due south, + to the west)
+    for a in (-30, 30):
+        u = np.deg2rad(a) * r
+        S.window(t, u, 40, 'cross', w=18, h=30)
+        S.window(t, u, F + 30, 'lancet', w=14, h=48, lights=1, gold=True)
+        S.window(t, u, 2 * F + 28, 'lancet', w=12, h=38, lights=1)
+    S.window(t, 0, F + 30, 'lancet', w=26, h=58, lights=2, tracery=True, gold=True)
+    S.window(t, 0, 2 * F + 28, 'lancet', w=16, h=40, lights=2, gold=True)
+    S.window(t, np.deg2rad(-62) * r, F + 34, 'lancet', w=12, h=40, lights=1)
+    S.window(t, np.deg2rad(62) * r, 2 * F + 30, 'lancet', w=12, h=34, lights=1)
+    S.door(t, 0, 24, w=26, h=46, kind='pointed', gold=True)
+    steps(S, cx, cy + r + 6, 34, n=4, rise=6, tread=6)
+    # square stair turret on the south-east, past the eaves to its own spire
+    sa = np.deg2rad(54); tx, ty = cx + (r - 4) * np.sin(sa), cy + (r - 4) * np.cos(sa)
+    st = S.box(tx - 15, ty - 15, tx + 15, ty + 15, TH + 66, wall='ashlar', courses=[F - 8, 2 * F - 6], gold_course=True,
+               machi=TH + 66)
+    S.pyramid(tx - 17, ty - 17, tx + 17, ty + 17, TH + 66, 92, obj=st)
+    S.objs[st]['eave'] = (TH + 66) * S.K
+    for i, z in enumerate(range(30, TH + 50, 46)):
+        S.window(st, tx + (-5 + 5 * (i % 3)), z, 'slit', h=20)
 
+    def arms(layer, p):
+        dd = ImageDraw.Draw(layer)
+        sx, sy = p.screen(cx, cy + r, 24 + 46 + 12)
+        dd.rectangle((sx - 11, sy - 22, sx + 11, sy + 2), fill=(226, 196, 130, 255), outline=(110, 70, 30, 255))
+        dd.polygon([(sx - 7, sy - 18), (sx + 7, sy - 18), (sx + 7, sy - 8), (sx, sy - 1), (sx - 7, sy - 8)],
+                   fill=(160, 30, 40, 255), outline=(232, 176, 40, 255))
+        # a gold hand: palm and four fingers
+        dd.rectangle((sx - 3, sy - 11, sx + 2, sy - 5), fill=(240, 196, 70, 255))
+        for k in range(4):
+            dd.line((sx - 3 + k * 1.6, sy - 15, sx - 3 + k * 1.6, sy - 11), fill=(240, 196, 70, 255))
+        dd.line((sx + 3, sy - 10, sx + 5, sy - 12), fill=(240, 196, 70, 255))
+        return layer
+    S.post.append(post1x(arms))
+    prop(S, pr.lantern, cx - 20, cy + r + 1, 46); prop(S, pr.lantern, cx + 20, cy + r + 1, 46)
+    prop(S, pr.flag, cx, cy, TH + 168, c=(160, 30, 40))
+    prop(S, pr.ivy, cx - r + 8, cy + 30, 0, w=30, h=2 * F + 60)
+    prop(S, pr.ivy, cx - r + 18, cy + 46, 0, w=20, h=F + 60, seed=2)
     return S
 
 
