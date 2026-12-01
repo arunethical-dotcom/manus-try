@@ -17,7 +17,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'art/source/keep/royal_stable/royal_stable_joined.png')
 W_GAME = 1440                            # x1.6: storeys match the big halls (~160 px)
-BASE_X, BASE_Y = 920, 4813             # south-west, beside the barracks, clear of the outer ward
+BASE_X, BASE_Y = 1160, 4360            # west ward, north of the barracks row, clear of the west wall
 FOOT = 100
 
 
