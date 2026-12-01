@@ -37,8 +37,8 @@ def build():
     outline = [(6,305),(570,305),(570,406),(548,412),(501,410),
                (498,400),(78,400),(74,411),(25,412),(6,406)]
     footprint = [[x + round(dx*width/577), y + round(dy*height/429)] for dx,dy in outline]
+    # the dirt approach is left out while the mud roads are off (path tiles to come); sisters_approach.png is kept
     return dict(name="Sister's Apartment", image='res://art/game/keep/sisters_apartment.png',
-                approach=dict(image='res://art/game/keep/sisters_approach.png', pos=[x + round(251 * width / 577) - 382, y + round(423 * height / 429) - 2]),
                 pos=[x,y], size=[width,height], z_line=y+round(400*height/429),
                 collision=[footprint])
 

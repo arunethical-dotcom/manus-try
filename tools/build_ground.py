@@ -19,6 +19,7 @@ for f in glob.glob(os.path.join(OUT, "*")):
 L = json.load(open(os.path.join(ROOT, "data/layout.json")))
 WW, WH = L["world"]
 S, CH = 128, 1024
+ROADS = False        # mud roads off: the user is supplying path tiles (set True to bring the old roads back)
 rng = np.random.RandomState(7)
 
 # ---------------------------------------------------------------- cut the tiles off the magenta sheets
@@ -222,17 +223,21 @@ rmask[yl - 8:int(sy) + 40, l_:r_ + 1] = True
 L["plaza"] = [int(axis), int((by0 + by1) / 2)]
 # outside: road from the north gate to the north edge, same width as the plan's main lines
 rmask[0:max(0, ny - 40), int(nx) - 75:int(nx) + 75] = True
-soft = cv2.GaussianBlur(rmask.astype(np.float32), (0, 0), 1.2)
-for y0 in range(0, WH, 256):                                               # in strips (memory)
-    sl = slice(y0, min(WH, y0 + 256)); so = soft[sl][..., None]
-    ground[sl] = ground[sl] * (1 - so) + MUD[sl] * so
-del MUD, soft
-# dark rim + shade on the grass side, like the tiles' own edges
-edge = cv2.dilate(rmask.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool) & ~rmask
-shade = cv2.GaussianBlur((cv2.dilate(rmask.astype(np.uint8), np.ones((13, 13), np.uint8)) > 0).astype(np.float32), (0, 0), 3)
-for y0 in range(0, WH, 256):
-    sl = slice(y0, min(WH, y0 + 256)); ground[sl] *= (1 - 0.18 * shade[sl] * (~rmask[sl]))[..., None]
-ground[edge] = ground[edge] * 0.45 + np.array([70, 40, 20], np.float32) * 0.55
+if ROADS:
+    soft = cv2.GaussianBlur(rmask.astype(np.float32), (0, 0), 1.2)
+    for y0 in range(0, WH, 256):                                               # in strips (memory)
+        sl = slice(y0, min(WH, y0 + 256)); so = soft[sl][..., None]
+        ground[sl] = ground[sl] * (1 - so) + MUD[sl] * so
+    del MUD, soft
+    # dark rim + shade on the grass side, like the tiles' own edges
+    edge = cv2.dilate(rmask.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool) & ~rmask
+    shade = cv2.GaussianBlur((cv2.dilate(rmask.astype(np.uint8), np.ones((13, 13), np.uint8)) > 0).astype(np.float32), (0, 0), 3)
+    for y0 in range(0, WH, 256):
+        sl = slice(y0, min(WH, y0 + 256)); ground[sl] *= (1 - 0.18 * shade[sl] * (~rmask[sl]))[..., None]
+    ground[edge] = ground[edge] * 0.45 + np.array([70, 40, 20], np.float32) * 0.55
+
+else:
+    del MUD
 
 # ---------------------------------------------------------------- stone avenue (supplied floor tile), with a dark kerb
 floor = np.array(Image.open(os.path.join(ROOT, "art/game/floor_atlas.png")).convert("RGB")).astype(np.float32)
