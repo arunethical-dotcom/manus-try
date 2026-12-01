@@ -36,7 +36,7 @@ def hsh(*a):
 
 
 class Scene:
-    def __init__(s, w, h, ground='grass', margin=40, K=2):
+    def __init__(s, w, h, ground='grass', margin=40, K=2, clear=False):
         # drawn K times finer than the game (like the painted keep art, which is downscaled into the game);
         # every input stays in game px, heights are stored in fine px
         s.K = K
@@ -50,6 +50,7 @@ class Scene:
         s.deco = []          # (oid, fn) face decorations
         s.post = []          # image-space callbacks
         s.ground = ground
+        s.clear = clear          # True: grass ground is left transparent (building + its paving only)
 
     # ------------------------------------------------------------------ shapes
     def new(s, **kw):
@@ -86,11 +87,15 @@ class Scene:
         s.put(s.circ(cx, cy, r), h, top, o)
         return o
 
-    def gable(s, x0, y0, x1, y1, eave, pitch=0.9, axis='x', obj=None, mat='slate', over=6):
-        """Gabled roof. axis='x': ridge runs east-west (south slope faces the camera)."""
+    def gable(s, x0, y0, x1, y1, eave, pitch=0.9, axis='x', obj=None, mat='slate', over=6, verge=2):
+        """Gabled roof. axis='x': ridge runs east-west (south slope faces the camera). 'over' = eaves overhang,
+        'verge' = overhang past the gable ends (small, so a south gable wall stays in view)."""
         o = obj if obj is not None else s.new(kind='box', wall='plaster', eave=eave, x0=x0, x1=x1, y0=y0, y1=y1)
         s.objs[o].update(eave=eave * s.K, roof=mat, ridge_axis=axis)
-        X0, Y0, X1, Y1 = x0 - over, y0 - over, x1 + over, y1 + over
+        if axis == 'x':
+            X0, Y0, X1, Y1 = x0 - verge, y0 - over, x1 + verge, y1 + over
+        else:
+            X0, Y0, X1, Y1 = x0 - over, y0 - verge, x1 + over, y1 + verge
         m = s.rect(X0, Y0, X1, Y1)
         if axis == 'x':
             d = np.minimum(s.YY - Y0, Y1 - 1 - s.YY)
@@ -175,7 +180,7 @@ class Scene:
         gy = GY[valid]; zz = ZS[valid] - ZB
         htop = Hs[gy, gx] - ZB
         mat = s.MAT[gy, gx]; oid = s.OBJ[gy, gx]
-        roofm = (mat == 'slate') | (mat == 'thatch') | (mat == 'plankroof')
+        roofm = (mat == 'slate') | (mat == 'thatch') | (mat == 'plankroof') | (mat == 'stoneslab')
         is_top = zz >= htop - np.where(roofm, 3 * K, 0)          # slopes: the gap rows between cells are roof surface too
         n = len(gy)
         rng = np.random.default_rng(7)
@@ -206,8 +211,8 @@ class Scene:
         def M(name): return tm == name
         txr, tyr = tx, ty
         tx, ty = tx // K, ty // K                      # ground textures in game px (blocks stay game-sized)
-        m = M('grass'); c[m] = A['grass'] * (0.9 + 0.14 * hsh(tx[m] // 3, ty[m] // 3)[:, None]) + noise[m] * 4
-        tuft = m & (hsh(tx, ty) > 0.97); c[tuft] = A['grass'] * 1.22
+        m = M('grass') | M('lawn'); c[m] = A['grass'] * (0.9 + 0.14 * hsh(tx[m] // 3, ty[m] // 3)[:, None]) + noise[m] * 4
+        tuft = m & (hsh(tx, ty) > 0.97); c[M('lawn')] *= np.array([0.9, 1.04, 0.86], np.float32); c[tuft] = A['grass'] * 1.22
         m = M('hedge'); c[m] = A['hedge'] * (0.8 + 0.3 * hsh(tx[m] // 2, ty[m] // 2)[:, None])
         m = M('bed'); c[m] = A['bed'] * (0.85 + 0.2 * ((ty[m] % 6) < 3))[:, None]
         flower = m & (hsh(tx // 2, ty // 2) > 0.86); c[flower] = np.array([214, 80, 90]) if flower.any() else c[flower]
@@ -228,7 +233,7 @@ class Scene:
             ins = ((xo % 8) - 3.5) ** 2 / 12 + ((ty[m] % 7) - 3) ** 2 / 9 < 1
             cc = A['cobble'] * (0.85 + 0.25 * hsh(xo // 8, row))[:, None]; cc[~ins] = A['mortar'] * 0.95
             c[m] = cc + noise[m] * 3
-        for nm in ('slate', 'thatch', 'plankroof'):
+        for nm in ('slate', 'thatch', 'plankroof', 'stoneslab'):
             m = M(nm)
             if not m.any(): continue
             ax = np.abs(gyd[tyr[m], txr[m]]) >= np.abs(gxd[tyr[m], txr[m]])
@@ -251,6 +256,15 @@ class Scene:
                 cc[(fr <= 2) & ((tl == 2) | (tl == TW - 2))] = A['slate_d']
                 crack = (hsh(ao // TW, row, 9) > 0.9) & (np.abs(tl - TW // 2 - (fr - TH // 2)) < 0.6)
                 cc[crack] = A['slate_d'] * 1.2
+            elif nm == 'stoneslab':
+                TH2, TW2 = 10 * K, 18 * K
+                row = np.floor(tz[m] / TH2).astype(np.int64); ao = along + (row % 2) * (TW2 // 2)
+                fr = np.floor(tz[m]).astype(np.int64) % TH2; tl = ao % TW2
+                cc = A['stone_top'] * (0.78 + 0.2 * hsh(ao // TW2, row, 2))[:, None] * (0.88 + 0.16 * (fr / TH2))[:, None]
+                cc[(fr >= TH2 - 3) & (fr <= TH2 - 2)] = cc[(fr >= TH2 - 3) & (fr <= TH2 - 2)] * 0.6 + 255 * 0.4
+                lich = hsh(ao // 3, tz[m] // 3, 7) > 0.93
+                cc[lich] = cc[lich] * 0.6 + np.array([150, 160, 90]) * 0.4
+                cc[(fr <= 1) | (tl == 0)] = A['mortar']
             elif nm == 'thatch':
                 cc = A['thatch'] * (0.8 + 0.3 * hsh(along // 2, row * 3 + along % 5))[:, None]
                 cc[np.floor(tz[m] / 7.0) != np.floor((tz[m] + 1.0) / 7.0)] *= 0.7
@@ -262,8 +276,9 @@ class Scene:
                 rm = s.objs[oo].get('ridge_mask')
                 if rm is None: continue
                 k2 = m & (to == oo) & rm[tyr, txr]
-                c[k2] = A['gold'] * (0.8 + 0.3 * ((txr[k2] + tyr[k2]) % (8 * K) < 2))[:, None]   # gilded ridge capping
-        for nm in ('gold', 'iron', 'water', 'hay', 'dark', 'lead', 'oak', 'plank'):
+                rc = A['stone_top'] if s.objs[oo].get('ridge') == 'stone' else A['gold']
+                c[k2] = rc * (0.8 + 0.3 * ((txr[k2] + tyr[k2]) % (8 * K) < 2))[:, None]   # gilded (or stone) ridge capping
+        for nm in ('gold', 'iron', 'water', 'hay', 'dark', 'lead', 'oak', 'plank', 'clay'):
             m = M(nm)
             if m.any(): c[m] = A[nm] * (0.92 + 0.12 * hsh(tx[m], ty[m]))[:, None]
         m = M('water')
@@ -297,6 +312,9 @@ class Scene:
         fnoise = rng.normal(0, 2.2, (nf, 1)).astype(np.float32)
         topz = (s.Hf[fy, fx])
         wallk = np.array([s.objs[o].get('wall', 'ashlar') for o in fo]) if nf else np.array([])
+        split = np.array([s.objs[o].get('split', 0) for o in fo], np.float32)        # fine px: below it, 'lower' wall
+        lowk = np.array([s.objs[o].get('lower', s.objs[o].get('wall', 'ashlar')) for o in fo]) if nf else np.array([])
+        wallk = np.where(fz < split, lowk, wallk)
         eave = np.array([s.objs[o].get('eave', 1e9) for o in fo], np.float32)
         roofed = np.array(['roof' in s.objs[o] for o in fo])
         # roof underside / eaves lip: face pixels above the eave on roofed objects show the roof edge or a gable
@@ -336,10 +354,13 @@ class Scene:
         b *= (1 - 0.1 * (hsh(u // 9, fz // 9, 2) > 0.8))[:, None]                 # patchy limewash
         pu = np.floor(ug) % 26
         post = pu < 4
+        tb = split / K                                                  # timber starts here (0 = on its own plinth)
         eg = eave / K
-        rail = (np.abs(zg - 34) < 2) | (np.abs(zg - (eg - 4)) < 2)
-        brace = ((np.abs((pu - 4) - (zg - 36) * 0.9) < 1.4) & (zg > 36) & (zg < eg - 6)) | \
-                ((np.abs((pu - 4) - (34 - zg) * 0.9) < 1.4) & (zg < 34) & (zg > 10))
+        zl = zg - tb
+        mid = np.where(tb > 0, (eg - tb) * 0.5, 34)
+        rail = (np.abs(zl - mid) < 2) | (np.abs(zg - (eg - 4)) < 2) | ((tb > 0) & (zl >= 0) & (zl < 4))
+        brace = ((np.abs((pu - 4) - (zl - mid - 2) * 0.9) < 1.4) & (zl > mid + 2) & (zg < eg - 6)) | \
+                ((np.abs((pu - 4) - (mid - zl) * 0.9) < 1.4) & (zl < mid) & (zl > np.where(tb > 0, 4, 10)))
         wood = post | rail | brace
         grain = (0.88 + 0.16 * hsh(np.floor(u / 2), np.floor(fz / 7), 4))
         b[wood] = A['oak'][None] * grain[wood][:, None]
@@ -347,7 +368,7 @@ class Scene:
         b[post & (np.floor(u) % (26 * K) == 4 * K - 1)] = A['oak'] * 0.55
         b[post & (np.floor(u) % (26 * K) == 1)] = A['oak_l'] * 1.1
         b[wood & (hsh(np.floor(u / K), np.floor(fz / K), 8) > 0.97)] = A['iron']            # peg heads
-        plinth = zg < 10
+        plinth = (zg < 10) & (tb == 0)
         b[plinth] = (A['stone'] * 0.9)[None] * (0.9 + 0.15 * hsh(np.floor(ug / 12), np.floor(zg / 5)))[plinth][:, None]
         b[plinth & ((np.floor(fz) % (5 * K) == 0) | (np.floor(u + (fz // (5 * K)) * 6 * K) % (12 * K) == 0))] = A['mortar']
         base[tf] = b[tf]
@@ -369,15 +390,18 @@ class Scene:
         base[ge & ~ash] = gb[ge & ~ash]
         base[ge & ~ash & ((np.floor(u) % (10 * K)) < 2 * K)] = A['oak']
         # roof edges: verge / eaves board seen from below (slate pixels on faces)
-        sl = ((fm == 'slate') | (fm == 'thatch') | (fm == 'plankroof')) & ((fz >= eave - 4 * K) | ~roofed)
-        fm = np.where(((fm == 'slate') | (fm == 'thatch') | (fm == 'plankroof')) & ~sl, 'wallface', fm)
+        RM = (fm == 'slate') | (fm == 'thatch') | (fm == 'plankroof') | (fm == 'stoneslab')
+        sl = RM & ((fz >= eave - 4 * K) | ~roofed)
+        sl &= ~(roofed & ~ax_x & (fz < topz - 4 * K))            # south gable of a north-south roof: wall, not slates
+        fm = np.where(RM & ~sl, 'wallface', fm)
+        base[sl & (fm == 'stoneslab')] = A['stone'] * 0.6
         base[sl & (fm == 'slate')] = A['slate_d']
         base[sl & (fm == 'thatch')] = A['thatch'] * 0.65
         base[sl & (fm == 'plankroof')] = A['oak']
         # eaves shadow just below the roof on the wall
         under = roofed & ~sl & (fz > eave - 9 * K) & (fz < eave)
         base[under] *= 0.62
-        for nm in ('gold', 'iron', 'hay', 'dark', 'water', 'stone_top', 'oak', 'plank'):
+        for nm in ('gold', 'iron', 'hay', 'dark', 'water', 'stone_top', 'oak', 'plank', 'clay'):
             mm = fm == nm
             if not mm.any(): continue
             if nm == 'stone_top':
@@ -451,6 +475,22 @@ class Scene:
                 base[fascia] = A['oak'] * 1.1
                 base[fascia & (np.floor(fz) == ev - 1)] = A['oak_l'] * 1.3
                 base[mm & (np.floor(fz) == ev - 3 * K)] = A['oak'] * 0.5
+        for k, o in s.objs.items():
+            if not o.get('jetty'): continue
+            mm = fo == k
+            zj = o['split']
+            bm = mm & (fz >= zj) & (fz < zj + 5 * K)                          # bressumer: the beam the upper floor sits on
+            bc = A['oak'] * (0.9 + 0.15 * hsh(np.floor(u / (6 * K)), 3))[:, None]
+            bc[np.floor(fz) == zj + 5 * K - 1] = A['oak_l'] * 1.3
+            bc[np.floor(fz) == zj] = A['oak'] * 0.45
+            base[bm] = bc[bm]
+            sh = mm & (fz >= zj - 7 * K) & (fz < zj)
+            base[sh] *= (0.55 + 0.45 * ((zj - fz[sh]) / (7 * K)))[:, None]          # the overhang's shadow on the stone
+            cu = np.floor(u) % (26 * K)
+            cz = zj - fz
+            br = mm & (cz > 0) & (cz < 12 * K) & (cu < 4 * K) & (cu > (cz / (12 * K)) * 3 * K)  # curved brackets under each post
+            base[br] = A['oak'] * 0.95
+            base[br & (cu < (cz / (12 * K)) * 3 * K + K)] = A['oak_l'] * 1.2
         S_ = dict(u=u, fz=fz, base=base, fo=fo)
         for o, d in s.deco:
             _deco(S_, fo == o, d)
@@ -472,6 +512,9 @@ class Scene:
         out[sy_i, gx, :3] = np.clip(col, 0, 255).astype(np.uint8)
         out[sy_i, gx, 3] = 255
         out[sy_i[~is_top & (zz < 0) & (oid == 0)], gx[~is_top & (zz < 0) & (oid == 0)], 3] = 0
+        if s.clear:
+            cl = (oid == 0) & ((mat == 'grass') | ~is_top)
+            out[sy_i[cl], gx[cl], 3] = 0
         img = Image.fromarray(out, 'RGBA')
         s.OFF = OFF
         for fn in s.post:
@@ -604,6 +647,72 @@ def _deco(S, m, d):
         paint(inside & (rr < R * 0.3), np.array([200, 60, 60]))
         paint(inside & (rr < R * 0.12), A['gold'])
         paint(m & (np.abs(du) < R + 6 * Kk) & (zr >= -3 * Kk) & (zr < -Kk), A['stone_top'] * 1.05)
+    elif k == 'cross':
+        # mullion-and-transom window: dressed stone surround with long/short jamb blocks, a hood mould with label
+        # stops over the head, stone mullion and transom dividing four leaded lights, deep reveal, sill and drip
+        Kk = d.get('K', 1)
+        E_ = 3 * Kk
+        op = m & (np.abs(du) < hw) & (zr >= 0) & (zr < h)
+        sur = m & (np.abs(du) < hw + E_) & (zr >= -Kk) & (zr < h + E_) & ~op
+        sc = np.tile(A['stone_top'], (len(u), 1)) * (0.9 + 0.1 * hsh(np.floor(zr / (7 * Kk)), np.sign(du), 5))[:, None]
+        sc[(np.floor(zr) % (7 * Kk) == 0) & (np.abs(du) >= hw)] = A['mortar']
+        sc[np.abs(np.abs(du) - hw - E_ + 0.5) < 0.7 * Kk] = A['mortar'] * 0.8
+        base[sur] = sc[sur]
+        hood = m & (np.abs(du) < hw + E_ + 2 * Kk) & (zr >= h + E_) & (zr < h + E_ + 2 * Kk)
+        stops = m & (np.abs(np.abs(du) - hw - E_ - Kk) < Kk) & (zr >= h - 3 * Kk) & (zr < h + E_)
+        hc = A['gold'] if d.get('gold') else A['stone_top'] * 1.08
+        paint(hood | stops, hc); paint(hood & (np.floor(zr) == np.floor(h + E_ + 2 * Kk - 1)), hc * 0.5 + 255 * 0.5)
+        base[m & (np.abs(du) < hw + E_ + 2 * Kk) & (zr >= h + E_ - 2 * Kk) & (zr < h + E_) & ~sur & ~stops] *= 0.7
+        rv = 2 * Kk
+        inner = op & ~((np.abs(du) < hw - rv) & (zr < h - rv))
+        base[inner] = A['stone'] * 0.5
+        base[inner & (du > 0)] = A['stone_top'] * 0.85
+        gl = op & ~inner
+        gz = zr[gl]; gu = du[gl]
+        g = A['glass'] * (0.72 + 0.4 * np.clip(gz / h, 0, 1))[:, None]
+        lead = ((np.floor((gu + gz) / Kk) % 4) == 0) | ((np.floor((gu - gz) / Kk + 400) % 4) == 0)
+        g[lead] = A['glass'] * 0.45
+        glint = (gu < -hw * 0.3) & (gz > h * 0.55) & ~lead
+        g[glint] = g[glint] * 0.45 + np.array([200, 225, 255]) * 0.55
+        base[gl] = g
+        tz = h * (0.62 if d.get('transom', True) else 2)
+        mull = op & ((np.abs(du) < 1.2 * Kk) | (np.abs(zr - tz) < 1.2 * Kk))
+        if d.get('lights', 2) == 3:
+            mull |= op & (np.abs(np.abs(du) - hw / 3) < 1.1 * Kk)
+            mull &= ~(op & (np.abs(du) < 1.2 * Kk) & ~(np.abs(zr - tz) < 1.2 * Kk))
+        paint(mull, A['stone_top']); paint(mull & (du > 0) & ~(np.abs(zr - tz) < 1.2 * Kk), A['stone_top'] * 0.75)
+        sw = hw + E_ + Kk
+        paint(m & (np.abs(du) < sw) & (zr >= -3 * Kk) & (zr < -Kk), A['stone_top'] * 1.05)
+        base[m & (np.abs(du) < sw) & (zr >= -6 * Kk) & (zr < -3 * Kk)] *= 0.6
+        if d.get('bars'):
+            paint(op & ~inner & ((np.floor(du + 200 * Kk) % (4 * Kk)) < Kk), A['iron'] * 1.1)
+    elif k == 'arcade':
+        # open arcade of round/pointed arches on piers; the inside shows the back wall (limewash, lit) and the floor
+        Kk = d.get('K', 1)
+        n = d['n']; u0, u1 = d['u0'], d['u1']; z1 = d['z1']
+        pitch = (u1 - u0) / n
+        pw = d.get('pier', 6) * Kk
+        within = m & (u >= u0) & (u < u1) & (fz >= 0) & (fz < z1)
+        lu = (u - u0) % pitch - pitch / 2                  # position inside a bay, 0 = bay centre
+        hwb = pitch / 2 - pw / 2
+        spring = z1 - hwb - 4 * Kk
+        hole = within & (np.abs(lu) < hwb) & ((fz < spring) | (lu ** 2 + (fz - spring) ** 2 < hwb * hwb))
+        dep = np.clip(fz / max(1, spring), 0, 1)
+        back = np.tile(A['plaster'], (len(u), 1)) * (0.62 + 0.25 * dep)[:, None]
+        back[fz < 6 * Kk] = A['walk'] * 0.75                                   # flagged floor of the walk
+        back[(fz < 6 * Kk) & ((np.floor(u) % (12 * Kk)) < Kk)] = A['mortar']
+        back[(np.abs(fz - 6 * Kk) < Kk)] = A['stone'] * 0.5                      # skirting shadow
+        back[(np.abs(lu + hwb) < 3 * Kk)] *= 0.6                                 # shadow of the left pier
+        base[hole] = back[hole]
+        pier = within & ~hole
+        pc = np.tile(A['stone_top'], (len(u), 1)) * (0.88 + 0.12 * hsh(np.floor(fz / (8 * Kk)), np.floor((u - u0) / pitch)))[:, None]
+        pc[(np.floor(fz) % (8 * Kk)) == 0] = A['mortar']
+        rr = np.sqrt(lu ** 2 + (fz - spring) ** 2)
+        pc[(fz >= spring) & (np.abs(rr - hwb - 2 * Kk) < 0.8 * Kk)] = A['mortar']
+        pc[(fz >= spring) & (rr > hwb) & (rr < hwb + 2 * Kk)] *= 1.08
+        cap = (np.abs(fz - spring) < 1.5 * Kk) & (np.abs(lu) >= hwb - Kk)
+        pc[cap] = A['gold'] if d.get('gold') else A['stone_top'] * 1.12
+        base[pier] = pc[pier]
     elif k == 'round':
         sp = h - hw
         ins = (np.abs(du) < hw) & (zr >= 0) & ((zr < sp) | (du ** 2 + (zr - sp) ** 2 < hw * hw))
@@ -649,26 +758,73 @@ def _deco(S, m, d):
         ins = (np.abs(du) < hw) & (zr >= 0) & (zr < h)
         paint(m & ins, A['dark']); paint(m & ins & (np.floor(zr) % 4 == 0), A['oak'])
     elif k.startswith('door'):
-        sp = h - hw if k == 'door_arched' else h
-        ins = (np.abs(du) < hw) & (zr >= 0) & ((zr < sp) | ((du ** 2 + (zr - sp) ** 2 < hw * hw) & (k == 'door_arched')))
-        sur = (np.abs(du) < hw + 3) & (zr >= 0) & ((zr < sp + (0 if k != 'door_arched' else 0)) |
-                                                    (du ** 2 + (zr - sp) ** 2 < (hw + 3) ** 2) | (zr < h + 3))
-        if k == 'door_arched':
-            sur = (np.abs(du) < hw + 3) & (zr >= 0) & ((zr < sp) | (du ** 2 + (zr - sp) ** 2 < (hw + 3) ** 2))
-            paint(m & sur, A['gold'] if d.get('gold') else A['stone_top'])
+        Kk = d.get('K', 1)
+        arched = k in ('door_arched', 'door_pointed', 'door_iron')
+        sp = h - hw if arched else h
+        if k == 'door_pointed' or k == 'door_iron':
+            sp = h - w * 0.8
+            def shape(e):
+                R = w + e
+                return (np.abs(du) < hw + e) & (zr >= 0) & ((zr < sp) | ((((du + hw) ** 2 + (zr - sp) ** 2) < R * R) &
+                                                               (((du - hw) ** 2 + (zr - sp) ** 2) < R * R)))
         else:
-            paint(m & sur & (zr < h + 3), A['oak'])
+            def shape(e):
+                if not arched:
+                    return (np.abs(du) < hw + e) & (zr >= 0) & (zr < h + e)
+                return (np.abs(du) < hw + e) & (zr >= 0) & ((zr < sp) | (du ** 2 + (zr - sp) ** 2 < (hw + e) ** 2))
+        E_ = 4 * Kk
+        ins = shape(0)
+        sur = shape(E_) & ~ins
+        if arched:
+            sc = np.tile(A['gold'] if d.get('gold') else A['stone_top'], (len(u), 1))
+            ang = np.arctan2(zr - sp, du)
+            sc[(zr >= sp) & (np.abs(((ang * 9 / np.pi) % 1) - 0.5) > 0.42)] = A['mortar']      # voussoir joints
+            sc[(zr < sp) & ((np.floor(zr) % (9 * Kk)) == 0)] = A['mortar']
+            sc[(zr >= h + E_ - 2 * Kk) & (np.abs(du) < 3 * Kk)] = A['gold'] if d.get('gold') else A['stone_top'] * 1.15
+            base[m & sur] = sc[m & sur]
+            paint(m & shape(E_ + Kk) & ~shape(E_) & (du < 0), A['stone_top'] * 0.6 + 255 * 0.4)
+        else:
+            paint(m & sur & (zr < h + E_), A['oak'])
+            paint(m & sur & (zr >= h) & (zr < h + E_), A['oak_l'] * 1.1)
         if d.get('open'):
             mm = m & ins
             base[mm] = A['dark'] * (0.7 + 0.5 * np.clip(zr[mm] / h, 0, 1))[:, None]
             return
-        paint(m & ins, A['oak'] * 1.15)
-        paint(m & ins & (np.floor(du + 100) % 4 == 0), A['oak'] * 0.7)
-        paint(m & ins & (np.abs(du) < 0.8) & (w >= 18), A['oak'] * 0.55)
-        paint(m & ins & ((np.abs(zr - 8) < 1) | (np.abs(zr - sp + 6) < 1)), A['iron'])
-        paint(m & ins & (np.abs(zr - h * 0.45) < 1.3) & (np.abs(np.abs(du) - 3) < 1.3), A['gold'])
+        rv = m & ins & ~shape(-2 * Kk)                                          # the door sits back in its reveal
+        if k == 'door_iron':
+            plate = np.tile(A['iron'], (len(u), 1)) * (1.0 + 0.25 * hsh(np.floor((du + 100 * Kk) / (7 * Kk)), np.floor(zr / (9 * Kk))))[:, None]
+            seams = ((np.floor(du + 100 * Kk) % (7 * Kk)) == 0) | ((np.floor(zr) % (9 * Kk)) == 0)
+            plate[seams] = A['dark']
+            rivet = ((np.abs(((du + 100 * Kk) % (7 * Kk)) - 1.5 * Kk) < 0.8 * Kk) | (np.abs(((du + 100 * Kk) % (7 * Kk)) - 5.5 * Kk) < 0.8 * Kk)) & \
+                    (np.abs((zr % (9 * Kk)) - 4.5 * Kk) < 0.8 * Kk)
+            plate[rivet] = np.array([170, 170, 178])
+            base[m & ins] = plate[m & ins]
+            paint(m & ins & (np.abs(du + hw * 0.4) < 2 * Kk) & (np.abs(zr - h * 0.42) < 2.5 * Kk), A['dark'])   # keyhole plate
+            paint(m & ins & (np.abs(du + hw * 0.4) < 0.7 * Kk) & (np.abs(zr - h * 0.42) < 1.5 * Kk), np.array([10, 8, 8]))
+            base[rv] = A['stone'] * 0.45
+            return
+        planks = np.tile(A['oak'], (len(u), 1)) * (1.05 + 0.2 * hsh(np.floor((du + 100 * Kk) / (4 * Kk)), 2))[:, None]
+        planks[(np.floor(du + 100 * Kk) % (4 * Kk)) == 0] = A['oak'] * 0.55
+        grain = hsh(np.floor((du + 100 * Kk) / Kk), np.floor(zr / (6 * Kk)), 3) > 0.8
+        planks[grain] *= 0.85
+        base[m & ins] = planks[m & ins]
+        if w >= 18 * Kk:
+            paint(m & ins & (np.abs(du) < 0.8 * Kk), A['oak'] * 0.45)               # meeting stiles of a double door
+        for zs in (8 * Kk, sp - 7 * Kk):                                          # strap hinges with curled ends
+            strap = m & ins & (np.abs(zr - zs) < 1.2 * Kk)
+            if w >= 18 * Kk:
+                strap &= np.abs(du) > 1.5 * Kk
+            paint(strap, A['iron'])
+            paint(strap & (np.abs(zr - zs - 0.6 * Kk) < 0.5 * Kk), A['iron'] * 1.7)
+        studs = m & ins & ((np.abs(((du + 100 * Kk) % (4 * Kk)) - 2 * Kk) < 0.7 * Kk)) & ((np.abs((zr % (6 * Kk)) - 3 * Kk) < 0.7 * Kk)) & \
+                (zr > 12 * Kk) & (zr < sp - 10 * Kk)
+        if d.get('studs', True):
+            paint(studs, A['iron'] * 1.5)
+        ring = m & ins & (np.abs(np.hypot(np.abs(du) - (2.5 * Kk if w >= 18 * Kk else -hw * 0.5), zr - h * 0.45) - 2 * Kk) < 0.7 * Kk)
+        paint(ring, A['gold'] * 0.9)
+        base[rv] = (A['stone'] if arched else A['oak']) * 0.45
         if d.get('cart'):
-            paint(m & ins & (np.abs(np.abs(du) - (zr * (hw / h))) < 1.2), A['oak'] * 0.7)
+            paint(m & ins & (np.abs(np.abs(du) - (zr * (hw / h))) < 1.2 * Kk), A['oak'] * 0.7)
 
 
 def post1x(fn):
