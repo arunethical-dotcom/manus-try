@@ -19,7 +19,7 @@ SRC = os.path.join(ROOT, 'art/source/keep/kingsguard/kingsguard_hall_joined.png'
 W_GAME = 228
 RING_CY = 2645                    # centre of the cobbled ring, source px
 DRUM = (104, 1279)                # drum + turret span at the foot, source px
-RING_CX_WORLD, RING_CY_WORLD = 4500, 4780
+RING_CX_WORLD, RING_CY_WORLD = 8270, 4827   # east side of the outer ward (master plan)
 
 
 def build(OUT, scaled, polys, bake_shadow):

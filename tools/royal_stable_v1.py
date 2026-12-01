@@ -17,7 +17,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'art/source/keep/royal_stable/royal_stable_joined.png')
 W_GAME = 900
-BASE_X, BASE_Y = 4642, 4606            # left edge and ground line in the world
+BASE_X, BASE_Y = 1460, 4793            # south-west, beside the barracks, clear of the outer ward
 FOOT = 63                              # footprint depth at 900 px (was 42 at 600)
 
 
