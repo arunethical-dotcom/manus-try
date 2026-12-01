@@ -159,6 +159,8 @@ import washhouse_v1
 data['washhouse'] = washhouse_v1.build(OUT, scaled, polys, bake_shadow)
 import servants_hall_v1
 data['servants_hall'] = servants_hall_v1.build(OUT, scaled, polys, bake_shadow)
+import stewards_house_v1
+data['stewards_house'] = stewards_house_v1.build(OUT, scaled, polys, bake_shadow)
 if False:
     # (tools/holdfast_v9_register.py, tools/holdfast_v9_join.py)
     HF_SRC = 'art/source/keep/v8/holdfast_v9_src.png'
