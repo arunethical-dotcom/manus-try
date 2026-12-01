@@ -22,6 +22,9 @@ B = {
     'spymasters_house': ("Spymaster's House", 'spy', 0.62, 0.30, 0, 0),    # door ~80 px
     'archive_vault':    ("Archive Vault", 'arch', 0.45, 0.45, 0, 0),
     'maesters_rookery': ("Maester's Rookery", 'maes', 0.95, 0.24, 0, 0),    # door ~80 px
+    # kitchens: between the storehouse and the Great Hall, centred over the Great Hall so the serving door (south)
+    # opens straight toward it; door ~88 px
+    'kitchens':         ("Kitchens and Bakehouse", 'kitch', 0.46, 0.24, -360, -40),
 }
 
 
