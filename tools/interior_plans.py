@@ -280,10 +280,11 @@ def kitchens():
     f.item('kael', 90, 112); f.label(90, 124, 'Kael')
     out.append(f)
     # ground
-    f = Floor('Ground floor', (10, 50, 410, 196),
-              'Great kitchen with two hearths (roasting on the west wall, cauldrons at the central stack), a serving '
-              'hatch to the yard, the pastry room with the stairs, and the bakehouse with its domed oven. Cart door '
-              'for wood and carcasses. Up before dawn.')
+    f = Floor('Ground floor', (10, 34, 410, 196),
+              'Great kitchen with two hearths (roasting on the west wall, cauldrons at the central stack), the pastry '
+              'room with the stairs, and the bakehouse with its domed oven. Doors both ways: the cart door on the north '
+              'for wood and carcasses from the supply route, the serving door on the south to the Great Hall. Up '
+              'before dawn.')
     f.shell('rect', 40, 60, 270, 166, 6)
     f.shell('rect', 262, 84, 372, 166, 6)
     f.solid('rect', 18, 92, 42, 130); f.solid('rect', 150, 86, 176, 110); f.solid('circ', 384, 132, 22)
@@ -295,15 +296,16 @@ def kitchens():
     f.room(268, 90, 366, 160, 'Bakehouse', dy=-30)
     f.item('hearth', 46, 92, w=14, h=38); f.label(68, 86, 'roasting|hearth')
     f.item('hearth', 148, 110, w=30, h=10); f.item('cauldron', 163, 128, w=12)
-    f.item('table', 66, 120, w=64, h=12, chairs=False); f.item('table', 92, 76, w=40, h=10)
+    f.item('table', 66, 120, w=64, h=12, chairs=False); f.item('table', 60, 76, w=26, h=10)
     f.item('table', 214, 120, w=40, h=10)
     f.item('barrel', 186, 76, w=10); f.item('barrel', 186, 90, w=10)
     f.stair(238, 66, 262, 98, 'UP'); f.item('hatch', 206, 70, w=20, h=20); f.label(216, 96, 'cellar|stair DN')
     f.item('table', 290, 110, w=40, h=10); f.item('chest', 340, 96, w=18, h=10); f.label(304, 132, 'kneading|trough')
-    f.door(84, 166, 'h', 46, swing=-1); f.door(174, 166, 'h', 20, swing=-1); f.door(306, 166, 'h', 20, swing=-1)
+    f.door(84, 166, 'h', 30, swing=-1); f.door(174, 166, 'h', 20, swing=-1); f.door(306, 166, 'h', 20, swing=-1)
+    f.door(110, 60, 'h', 46); f.label(110, 44, 'cart door (north, from the supply route)')
     f.window(128, 166, 'h', 22); f.window(222, 166, 'h', 22); f.window(250, 166, 'h', 12); f.window(344, 166, 'h', 14)
     f.window(150, 166, 'h', 14); f.label(150, 178, 'serving hatch')
-    f.label(84, 184, 'cart door'); f.label(306, 184, 'bakehouse door')
+    f.label(84, 184, 'serving door|(to the Great Hall)'); f.label(306, 184, 'bakehouse door')
     out.append(f)
     # upper
     f = Floor('Upper floor (timber)', (10, 50, 410, 180),
@@ -399,15 +401,16 @@ def garden_court():
     f = Floor('Garden court (open to the sky)', (10, 10, 330, 280),
               "The Hand's garden. A covered walk on seven arches along the north wall (dry, shaded, a door to the "
               "Hand's tower at its west end). Lawn, four raised beds, clipped box, a two-tier fountain, stone benches. "
-              "The ivy on the east wall can be climbed. The low south gate to the ward is locked at night.")
+              "Private: the only way in is the door in the west wall from the Hand's tower; the low south wall has no "
+              "gate. The ivy on the east wall can be climbed.")
     f.shell('rect', 20, 20, 320, 262, 10, floor='lawn')
     f.room(30, 30, 310, 74, 'COVERED WALK (arcade)', floor='court', dy=-8)
     for i in range(8):
         f.solid('rect', 30 + i * 40 - 3, 70, 30 + i * 40 + 3, 76)
     f.room(30, 74, 310, 92, '', floor='court')
-    f.room(156, 92, 184, 252, '', floor='court'); f.room(40, 156, 300, 172, '', floor='court')
-    f.door(20, 52, 'v', 18, t=12); f.label(4 + 26, 40, 'from the|Hand\'s tower', small=True)
-    f.door(170, 262, 'h', 28, kind='gate', t=12); f.label(170, 274, 'gate to the ward (locked at night)', alert=True)
+    f.room(156, 92, 184, 252, '', floor='court'); f.room(30, 74, 60, 92, '', floor='court'); f.room(40, 156, 300, 172, '', floor='court')
+    f.door(20, 83, 'v', 18, t=12); f.label(16, 66, "from the|Hand's tower", alert=True)
+    f.label(170, 272, 'low south wall (no gate)', small=True)
     for (a, b, c, e) in ((54, 96, 140, 150), (200, 96, 286, 150), (54, 178, 140, 232), (200, 178, 286, 232)):
         f.item('bed_plants', a, b, w=c - a, h=e - b)
         for (bx, by) in ((a, b), (c, b), (a, e), (c, e)): f.item('bush', bx, by, w=8)
@@ -420,115 +423,121 @@ def garden_court():
 
 
 def council():
-    box = (30, 34, 410, 210)
+    box = (10, 14, 250, 316)
     out = []
     f = Floor('Ground floor', box,
-              "Guards in the porch. One lofty chamber: the great table covered in maps and war plans, the king's "
-              "chair on the dais by the hearth. Clerks' closet at the west end. Locked at night: what lies on the "
-              "table tells when the court will be away or crowded.")
-    f.shell('rect', 50, 50, 390, 160, 8); f.shell('circ', 50, 158, 15, 5); f.shell('circ', 390, 158, 15, 5)
-    f.shell('rect', 190, 158, 250, 190, 6)
-    f.solid('rect', 330, 50, 350, 70)
-    f.partition(112, 58, 112, 152); f.door(112, 132, 'v', 14)
-    f.door(220, 190, 'h', 26, kind='L', swing=-1); f.door(220, 160, 'h', 20)
-    f.spiral(50, 158, 8, 'UP'); f.door(58, 148, 'h', 10)
-    f.room(112, 58, 382, 152, 'SMALL COUNCIL CHAMBER', dy=-30)
-    f.room(58, 58, 112, 152, "Clerks'|closet", dy=-10)
-    f.room(196, 160, 244, 186, 'Porch', dy=-4)
-    f.item('maptable', 170, 94, w=110, h=24); f.label(225, 132, 'map table (war plans)', small=True)
-    f.item('hearth', 330, 58, w=20, h=10); f.item('bench', 352, 80, w=24, h=40); f.label(364, 128, 'dais')
-    f.item('shelves', 62, 62, w=44, h=6); f.item('desk', 70, 100, w=26, h=10); f.item('chest', 64, 134, w=16, h=10)
-    f.guard(204, 176); f.guard(236, 176)
-    for u in (86, 138, 302, 354): f.window(u, 160, 'h', 24)
-    f.item('chest', 382, 150, w=12, h=10); f.label(396, 178, 'SE turret:|strong closet', small=True)
+              "Turned lengthwise on the west side of the Court of the Hand; the door faces east into the court, through "
+              "the porch tower (guards; locked at night). One lofty chamber: the map table of war plans down the middle, "
+              "the dais under the great south window, the hearth on the west wall, the clerks' closet at the north end. "
+              "SW turret: stair to the roof; SE turret: strong closet.")
+    f.shell('rect', 44, 30, 164, 300, 8); f.shell('circ', 44, 298, 15, 5); f.shell('circ', 164, 298, 15, 5)
+    f.shell('rect', 160, 150, 198, 206, 6)
+    f.solid('rect', 26, 120, 46, 146)
+    f.partition(52, 92, 156, 92); f.door(130, 92, 'h', 14)
+    f.door(198, 178, 'v', 24, kind='L', swing=-1); f.door(164, 178, 'v', 18)
+    f.spiral(44, 298, 8, 'UP'); f.door(52, 288, 'v', 10)
+    f.room(52, 92, 156, 292, 'SMALL COUNCIL|CHAMBER', dy=-86)
+    f.room(52, 38, 156, 92, "Clerks' closet", dy=14)
+    f.room(166, 156, 192, 200, 'Porch', dy=-14)
+    f.item('maptable', 86, 120, w=36, h=118); f.label(104, 246, 'map table', small=True)
+    f.item('hearth', 52, 122, w=10, h=22); f.item('bench', 70, 262, w=68, h=20); f.label(104, 286, 'dais')
+    f.item('shelves', 56, 40, w=96, h=6); f.item('desk', 64, 60, w=26, h=10); f.item('chest', 120, 62, w=16, h=10)
+    f.guard(176, 168); f.guard(176, 190)
+    f.window(104, 300, 'h', 40); f.window(164, 110, 'v', 20); f.window(164, 250, 'v', 20); f.window(44, 210, 'v', 20)
+    f.item('chest', 158, 294, w=12, h=8)
+    f.label(222, 170, 'to the|court', alert=True)
     out.append(f)
     f = Floor('Roof level', box,
-              "Wall walk round the parapet, behind the battlements; the turret stair comes up in the south-west "
-              "corner. Over the porch: the coin-counting room (locked), the crown's money counted and sealed.")
-    f.shell('rect', 50, 50, 390, 160, 8, floor='court'); f.shell('circ', 50, 158, 15, 5); f.shell('circ', 390, 158, 15, 5)
-    f.shell('rect', 190, 158, 250, 190, 6, floor='wood')
-    f.item('roofhatch', 72, 64, w=296, h=82); f.label(220, 104, 'hipped slate roof', small=True)
-    f.spiral(50, 158, 8, 'DN'); f.door(220, 160, 'h', 18, kind='L', floor='court')
-    f.room(196, 160, 244, 186, 'COIN|COUNTING', alert=True, dy=0, floor='gold')
-    f.item('table', 204, 172, w=32, h=8); f.item('chest', 198, 162, w=10, h=6)
-    f.label(132, 156, 'wall walk', small=True)
-    f.solid('rect', 330, 50, 350, 70)
+              "Wall walk round the parapet; the turret stair comes up in the south-west corner. On top of the porch "
+              "tower: the coin-counting room (locked), reached from the walk.")
+    f.shell('rect', 44, 30, 164, 300, 8, floor='court'); f.shell('circ', 44, 298, 15, 5); f.shell('circ', 164, 298, 15, 5)
+    f.shell('rect', 160, 150, 198, 206, 6, floor='gold')
+    f.item('roofhatch', 58, 44, w=92, h=242); f.label(104, 170, 'hipped|slate roof', small=True)
+    f.solid('rect', 26, 120, 46, 146)
+    f.spiral(44, 298, 8, 'DN'); f.door(164, 178, 'v', 16, kind='L', floor='court')
+    f.room(166, 156, 192, 200, 'COIN|COUNT-|ING', alert=True, dy=0, floor='gold')
+    f.item('chest', 168, 196, w=10, h=6)
+    f.label(104, 38, 'wall walk', small=True)
     out.append(f)
     return 'Small council chamber', out
 
 
 def spymaster():
-    box = (26, 50, 220, 150)
+    box = (20, 50, 214, 150)
     out = []
     f = Floor('Cellar', box,
-              "The real office. Reports on everyone (possibly on Kael) in a trapped chest; shelves of letters. A "
-              "barred grating at street level gives the only light. Reached by a hatch hidden under the counting-room "
-              "rug.")
+              "The real office. Reports on everyone (possibly on Kael) in a trapped chest; shelves of letters. A barred "
+              "grating at street level gives the only light. Reached by a ladder from a hatch hidden under the "
+              "counting-room rug.")
     f.shell('rect', 64, 60, 172, 128, 8, floor='cell')
-    f.room(72, 68, 164, 120, 'REPORTS|CELLAR', alert=True, dy=-8)
-    f.item('chest', 90, 104, w=18, h=10, trap=True); f.label(99, 92, 'trapped chest', alert=True)
-    f.item('shelves', 72, 68, w=60, h=6); f.item('shelves', 158, 70, w=6, h=40)
-    f.stair(122, 96, 140, 120, 'UP') if False else f.item('hatch', 124, 100, w=14, h=14)
-    f.label(131, 120, 'ladder up', small=True)
-    f.item('grate', 116, 124, w=16, h=4)
+    f.room(72, 68, 164, 120, 'REPORTS|CELLAR', alert=True, dx=-12, dy=-6)
+    f.item('chest', 130, 104, w=18, h=10, trap=True); f.label(139, 92, 'trapped chest', alert=True)
+    f.item('shelves', 96, 68, w=60, h=6); f.item('shelves', 158, 70, w=6, h=40)
+    f.item('hatch', 76, 100, w=14, h=14); f.label(83, 120, 'ladder up', small=True)
+    f.item('grate', 112, 124, w=16, h=4)
     out.append(f)
     f = Floor('Ground floor', box,
-              "Looks like any clerk's house: a plain hall-kitchen with the hearth, and a 'counting room' with a "
-              "merchant's ledgers. The cellar hatch is under the rug. Back door to the woodshed.")
-    f.shell('rect', 64, 60, 172, 128, 6); f.solid('rect', 40, 78, 66, 110)
-    f.shell('rect', 166, 74, 206, 128, 3, floor='court')
-    f.partition(118, 66, 118, 122); f.door(118, 106, 'v', 12)
-    f.door(96, 128, 'h', 16, swing=-1); f.door(172, 112, 'v', 12)
-    f.room(70, 66, 118, 122, 'Hall-|kitchen', dy=-10)
-    f.room(118, 66, 166, 122, 'Counting|room', dx=-8, dy=8)
-    f.room(172, 78, 204, 124, 'Wood-|shed', dy=-8)
-    f.item('hearth', 70, 84, w=10, h=24); f.item('table', 82, 92, w=26, h=10)
-    f.item('desk', 122, 70, w=20, h=8); f.stair(146, 66, 164, 96, 'UP')
-    f.item('hatch', 124, 100, w=14, h=14); f.label(131, 117, 'rug: hidden hatch', alert=True)
-    f.window(140, 128, 'h', 10)
+              "On the east side of the Court of the Hand, the door faces west into the court, through a little porch. "
+              "It looks like any clerk's house: a 'counting room' with a merchant's ledgers in front, a hall-kitchen with "
+              "the hearth behind. The cellar hatch is under the counting-room rug.")
+    f.shell('rect', 64, 60, 172, 128, 6); f.solid('rect', 170, 78, 196, 110)
+    f.shell('rect', 40, 80, 68, 124, 4)
+    f.door(40, 102, 'v', 16, swing=1); f.door(64, 102, 'v', 14)
+    f.partition(118, 66, 118, 122); f.door(118, 110, 'v', 12)
+    f.room(70, 66, 118, 122, 'Counting|room', dy=-6)
+    f.room(118, 66, 166, 122, 'Hall-|kitchen', dy=-12)
+    f.room(44, 84, 64, 120, 'Porch', dy=0)
+    f.item('hearth', 156, 84, w=10, h=22); f.item('table', 126, 96, w=26, h=10)
+    f.item('desk', 72, 68, w=18, h=8); f.stair(98, 66, 116, 94, 'UP')
+    f.item('hatch', 76, 100, w=14, h=14); f.label(84, 118, 'rug: hidden hatch', alert=True)
+    f.window(92, 128, 'h', 10); f.window(148, 128, 'h', 10)
+    f.label(30, 92, 'to the|court', alert=True)
     out.append(f)
     f = Floor('Upper floor', box,
-              "The spymaster's office: guard rotas, a castle map with pins, a desk of letters in code. He sleeps next "
-              "door. A ladder to the attic dormer, which watches the ward.")
-    f.shell('rect', 64, 60, 172, 128, 5, floor='wood'); f.solid('rect', 40, 78, 66, 110)
-    f.partition(124, 66, 124, 122); f.door(124, 106, 'v', 12, floor='wood')
-    f.room(70, 66, 124, 122, 'Bedchamber', dy=8)
-    f.room(124, 66, 166, 122, "SPYMASTER'S|OFFICE", dx=-8, dy=-4)
-    f.item('bed', 76, 70, w=20, h=24); f.item('chest', 100, 70, w=14, h=8)
-    f.item('desk', 128, 70, w=16, h=8); f.item('maptable', 128, 70, w=18, h=14) if False else f.item('shelves', 160, 92, w=6, h=26)
-    f.stair(146, 66, 164, 96, 'DN'); f.label(110, 124, 'guard rotas on the wall', small=True)
-    f.window(90, 128, 'h', 10); f.window(146, 128, 'h', 10)
+              "The spymaster's office over the counting room: guard rotas, a castle map with pins, letters in code. His "
+              "bedchamber behind, warm from the stack. A ladder to the attic dormer, which watches the ward.")
+    f.shell('rect', 64, 60, 172, 128, 5, floor='wood'); f.solid('rect', 170, 78, 196, 110)
+    f.partition(124, 66, 124, 122); f.door(124, 110, 'v', 12, floor='wood')
+    f.room(70, 66, 124, 122, "SPYMASTER'S|OFFICE", dy=6)
+    f.room(124, 66, 166, 122, 'Bedchamber', dy=10)
+    f.item('desk', 72, 104, w=18, h=8); f.item('shelves', 70, 70, w=6, h=26)
+    f.item('bed', 134, 70, w=20, h=24); f.item('chest', 140, 106, w=14, h=8)
+    f.stair(98, 66, 116, 94, 'DN'); f.label(96, 140, 'guard rotas on the wall', small=True)
+    f.window(92, 128, 'h', 10); f.window(148, 128, 'h', 10)
     out.append(f)
     return "Spymaster's house", out
 
 
 def archive():
-    box = (20, 40, 246, 168)
+    box = (40, 10, 246, 168)
     out = []
     f = Floor('Ground floor', box,
-              "Two locked doors: the iron door on the west into the keeper's lobby, then an iron grille into the "
-              "vault. Three stone-vaulted bays of presses and chests: old records, the royal line, and on the table "
-              "the decades-old floor plan of the keep (it fills large map areas at once and hints at the escape "
-              "network, but some walls are now doors and some rooms are bricked up). No fire, no light but lamps.")
-    f.shell('rect', 70, 56, 230, 150, 12, floor='cell'); f.shell('rect', 42, 84, 76, 136, 6)
-    f.door(42, 110, 'v', 20, kind='iron', swing=1); f.door(73, 110, 'v', 18, kind='iron')
-    f.room(48, 90, 70, 130, 'Lobby', dy=-12)
-    f.room(82, 68, 218, 138, 'ARCHIVE VAULT', dy=-24)
+              "On the south side of the Court of the Hand; the iron door faces north into the court. Two locked doors: "
+              "the iron door into the keeper's lobby (guard), then an iron grille into the vault. Three stone-vaulted "
+              "bays of presses and chests: old records, the royal line, and on the table the decades-old floor plan of "
+              "the keep (it fills large map areas at once and hints at the escape network, but some walls are now doors "
+              "and some rooms are bricked up). No fire, no light but lamps.")
+    f.shell('rect', 70, 56, 230, 150, 12, floor='cell'); f.shell('rect', 124, 26, 176, 62, 6)
+    f.door(150, 26, 'h', 20, kind='iron'); f.door(150, 62, 'h', 18, kind='iron')
+    f.room(130, 32, 170, 54, 'Lobby', dx=-8, dy=0)
+    f.room(82, 68, 218, 138, 'ARCHIVE VAULT', dy=-22)
     for xx in (126, 174):
         f.partition(xx, 68, xx, 72, t=4); f.partition(xx, 134, xx, 138, t=4)
-        f.label(xx, 80, 'arch', small=True)
-    f.item('shelves', 84, 68, w=130, h=6); f.item('shelves', 84, 132, w=40, h=6); f.item('shelves', 176, 132, w=40, h=6)
-    f.item('shelves', 212, 74, w=6, h=56)
-    f.item('maptable', 130, 96, w=40, h=18); f.label(150, 124, 'old floor plan', alert=True)
-    for i in range(3): f.item('chest', 88, 84 + i * 14, w=14, h=10)
-    f.item('desk', 50, 112, w=16, h=8); f.guard(60, 98)
-    f.stair(210, 140, 222, 150, '') if False else f.spiral(218, 140, 6, 'UP')
-    f.window(112, 150, 'h', 8); f.window(188, 150, 'h', 8); f.window(56, 136, 'h', 6)
+    f.item('shelves', 84, 68, w=40, h=6); f.item('shelves', 178, 68, w=36, h=6)
+    f.item('shelves', 84, 132, w=40, h=6); f.item('shelves', 176, 132, w=36, h=6)
+    f.item('shelves', 212, 74, w=6, h=56); f.item('shelves', 82, 74, w=6, h=56)
+    f.item('maptable', 130, 94, w=40, h=18); f.label(150, 124, 'old floor plan', alert=True)
+    for i in range(3): f.item('chest', 92, 84 + i * 14, w=14, h=10)
+    f.item('desk', 154, 34, w=14, h=8); f.guard(136, 46)
+    f.spiral(218, 140, 6, 'UP')
+    f.window(112, 150, 'h', 8); f.window(188, 150, 'h', 8)
+    f.label(150, 16, 'to the court', alert=True)
     out.append(f)
     f = Floor('Roof', box, "Wall walk behind the battlements round a stone-slab roof (nothing up here burns). "
                            "The keeper's stair comes up in the south-east corner.")
-    f.shell('rect', 70, 56, 230, 150, 7, floor='court')
+    f.shell('rect', 70, 56, 230, 150, 7, floor='court'); f.shell('rect', 124, 26, 176, 62, 6, floor='cell')
     f.item('roofhatch', 82, 68, w=136, h=70); f.label(150, 104, 'stone-slab vault roof', small=True)
+    f.label(150, 40, 'lobby roof', small=True)
     f.spiral(218, 140, 6, 'DN'); f.label(150, 146, 'wall walk', small=True)
     out.append(f)
     return 'Archive vault', out

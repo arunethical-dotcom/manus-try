@@ -127,12 +127,16 @@ def kitchens():
     Kitchen: stone ground storey (fire-proof, the hearths are here) under a jettied timber storey where the kitchen
     servants sleep; roof ridge east-west. Two great hearths = two massive stacks: an external stack on the west gable
     with stepped weatherings, and a central stack through the ridge; a boarded smoke louvre over the roasting floor.
-    South front: a wide studded cart door for wood and carcasses, a pointed service door with steps, a serving hatch,
-    mullioned windows below, shuttered casements above, two dormers to the loft.
+    Doors both ways (court layout): the wide studded cart door for wood and carcasses is on the NORTH wall, facing the
+    storehouse and the supply route (out of the camera's view); the south front faces the Great Hall with the double
+    serving door the dishes go out by, a pointed side door with steps, a serving hatch, mullioned windows below,
+    shuttered casements above, two dormers to the loft.
     Bakehouse: a lower stone wing to the east, gable to the south, its own door and stack; the domed bread oven bulges
-    out of its east side under a clay hood. Cobbled apron in front (carts turn here)."""
+    out of its east side under a clay hood. Flagged serving yard in front, toward the Great Hall."""
     S = Scene(430, 250, ground='grass', clear=True)
-    S.paint_ground(S.rect(16, 168, 402, 236), 'cobble')
+    S.paint_ground(S.rect(40, 168, 380, 214), 'cobble')
+    S.paint_ground(S.rect(64, 168, 104, 250), 'flag')                                    # path to the Great Hall
+    S.paint_ground(S.rect(20, 10, 300, 58), 'cobble')                                    # cart yard on the north
     x0, x1, y0, y1 = 40, 270, 60, 166
     EV = 2 * F - 14
     k = S.box(x0, y0, x1, y1, EV, wall='timber', lower='ashlar', split=F * S.K, jetty=True, courses=[12])
@@ -150,7 +154,8 @@ def kitchens():
     dormer(S, 120, y1 - 6, EV - 2, w=24, h=32)
     dormer(S, 214, y1 - 6, EV - 2, w=24, h=32)
     # south front
-    S.door(k, 84, 0, w=46, h=54, kind='arched', cart=True)
+    S.door(k, 84, 12, w=30, h=46, kind='pointed', gold=True)                   # serving door to the Great Hall
+    steps(S, 84, y1, 38, n=2, rise=6)
     S.door(k, 174, 12, w=20, h=40, kind='pointed')
     steps(S, 174, y1, 26, n=2, rise=6)
     S.window(k, 128, 26, 'cross', w=22, h=30)
@@ -174,8 +179,8 @@ def kitchens():
     ov = S.new(kind='cyl', wall='rubble', cx=384, cy=132, r=22, eave=1e9)
     S.put(d < 22, 46 * np.sqrt(np.clip(1 - (d / 22) ** 2, 0, 1)) + 4, 'clay', ov)
     S.put(S.circ(392, 128, 3), 62, 'stone_top', ov); S.put(S.circ(392, 128, 1.6), 61, 'dark', ov, mode='set')
-    # props: log stacks by the cart door, sacks and barrels
-    prop(S, pr.woodpile, 30, 182, n=5); prop(S, pr.woodpile, 46, 190, n=4)
+    # props: sacks and barrels by the bakehouse, a lantern at the serving door
+    prop(S, pr.lantern, 64, y1 + 1, 50); prop(S, pr.lantern, 104, y1 + 1, 50)
     prop(S, pr.sacks, 244, 182); prop(S, pr.barrel, 262, 178); prop(S, pr.barrel, 284, 184)
     prop(S, pr.crate, 130, 180)
     prop(S, pr.lantern, 160, y1 + 1, 50)
@@ -322,7 +327,8 @@ def hand_tower():
 def garden_court():
     """The Hand's walled garden. A covered walk on a stone arcade along the north wall (slate lean-to, flagged floor,
     limewashed back wall with the door to the Hand's tower); walls of even thickness with moulded coping, ivy along the
-    east wall; a low south wall with gate piers, ball finials and an iron gate to the ward. Inside: gravel walks, four
+    east wall; the low south wall (so the ward can see in) has no gate: the garden is private, entered only through
+    the west wall from the Hand's tower (paved landing outside it). Inside: gravel walks, four
     raised beds with oak kerbs (roses, herbs, lavender), clipped box at the corners, a two-tier fountain in the middle,
     stone benches."""
     S = Scene(340, 290, ground='grass', clear=True)
@@ -330,20 +336,21 @@ def garden_court():
     WT = 10
     S.paint_ground(S.rect(x0 + WT, y0 + WT, x1 - WT, y1 - WT), 'lawn')
     S.paint_ground(S.rect(x0 + WT, y0 + WT + 44, x1 - WT, y0 + WT + 62), 'flag')          # walk along the arcade
-    S.paint_ground(S.rect(156, y0 + WT + 44, 184, y1), 'flag')                             # gate to arcade
+    S.paint_ground(S.rect(156, y0 + WT + 44, 184, y1 - WT), 'flag')                        # middle walk
     S.paint_ground(S.rect(40, 156, 300, 172), 'flag')                                      # cross walk
     S.paint_ground(S.circ(170, 164, 34), 'flag')
-    S.paint_ground(S.rect(152, y1, 188, 290), 'flag')
+    S.paint_ground(S.rect(x0 + WT, y0 + WT + 44, x0 + WT + 30, y0 + WT + 62), 'flag')
+    S.paint_ground(S.rect(0, y0 + WT + 42, x0, y0 + WT + 64), 'flag')                    # landing from the tower
     wall = S.new(kind='box', wall='ashlar', eave=1e9)
     ring = S.rect(x0, y0, x1, y1) & ~S.rect(x0 + WT, y0 + WT, x1 - WT, y1 - WT)
     south = S.rect(x0, y1 - WT, x1, y1)
     S.put(ring & ~south, 66, 'stone_top', wall)
     S.put(south, 26, 'stone_top', wall)
-    # gate and piers
-    S.put(S.rect(156, y1 - WT, 184, y1), 0, 'flag', 0, mode='set')
-    for px in (148, 184):
-        g = S.box(px, y1 - WT - 2, px + 8, y1 + 2, 44, wall='ashlar', top='stone_top', courses=[38])
-        S.put(S.circ(px + 4, y1 - 4, 4), 54, 'stone_top', g)
+    # the door from the Hand's tower: an opening in the west wall onto the walk below the arcade, with jamb piers
+    S.put(S.rect(x0, y0 + WT + 44, x0 + WT, y0 + WT + 62), 0, 'flag', 0, mode='set')
+    for py in (y0 + WT + 40, y0 + WT + 62):
+        g = S.box(x0 - 2, py, x0 + WT + 2, py + 5, 76, wall='ashlar', top='stone_top')
+        S.put(S.rect(x0 - 2, py, x0 + WT + 2, py + 5), 80, 'stone_top', g)
     # covered walk: arcade of seven bays under a slate lean-to against the north wall
     AY0, AY1 = y0 + WT, y0 + WT + 44
     walk = S.box(x0 + WT, AY0, x1 - WT, AY1, 54, wall='ashlar')
@@ -374,31 +381,20 @@ def garden_court():
     prop(S, pr.ivy, x1 - 5, y1 - 14, 0, w=10, h=60); prop(S, pr.ivy, x1 - 5, 160, 0, w=10, h=60, seed=3)
     prop(S, pr.ivy, x1 - 5, 90, 0, w=10, h=60, seed=5)
 
-    def gate(layer, p):
-        d = ImageDraw.Draw(layer)
-        xa, ya = p.screen(156, y1, 0); xb, _ = p.screen(184, y1, 0)
-        for x in range(xa + 1, xb, 3):
-            d.line((x, ya - 30, x, ya), fill=(40, 40, 46, 255))
-            d.point((x, ya - 31), fill=(232, 176, 40, 255))
-        for yy in (ya - 26, ya - 14):
-            d.line((xa, yy, xb, yy), fill=(40, 40, 46, 255), width=2)
-        d.arc((xa, ya - 40, xb, ya - 20), 180, 360, fill=(40, 40, 46, 255), width=2)
-        return layer
-    S.post.append(post1x(gate))
     return S
 
 
 # ------------------------------------------------------------------ 5. Small council chamber
 def council():
-    """Small council chamber: one lofty chamber with the map table, locked at night. Ashlar, a tall plinth, gilded
-    string course, five tall two-light traceried windows between buttresses; a corbelled and battlemented parapet
-    with the hipped slate roof set behind its walk and a gilded fleche on the ridge; octagonal corner turrets with
-    cones; a projecting entrance porch-tower in the middle with a gilded pointed door up a flight of steps, banners
-    and lanterns either side; a chimney stack for the chamber's hearth."""
-    S = Scene(440, 250, ground='grass', clear=True)
-    x0, x1, y0, y1 = 50, 390, 50, 160
+    """Small council chamber, turned lengthwise along the west side of the Court of the Hand (door faces EAST into the
+    court). One lofty chamber with the map table; ashlar on a tall plinth, gilded string course; a corbelled and
+    battlemented parapet with the hipped slate roof set behind its walk and a gilded fleche on the ridge. The camera
+    sees the south end: two octagon-capped corner turrets flanking the chamber's great traceried end window under a
+    rose. The entrance porch-tower stands out from the east side, its gilded door on its east face (step on the east),
+    banner and lanterns; the chamber's hearth stack rises from the west wall."""
+    S = Scene(250, 340, ground='grass', clear=True)
+    x0, x1, y0, y1 = 44, 164, 30, 300
     H = 140
-    S.paint_ground(S.rect(170, 160, 270, 250), 'flag')
     S.box(x0 - 5, y0 - 5, x1 + 5, y1 + 5, 18, wall='ashlar', top='stone_top')
     h = S.box(x0, y0, x1, y1, H, wall='ashlar', courses=[18, 34], gold_course=True, machi=H)
     rim = S.rect(x0, y0, x1, y1) & ~S.rect(x0 + 7, y0 + 7, x1 - 7, y1 - 7)
@@ -407,85 +403,83 @@ def council():
     S.put(S.rect(x0 + 7, y0 + 7, x1 - 7, y1 - 7), H + 2, 'walk', h, mode='set')
     S.hip(x0 + 14, y0 + 14, x1 - 14, y1 - 14, H + 2, pitch=1.0, obj=h, over=0)
     S.objs[h]['eave'] = 1e9
-    # fleche on the ridge
-    fx, fy = 220, (y0 + y1) / 2
-    ridge = H + 2 + 1.0 * ((y1 - y0) / 2 - 14)
+    fx, fy = (x0 + x1) / 2, 150
+    ridge = H + 2 + 1.0 * ((x1 - x0) / 2 - 14)
     fl = S.box(fx - 8, fy - 8, fx + 8, fy + 8, ridge + 26, wall='plank')
     S.pyramid(fx - 10, fy - 10, fx + 10, fy + 10, ridge + 26, 60, obj=fl)
     S.objs[fl]['eave'] = (ridge + 26) * S.K
     S.window(fl, fx, ridge + 4, 'louvre', w=10, h=18)
-    chimney(S, 330, 60, 350, 78, ridge + 22, pots=2)
-    # corner turrets
+    chimney(S, x0 - 18, 120, x0 + 2, 146, ridge + 22, pots=2)
     for tx in (x0, x1):
         tt = S.cyl(tx, y1 - 2, 15, H + 46, courses=[18, 34], gold_course=True, machi=H + 30)
         S.cone(tx, y1 - 2, 18, H + 46, 62, obj=tt)
         S.objs[tt]['eave'] = 1e9
         S.window(tt, 0, 60, 'slit', h=24); S.window(tt, 0, H - 20, 'slit', h=24)
-    # bays: buttresses and tall windows
-    for bx in (112, 164, 276, 328):
-        buttress(S, bx, y1, w=12, d=14, h=H - 14, steps=2)
-    for u in (86, 138, 302, 354):
-        S.window(h, u, 44, 'lancet', w=24, h=72, lights=2, tracery=True, gold=True)
-    # porch tower
-    p = S.box(190, y1, 250, y1 + 30, H + 28, wall='ashlar', courses=[18, 34, H - 6], gold_course=True, machi=H + 28)
-    prim = S.rect(190, y1, 250, y1 + 30) & ~S.rect(196, y1 + 6, 244, y1 + 24)
+    S.window(h, (x0 + x1) / 2, 34, 'lancet', w=40, h=74, lights=2, tracery=True, gold=True)
+    S.window(h, (x0 + x1) / 2, 116, 'rose', w=18, h=20, gold=True)
+    # porch tower on the east side, door on its east face, step to the east
+    py0, py1 = 150, 206
+    p = S.box(x1, py0, x1 + 34, py1, H + 28, wall='ashlar', courses=[18, 34, H - 6], gold_course=True, machi=H + 28)
+    prim = S.rect(x1, py0, x1 + 34, py1) & ~S.rect(x1 + 6, py0 + 6, x1 + 28, py1 - 6)
     S.put(prim, H + 44, 'stone_top', p)
     S.put(prim & (((S.XX + S.YY) % 16) < 10), H + 56, 'stone_top', p)
-    S.put(S.rect(196, y1 + 6, 244, y1 + 24), H + 30, 'lead', p, mode='set')
+    S.put(S.rect(x1 + 6, py0 + 6, x1 + 28, py1 - 6), H + 30, 'lead', p, mode='set')
     S.objs[p]['eave'] = 1e9
-    S.door(p, 220, 18, w=26, h=50, kind='pointed', gold=True)
-    steps(S, 220, y1 + 30, 34, n=3, rise=6)
-    S.window(p, 220, 92, 'round', w=18, h=22, rose=True, gold=True)
-    prop(S, pr.banner, 202, y1 + 31, 100, w=12, h=44); prop(S, pr.banner, 238, y1 + 31, 100, w=12, h=44)
-    prop(S, pr.lantern, 196, y1 + 31, 46); prop(S, pr.lantern, 244, y1 + 31, 46)
+    S.window(p, x1 + 17, 60, 'lancet', w=12, h=34, lights=1, gold=True)
+    st = S.new(kind='box', wall='ashlar')
+    for i, hh in enumerate((18, 12, 6)):
+        S.put(S.rect(x1 + 34 + 6 * i, py0 + 12 - 2 * i, x1 + 40 + 6 * i, py1 - 12 + 2 * i), hh, 'walk', st)
+    S.paint_ground(S.rect(x1 + 52, py0 + 4, 250, py1 - 4), 'flag')
+    prop(S, pr.banner, x1 + 17, py1 + 1, 118, w=12, h=40)
+    prop(S, pr.lantern, x1 + 6, py1 + 1, 40); prop(S, pr.lantern, x1 + 28, py1 + 1, 40)
     prop(S, pr.flag, fx, fy, ridge + 92)
     return S
 
 
 # ------------------------------------------------------------------ 6. Spymaster
 def spymaster():
-    """The spymaster's house: made to look like nothing. A narrow two-storey townhouse, rubble ground floor under a
-    jettied timber storey, ridge east-west; plain plank door, shutters half closed, one small window each floor; a
-    barred grating to a cellar at the foot of the wall (where the reports are kept); an outside stack on the west
-    gable, a lean-to woodshed on the east, a water butt by the door."""
+    """The spymaster's house, on the east side of the Court of the Hand: made to look like nothing. A narrow two-storey
+    townhouse, rubble ground floor under a jettied timber storey, ridge east-west. Its plain door faces WEST into the
+    court, in a little lean-to porch on the west end (step on the west); the south side shows only shuttered windows and
+    a barred grating to the cellar (where the reports are kept). An outside stack on the east gable, a water butt by
+    the porch."""
     S = Scene(250, 200, ground='grass', clear=True)
     x0, x1, y0, y1 = 64, 172, 60, 128
     EV = 2 * F - 26
-    S.paint_ground(S.rect(76, 128, 120, 200), 'dirt')
     h = S.box(x0, y0, x1, y1, EV, wall='timber', lower='rubble', jetty=True)
     S.objs[h]['split'] = (F - 18) * S.K
     S.gable(x0, y0, x1, y1, EV, pitch=1.05, axis='x', obj=h, over=6)
     ridge = EV - 3 + 1.05 * ((y1 - y0) / 2 + 6)
-    ch = S.box(40, 78, 66, 110, ridge + 20, wall='ashlar', top='stone_top', courses=[ridge + 14])
-    S.box(36, 82, 66, 110, 60, wall='ashlar', top='stone_top')
-    for px in (48, 58):
+    ch = S.box(170, 78, 196, 110, ridge + 20, wall='ashlar', top='stone_top', courses=[ridge + 14])
+    S.box(170, 82, 200, 110, 60, wall='ashlar', top='stone_top')
+    for px in (178, 188):
         S.put(S.circ(px, 94, 2.8), ridge + 29, 'clay', ch); S.put(S.circ(px, 94, 1.4), ridge + 28, 'dark', ch, mode='set')
-    S.door(h, 96, 0, w=16, h=36, kind='square', studs=False)
-    S.window(h, 140, 24, 'square', w=10, h=14)
-    S.window(h, 90, F - 6, 'square', w=10, h=16)
-    S.window(h, 146, F - 6, 'square', w=10, h=16)
-    S.window(h, 124, 1, 'cross', w=14, h=6, transom=False, bars=True)
-    dormer(S, 118, y1 - 6, EV - 2, w=18, h=24)
-    # lean-to woodshed on the east
-    ws = S.box(172, 74, 206, 128, 40, wall='plank')
-    S.put(S.rect(172, 72, 210, 132), 40 + (132 - S.YY) * 0.6, 'slate', ws)
-    S.objs[ws].update(roof='slate', ridge_axis='x', eave=40 * S.K)
-    S.opening(ws, 176, 204, 0, 34)
-    prop(S, pr.woodpile, 190, 126, n=3)
-    prop(S, pr.barrel, 78, 132); prop(S, pr.crate, 160, 134, s=10)
+    for u in (92, 148):
+        S.window(h, u, 22, 'square', w=10, h=14)
+        S.window(h, u, F - 6, 'square', w=10, h=16)
+    S.window(h, 120, 1, 'cross', w=14, h=6, transom=False, bars=True)
+    dormer(S, 120, y1 - 6, EV - 2, w=18, h=24)
+    # porch on the west end: lean-to, door on its west face, step to the west
+    po = S.box(40, 80, 64, 124, 40, wall='plank')
+    S.put(S.rect(36, 78, 66, 128), 40 + (128 - S.YY) * 0.55, 'slate', po)
+    S.objs[po].update(roof='slate', ridge_axis='x', eave=40 * S.K)
+    S.window(po, 52, 14, 'square', w=8, h=10)
+    S.box(28, 92, 40, 112, 5, wall='ashlar', top='walk')
+    S.paint_ground(S.rect(0, 94, 28, 110), 'dirt')
+    prop(S, pr.barrel, 34, 126); prop(S, pr.crate, 162, 134, s=10)
     return S
 
 
 # ------------------------------------------------------------------ 7. Archive vault
 def archive():
-    """Archive vault: a strongroom, not a house. Thick ashlar on a battered plinth, clasping buttresses at the
-    corners, no windows but two barred slits high up; a stone vault carried as a stone-slab roof (nothing to burn),
-    with a stone ridge; the iron door is on the west (toward the council chamber), set in a projecting forebuilding
-    with its step on the west; a carved royal shield over the vault."""
+    """Archive vault, on the south side of the Court of the Hand: a strongroom, not a house. Thick ashlar on a battered
+    plinth, clasping buttresses at the corners, a corbelled and battlemented parapet round a stone-slab vault roof
+    (nothing to burn). Its iron door faces NORTH into the court, in a forebuilding on the north side (out of the
+    camera's view); the south wall the camera sees is blind but for two barred slits high up and the carved royal
+    shield."""
     S = Scene(270, 210, ground='grass', clear=True)
     x0, x1, y0, y1 = 70, 230, 56, 150
     H = 96
-    S.paint_ground(S.rect(16, 92, 60, 128), 'flag')
     S.box(x0 - 6, y0 - 6, x1 + 6, y1 + 6, 20, wall='ashlar', top='stone_top')
     d_out = np.minimum.reduce([S.XX - (x0 - 6), (x1 + 6) - S.XX, S.YY - (y0 - 6), (y1 + 6) - S.YY])
     pl = S.new(kind='box', wall='ashlar', eave=1e9)
@@ -502,13 +496,11 @@ def archive():
             S.box(bx - 9 + i * 2, y1, bx + 9 - i * 2, y1 + dd, hh, wall='ashlar', top='stone_top')
     for u in (112, 188):
         S.window(v, u, H - 46, 'cross', w=8, h=14, transom=False, bars=True)
-    S.window(v, 150, 40, 'rose', w=22, h=26, gold=True)                    # the carved shield (drawn over below)
-    # forebuilding on the west, iron door on its west face, step on the west
-    fb = S.box(42, 84, 70, 136, 66, wall='ashlar', courses=[30])
-    S.gable(42, 84, 70, 136, 66, pitch=0.55, axis='x', obj=fb, mat='stoneslab', over=3)
+    # forebuilding on the north side (iron door on its north face); step to the north
+    fb = S.box(124, 26, 176, 56, 66, wall='ashlar', courses=[30])
+    S.gable(124, 26, 176, 56, 66, pitch=0.55, axis='x', obj=fb, mat='stoneslab', over=3)
     S.objs[fb]['ridge'] = 'stone'
-    S.window(fb, 56, 26, 'slit', h=20)
-    S.box(30, 98, 42, 122, 6, wall='ashlar', top='walk')
+    S.box(138, 16, 162, 26, 6, wall='ashlar', top='walk')
 
     def shield(layer, p):
         d = ImageDraw.Draw(layer)
@@ -519,10 +511,7 @@ def archive():
         d.line((sx - 6, sy - 20, sx + 6, sy - 20), fill=(232, 176, 40, 255), width=2)
         d.line((sx, sy - 24, sx, sy - 8), fill=(232, 176, 40, 255), width=2)
         return layer
-    # remove the rose deco, keep the shield drawn on the wall
-    S.deco = [dd for dd in S.deco if dd[1]['kind'] != 'rose']
     S.post.append(post1x(shield))
-    prop(S, pr.lantern, 64, 137, 46)
     return S
 
 
@@ -576,7 +565,7 @@ def rookery():
     return S
 
 
-ALL = dict(kitchens=kitchens, chapel=chapel, hand_tower=hand_tower, garden_court=garden_court, council=council,
+ALL = dict(kitchens=kitchens, hand_tower=hand_tower, garden_court=garden_court, council=council,
            spymaster=spymaster, archive=archive, rookery=rookery)
 
 if __name__ == '__main__':

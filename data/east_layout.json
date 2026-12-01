@@ -1,0 +1,122 @@
+{
+ "court": [
+  1366,
+  415,
+  132,
+  135
+ ],
+ "buildings": [
+  {
+   "id": "kitch",
+   "num": 1,
+   "name": "Kitchens and bakehouse",
+   "shape": "r",
+   "geom": [
+    1060,
+    400,
+    200,
+    120
+   ],
+   "doors": [
+    "N",
+    "S"
+   ],
+   "note": "Cart door NORTH to the storehouse and supply route; serving door SOUTH to the Great Hall. Cellars and the oil store beneath: where the fire starts."
+  },
+  {
+   "id": "hand",
+   "num": 3,
+   "name": "Tower of the Hand",
+   "shape": "c",
+   "geom": [
+    1425,
+    335,
+    52
+   ],
+   "doors": [
+    "S",
+    "E"
+   ],
+   "note": "Stands at the head of the court and looks down it; door SOUTH into the court, side door EAST into his garden. Ivy on the west face to the bedchamber window."
+  },
+  {
+   "id": "gard",
+   "num": 4,
+   "name": "Garden court",
+   "shape": "r",
+   "geom": [
+    1492,
+    300,
+    100,
+    92
+   ],
+   "doors": [
+    "W"
+   ],
+   "note": "The Hand's private garden: entered only from his tower (door in the WEST wall). Low south wall, no gate."
+  },
+  {
+   "id": "coun",
+   "num": 5,
+   "name": "Small council chamber",
+   "shape": "r",
+   "geom": [
+    1268,
+    425,
+    88,
+    180
+   ],
+   "doors": [
+    "E"
+   ],
+   "note": "Lengthwise on the west side of the court; door EAST into the court through the porch tower. Locked at night."
+  },
+  {
+   "id": "spy",
+   "num": 6,
+   "name": "Spymaster",
+   "shape": "r",
+   "geom": [
+    1508,
+    425,
+    100,
+    100
+   ],
+   "doors": [
+    "W"
+   ],
+   "note": "On the east side of the court, in plain view of everything; door WEST into the court through a little porch."
+  },
+  {
+   "id": "arch",
+   "num": 7,
+   "name": "Archive vault",
+   "shape": "r",
+   "geom": [
+    1385,
+    565,
+    105,
+    80
+   ],
+   "doors": [
+    "N"
+   ],
+   "note": "On the south side; iron door NORTH into the court, under the guards' and the Hand's eyes."
+  },
+  {
+   "id": "maes",
+   "num": 8,
+   "name": "Maester's rookery",
+   "shape": "c",
+   "geom": [
+    1560,
+    725,
+    48
+   ],
+   "doors": [
+    "NW"
+   ],
+   "note": "In the south-east corner; door NORTH-WEST toward the court and the ward (west porch)."
+  }
+ ]
+}
