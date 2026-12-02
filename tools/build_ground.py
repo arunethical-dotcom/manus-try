@@ -195,26 +195,78 @@ if GROUND_SET == 'fantasy':
                 out[ya:yb, xa:xb] = out[ya:yb, xa:xb] * (1 - al[sl_]) + piece[sl_] * al[sl_]
         return out
     ground = bomb(MATS[0], 300)
-    # patch outlines: the corner noise fields upscaled smoothly to full size, with fine ragged noise on the edge, so
-    # each patch has a natural, irregular outline rather than the 128 px corner-cut steps
-    TH = {1: 0.52, 2: 0.70, 3: 0.78, 4: None}
-    SEEDS = {1: (9, 201), 2: (6, 202), 3: (4, 203), 4: (5, 204)}
-    rag = lowfreq(22, 401) * 0.6 + lowfreq(9, 402) * 0.4
-    for k in range(1, len(MATS)):
-        f = cv2.resize(lat(*SEEDS[k]), (WW, WH), interpolation=cv2.INTER_CUBIC)
-        th = TH[k]
-        if th is None:
-            ins_ = np.zeros((WH, WW), np.float32); ins_[iy0:iy1, ix0:ix1] = 1
-            ins_ = cv2.GaussianBlur(ins_, (0, 0), 200); th = 0.78 + 0.12 * ins_
-        A = np.clip((f + (rag - 0.5) * 0.06 - th) / 0.012, 0, 1).astype(np.float32)
-        del f
+    # ---- ecology: where each ground cover grows is decided by the place, not by chance (noise only breaks it up)
+    #  Honey Down  dry, trodden grass: verges of the paved ways, before doors, sunny open ground
+    #  Jade Moss   damp, shaded, undisturbed: the foot of the curtain wall, round building plinths, low ground outside
+    #  Lilac Heath poor open ground far from the castle (heather drifts on the outer fields), never in the ward
+    #  Turq. Fen   wet hollows outside the walls, and round the Holdfast moat
+    # edges are ecotones: a solid core, then a fringe of scattered clumps that thin out, like grass invading moss.
+    Q = 8; qh, qw = WH // Q + 1, WW // Q + 1
+    def qnoise(cell, seed):
+        r = np.random.RandomState(seed); g = r.rand(qh * Q // cell + 4, qw * Q // cell + 4).astype(np.float32)
+        return cv2.resize(g, (g.shape[1] * cell // Q, g.shape[0] * cell // Q), interpolation=cv2.INTER_CUBIC)[cell // Q:cell // Q + qh, cell // Q:cell // Q + qw]
+    def fbm(seed, cells=(1400, 600, 260, 110), w=(0.45, 0.28, 0.17, 0.10)):
+        return sum(qnoise(c, seed + i) * ww for i, (c, ww) in enumerate(zip(cells, w)))
+    def dist(mask):                                             # px distance (world) to the mask
+        return cv2.distanceTransform((~mask).astype(np.uint8), cv2.DIST_L2, 5) * Q
+    pm = np.zeros((qh, qw), np.uint8)                           # paved ways
+    for _p in json.load(open(os.path.join(ROOT, 'data/paths.json'))):
+        cv2.polylines(pm, [(np.array(_p['points']) / Q).astype(np.int32)], False, 1, max(1, int(_p['width'] / Q)))
+    bm = np.zeros((qh, qw), np.uint8)                           # building plinths
+    for _b in json.load(open(os.path.join(ROOT, 'data/keep_buildings.json'))).values():
+        for poly in _b.get('collision', []):
+            cv2.fillPoly(bm, [(np.array(poly) / Q).astype(np.int32)], 1)
+    wm = np.zeros((qh, qw), np.uint8)                           # curtain wall art
+    for c in L['chunks']:
+        if c.get('wall'):
+            wa = np.array(Image.open(os.path.join(ROOT, 'art/game/walls/wall_%d_%d.png' % (c['x'], c['y']))).split()[-1])
+            sm = cv2.resize((wa > 0).astype(np.uint8), (wa.shape[1] // Q, wa.shape[0] // Q), interpolation=cv2.INTER_NEAREST)
+            y, x = c['y'] // Q, c['x'] // Q; hh, ww_ = min(sm.shape[0], qh - y), min(sm.shape[1], qw - x)
+            wm[y:y + hh, x:x + ww_] |= sm[:hh, :ww_]
+    dP, dB, dW = dist(pm > 0), dist(bm > 0), dist(wm > 0)
+    yq, xq = np.mgrid[0:qh, 0:qw] * Q
+    inward = ((xq > ix0) & (xq < ix1) & (yq > iy0) & (yq < iy1)).astype(np.float32)
+    inward = cv2.GaussianBlur(inward, (0, 0), 300 / Q)          # 1 deep in the ward, 0 outside
+    out_ = 1 - inward
+    hold = json.load(open(os.path.join(ROOT, 'data/keep_buildings.json'))).get('holdfast', {})
+    mo = np.zeros((qh, qw), np.float32)
+    if hold:
+        hx, hy = hold['pos']; hw, hh_ = hold['size']
+        cv2.rectangle(mo, (int(hx / Q), int((hy + hh_ * 0.55) / Q)), (int((hx + hw) / Q), int((hy + hh_) / Q)), 1, -1)
+        mo = cv2.GaussianBlur(mo, (0, 0), 160 / Q)
+    e = np.exp
+    def hol(seed, cells=(1100, 420, 160, 70)):                  # 0..1 "how strongly" field, contrasty
+        v = fbm(seed, cells); return np.clip((v - 0.38) / 0.26, 0, 1)
+    PROP = {   # propensity per material; each place-rule is broken up by its own noise so nothing forms a band
+        'Honey_Down': 0.75 * e(-dP / 80) * hol(512, (700, 260, 110, 50)) * (1 - 0.7 * e(-dB / 60))
+                      + 0.55 * e(-(dB / 160)) * e(-dP / 120) * hol(513)               # trodden ground before doors
+                      + 0.62 * hol(510, (1500, 600, 240, 90)) * (0.35 + 0.65 * inward),  # sunny dry meadows
+        'Jade_Moss': 0.85 * e(-dW / 260) * hol(522, (800, 300, 120, 50))
+                     + 0.55 * e(-dB / 110) * hol(523, (600, 240, 100, 50))
+                     + 0.70 * hol(520, (1600, 700, 260, 100)) * (0.45 + 0.55 * out_)
+                     - 0.40 * e(-dP / 60),
+        'Lilac_Heath': out_ * np.clip((dW - 400) / 700, 0, 1) * 0.85 * hol(530, (1000, 380, 140, 60)),
+        'Turquoise_Fen': out_ * np.clip((dW - 200) / 500, 0, 1) * 0.80 * hol(540, (1300, 460, 160, 70)) ** 1.6 + 0.55 * mo,
+    }
+    CUTOFF = {'Honey_Down': 0.52, 'Jade_Moss': 0.55, 'Lilac_Heath': 0.62, 'Turquoise_Fen': 0.58}
+    rag = lowfreq(20, 401) * 0.6 + lowfreq(8, 402) * 0.4
+    clump = lowfreq(26, 403) * 0.7 + lowfreq(10, 404) * 0.3
+    for m in ['Honey_Down', 'Jade_Moss', 'Lilac_Heath', 'Turquoise_Fen']:   # drawn in this order (wet over dry)
+        k = MATS.index(m)
+        f = cv2.resize(PROP[m].astype(np.float32), (WW, WH), interpolation=cv2.INTER_CUBIC)
+        f += (rag - 0.5) * 0.05
+        th = CUTOFF[m]
+        core = np.clip((f - th) / 0.010, 0, 1)
+        t = np.clip((f - (th - 0.09)) / 0.09, 0, 1)                    # 0..1 across the fringe
+        fringe = np.clip((clump - (1 - 0.55 * t)) / 0.03, 0, 1) * (t > 0)
+        A = np.maximum(core, fringe).astype(np.float32); del f, core, t, fringe
         if not A.any(): continue
-        F = bomb(MATS[k], 300 + k)
+        F = bomb(m, 300 + k)
         for y0 in range(0, WH, 512):
             sl = slice(y0, min(WH, y0 + 512)); a_ = A[sl][..., None]
             ground[sl] = ground[sl] * (1 - a_) + F[sl] * a_
+        print('  ', m, 'cover', round(float((A > 0.5).mean()), 3))
         del A, F
-    print('fantasy ground: corner shares', [round(float((M == i).mean()), 3) for i in range(len(MATS))])
 
 # ---------------------------------------------------------------- mud roads (supplied mud tiles), layout after
 # art/source/ground/reference_layout_2.png: ring road inside the walls, two cross streets, diagonals to the corners,
