@@ -19,7 +19,7 @@ for f in glob.glob(os.path.join(OUT, "*")):
 L = json.load(open(os.path.join(ROOT, "data/layout.json")))
 WW, WH = L["world"]
 S, CH = 128, 1024
-ROADS = False        # mud roads off: the user is supplying path tiles (set True to bring the old roads back)
+ROADS = True         # paths from data/paths.json (tools/paths_v1.py), painted with the mud tiles until the user's path tiles arrive
 rng = np.random.RandomState(7)
 
 # ---------------------------------------------------------------- cut the tiles off the magenta sheets
@@ -193,36 +193,14 @@ dist = cv2.distanceTransform(inside8, cv2.DIST_L2, 5) * K8          # px from th
 
 # road network = the supplied road plan (art/source/ground/road_plan.png, orange on magenta), its bounding box
 # stretched onto the interior of the ring; its central spine runs on the gate axis.
-pa = np.array(Image.open(os.path.join(SRC, "road_plan.png")).convert("RGB")).astype(int)
-pm = ((pa[..., 1] > 110) & (pa[..., 0] > 180) & (pa[..., 2] < 180)).astype(np.uint8)
-pm = cv2.morphologyEx(pm, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
-pys, pxs = np.nonzero(pm)
-pm = pm[pys.min():pys.max() + 1, pxs.min():pxs.max() + 1]
-MARG = 120                                            # px kept between the plan and the wall foot
-bx0, bx1 = IX0 + MARG, IX1 - MARG
-by0, by1 = IY0 + MARG, IY1 + 40                       # bottom: the spine runs down into the south gate
-axis = (sx + nx) / 2
-half = max(axis - bx0, bx1 - axis)                    # keep the plan symmetric about the gate axis
-bx0, bx1 = axis - half, axis + half
-# the plan, scaled straight to full resolution (clean edges, exactly its shape)
-PW, PH = int(bx1 - bx0), int(by1 - by0)
-pr = cv2.resize(cv2.GaussianBlur(pm.astype(np.float32), (0, 0), 0.6), (PW, PH), interpolation=cv2.INTER_CUBIC) > 0.5
-rmask = np.zeros((WH, WW), bool)
-X0p, Y0p = int(bx0), int(by0)
-yb, xb = min(WH, Y0p + PH), min(WW, X0p + PW)
-rmask[Y0p:yb, X0p:xb] = pr[:yb - Y0p, :xb - X0p]
-# the plan's central spine continues straight down to the south gate (same width)
-ax_ = int(axis)
-yl = int(np.nonzero(rmask[:, ax_])[0].max())
-row = rmask[yl - 8]
-l_ = ax_
-while row[l_ - 1]: l_ -= 1
-r_ = ax_
-while row[r_ + 1]: r_ += 1
-rmask[yl - 8:int(sy) + 40, l_:r_ + 1] = True
-L["plaza"] = [int(axis), int((by0 + by1) / 2)]
-# outside: road from the north gate to the north edge, same width as the plan's main lines
-rmask[0:max(0, ny - 40), int(nx) - 75:int(nx) + 75] = True
+# road network = data/paths.json: every path starts at a gate, a door or the drawbridge (tools/paths_v1.py)
+rmask = np.zeros((WH, WW), np.uint8)
+for _p in json.load(open(os.path.join(ROOT, 'data/paths.json'))):
+    cv2.polylines(rmask, [np.array(_p['points'], np.int32)], False, 1, thickness=int(_p['width']), lineType=cv2.LINE_8)
+    for _pt in _p['points']:                                   # rounded joints
+        cv2.circle(rmask, tuple(int(v) for v in _pt), int(_p['width']) // 2, 1, -1)
+rmask = rmask.astype(bool)
+_ax = int((sx + nx) / 2); L["plaza"] = [_ax, 4310]
 if ROADS:
     soft = cv2.GaussianBlur(rmask.astype(np.float32), (0, 0), 1.2)
     for y0 in range(0, WH, 256):                                               # in strips (memory)

@@ -16,7 +16,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'art/source/keep/hay_barn/hay_barn_joined.png')
 W_GAME = 550                             # x1.5: storeys match the big halls (~160 px)
-BASE_X, BASE_Y = 2650, 4360            # east of the Royal Stable, same row
+BASE_X, BASE_Y = 2650, 4200            # east of the Royal Stable, same row
 FOOT = 34
 
 
