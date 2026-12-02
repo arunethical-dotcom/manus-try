@@ -54,7 +54,6 @@ func _ready() -> void:
 	_ground()
 	_walls()
 	_keep_exterior()
-	_trees()
 	_player()
 	_grade()
 	var mm = load("res://scripts/Minimap.gd").new()
@@ -499,27 +498,6 @@ func _flicker() -> void:
 		g.modulate.a = clampf(n, 0.0, 1.0)
 		var k: float = f[1] * (0.96 + 0.05 * sin(t * 5.1 + ph))
 		g.scale = Vector2(k, k * 0.85)
-
-## Trees (tools/decor_v1.py -> data/trees.json): y-sorted with the buildings, trunk blocks Kael.
-func _trees() -> void:
-	if not FileAccess.file_exists("res://data/trees.json"):
-		return
-	for t in JSON.parse_string(FileAccess.get_file_as_string("res://data/trees.json")):
-		var sp := Sprite2D.new()
-		sp.texture = load(String(t["image"]))
-		sp.centered = false
-		sp.position = Vector2(t["pos"][0], t["pos"][1])
-		sp.z_index = 2
-		add_child(sp)
-		keep_sprites.append([sp, float(t["z_line"])])
-		var tr: Array = t["trunk"]
-		var cp := CollisionPolygon2D.new()
-		var pts := PackedVector2Array()
-		for i in 10:
-			var a := TAU * i / 10.0
-			pts.append(Vector2(tr[0] + cos(a) * tr[2], tr[1] + sin(a) * tr[3]))
-		cp.polygon = pts
-		walls_body.add_child(cp)
 
 func _keep_exterior() -> void:
 	if not FileAccess.file_exists("res://data/keep_buildings.json"):
