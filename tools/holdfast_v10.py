@@ -18,18 +18,20 @@ import numpy as np
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, 'art/source/keep/v10/holdfast_v10_src.png')
-TOWERS_SPAN = 2225
-MOAT = (5, 460, 2760, 1945)            # x0, y0, x1, y1 in source px
-BRIDGE_END = (2800, 1070)              # outer end of the drawbridge, source px
-BEACON = (1373, 143)                   # iron fire basket on the great tower, source px
-X0, BASE = 2330, 2445
+# v11: the upright Holdfast (art/source/keep/holdfast_upright, taller storeys), 1600 px wide (option 2), moat just
+# inside the north wall, Sister's Apartment unmoved
+SRC = os.path.join(ROOT, 'art/source/keep/holdfast_upright/holdfast_upright_final.png')
+W_GAME = 1600
+MOAT = (10, 600, 2060, 2505)           # x0, y0, x1, y1 in source px
+BRIDGE_END = (2110, 1410)              # outer end of the drawbridge, source px
+BEACON = (986, 170)                    # iron fire basket on the great tower, source px
+X0, BASE = 2390, 2790
 
 
 def build(OUT, scaled, polys, bake_shadow):
     src = np.array(Image.open(SRC).convert('RGBA'))
     src[..., 3] = np.where(src[..., 3] > 128, 255, 0)
-    w = round(src.shape[1] * 1536 / TOWERS_SPAN)
+    w = W_GAME
     s = w / src.shape[1]
     img = scaled(src, w)
     h = img.shape[0]
