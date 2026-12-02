@@ -173,6 +173,17 @@ for yy in range(gyc):                                                      # ble
         c_ = MUD[yy * S:(yy + 1) * S, xx * S:(xx + 1) * S]
         c_ *= wc1; c_ += calm1 * (1 - wc1)
 MUD = MUD[:WH, :WW]
+# brick paving (the user's Holdfast brick tiles, 64 px, art/source/ground/brick_tiles/<colour>/Tiles): replaces the mud
+PATH_TILES = os.environ.get('PATH_TILES', '')
+if PATH_TILES:
+    td = os.path.join(SRC, 'brick_tiles', PATH_TILES, 'Tiles')
+    kinds = {k: [np.array(Image.open(os.path.join(td, f'{k}-{i}.png')).convert('RGB')).astype(np.float32) for i in range(1, 5)]
+             for k in ('Worn', 'Kiln', 'Fractured', 'Moss')}
+    pool = kinds['Worn'] * 4 + kinds['Kiln'] * 3 + kinds['Fractured'] + kinds['Moss']
+    r_ = np.random.RandomState(7); T = 64
+    for yy in range(0, WH, T):
+        for xx in range(0, WW, T):
+            t = pool[r_.randint(len(pool))]; MUD[yy:yy + T, xx:xx + T] = t[:WH - yy, :WW - xx]
 
 # interior of the ring (walls flood-filled at 1/8 scale)
 K8 = 8
@@ -242,6 +253,10 @@ if ROADS:
         ground[sl] *= (1 - 0.10 * np.clip((0.5 - rf[sl]) / 0.12, 0, 1) * (rf[sl] > 0.3))[..., None]   # slight shade on the grass lip
     del MUD, soft, tuft, wear, rf, _n
 
+    if os.environ.get('PREVIEW_OUT'):
+        for i, (cx_, cy_) in enumerate([(4400, 4400), (5608, 4500), (8700, 3400)]):
+            Image.fromarray(np.clip(ground[cy_ - 540:cy_ + 540, cx_ - 960:cx_ + 960], 0, 255).astype(np.uint8)).save(os.environ['PREVIEW_OUT'] + f'_{i + 1}.png')
+        raise SystemExit
 else:
     del MUD
 
