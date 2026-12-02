@@ -519,7 +519,7 @@ func _keep_exterior() -> void:
 		var sp := Sprite2D.new()
 		sp.name = String(id)
 		sp.texture = load(String(b["image"]))
-		if id in ["sisters_apartment", "great_hall", "barracks_armory"]:
+		if sp.texture.get_size() != Vector2(b["size"][0], b["size"][1]):   # full-quality art, drawn at its world size
 			sp.scale = Vector2(b["size"][0], b["size"][1]) / sp.texture.get_size()
 			sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		sp.centered = false
