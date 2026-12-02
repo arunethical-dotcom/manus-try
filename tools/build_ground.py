@@ -456,6 +456,12 @@ for d in range(1, 9):                                 # soft grass shadow along 
     ground[y_top:y_bot, x1 - 1 + d] *= f
 
 g8 = np.clip(ground, 0, 255).astype(np.uint8)
+del ground
+if os.environ.get('GROUND_DETAIL', '1') == '1':                  # full-resolution painted detail (tools/ground_detail.py)
+    import importlib.util
+    _sp = importlib.util.spec_from_file_location('ground_detail', os.path.join(ROOT, 'tools/ground_detail.py'))
+    _gd = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(_gd)
+    g8 = _gd.detail_world(g8, rmask if ROADS else np.zeros(g8.shape[:2], bool))
 chunks = []
 for cy in range(0, WH, CH):
     for cx in range(0, WW, CH):
