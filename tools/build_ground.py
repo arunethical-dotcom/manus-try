@@ -194,25 +194,53 @@ dist = cv2.distanceTransform(inside8, cv2.DIST_L2, 5) * K8          # px from th
 # road network = the supplied road plan (art/source/ground/road_plan.png, orange on magenta), its bounding box
 # stretched onto the interior of the ring; its central spine runs on the gate axis.
 # road network = data/paths.json: every path starts at a gate, a door or the drawbridge (tools/paths_v1.py)
-rmask = np.zeros((WH, WW), np.uint8)
-for _p in json.load(open(os.path.join(ROOT, 'data/paths.json'))):
-    cv2.polylines(rmask, [np.array(_p['points'], np.int32)], False, 1, thickness=int(_p['width']), lineType=cv2.LINE_8)
-    for _pt in _p['points']:                                   # rounded joints
-        cv2.circle(rmask, tuple(int(v) for v in _pt), int(_p['width']) // 2, 1, -1)
+# natural paths: each polyline has its corners rounded (Chaikin), is resampled, then wanders gently sideways and
+# swells/narrows along its length (ends pinned, so doors and gates still meet), and the outline is roughened by noise
+def _natural(pts, w, seed):
+    P = np.array(pts, np.float64)
+    for _ in range(4):                                           # round the corners, radius ~ path width
+        if len(P) < 3: break
+        Q = [P[0]]
+        for i in range(len(P) - 1):
+            d = P[i + 1] - P[i]; L_ = np.hypot(*d); f = min(0.25, w * 0.9 / max(L_, 1))
+            Q += [P[i] + d * f, P[i + 1] - d * f]
+        Q.append(P[-1]); P = np.array(Q)
+    seg = np.hypot(*np.diff(P, axis=0).T); s_ = np.concatenate([[0], np.cumsum(seg)]); tot = s_[-1]
+    n = max(2, int(tot / 12)); ss = np.linspace(0, tot, n)
+    X = np.interp(ss, s_, P[:, 0]); Y = np.interp(ss, s_, P[:, 1])
+    tx, ty = np.gradient(X), np.gradient(Y); tl = np.hypot(tx, ty) + 1e-6; nx_, ny_ = -ty / tl, tx / tl
+    r = np.random.RandomState(seed)
+    def wave(scale, amp):
+        k = max(4, int(tot / scale) + 4); v = r.randn(k)
+        return np.interp(ss / tot * (k - 3) + 1, np.arange(k), v) * amp
+    pin = np.clip(np.minimum(ss, tot - ss) / (w * 2.5), 0, 1) ** 2      # no wander at the ends
+    off = (wave(700, w * 0.22) + wave(260, w * 0.08)) * pin
+    wid = w * (1 + wave(500, 0.10) + wave(150, 0.05))
+    return X + nx_ * off, Y + ny_ * off, np.maximum(wid, w * 0.7)
+rf = np.zeros((WH, WW), np.float32)                              # soft distance-like field, 1 on the centre line
+for _i, _p in enumerate(json.load(open(os.path.join(ROOT, 'data/paths.json')))):
+    X, Y, Wd = _natural(_p['points'], float(_p['width']), 100 + _i)
+    for x_, y_, w_ in zip(X, Y, Wd):
+        cv2.circle(rf, (int(x_), int(y_)), int(w_ / 2), 1.0, -1, lineType=cv2.LINE_AA)
+rf = cv2.morphologyEx(rf, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (71, 71)))  # fillet junctions
+rf = cv2.GaussianBlur(rf, (0, 0), 9)                             # rounded shoulders, ~0.5 at the edge
+_n = lowfreq(40, 21) * 0.6 + lowfreq(14, 22) * 0.4
+rf += (_n - 0.5) * 0.55                                          # ragged, uneven verges
+rmask = (rf > 0.5).astype(np.uint8)
 rmask = rmask.astype(bool)
 _ax = int((sx + nx) / 2); L["plaza"] = [_ax, 4310]
 if ROADS:
-    soft = cv2.GaussianBlur(rmask.astype(np.float32), (0, 0), 1.2)
-    for y0 in range(0, WH, 256):                                               # in strips (memory)
+    # grass creeps onto the verge: a soft noisy blend instead of a hard cut, worn darker mud along the edges
+    soft = np.clip((rf - 0.42) / 0.16, 0, 1); soft = soft * soft * (3 - 2 * soft)
+    tuft = lowfreq(6, 23)
+    soft = np.where((soft < 0.85) & (tuft > 0.62), soft * 0.25, soft)            # grass tufts in the margin
+    wear = np.clip((0.75 - rf) / 0.25, 0, 1) * soft                                # 1 near the edges, 0 mid-path
+    for y0 in range(0, WH, 256):                                                   # in strips (memory)
         sl = slice(y0, min(WH, y0 + 256)); so = soft[sl][..., None]
-        ground[sl] = ground[sl] * (1 - so) + MUD[sl] * so
-    del MUD, soft
-    # dark rim + shade on the grass side, like the tiles' own edges
-    edge = cv2.dilate(rmask.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool) & ~rmask
-    shade = cv2.GaussianBlur((cv2.dilate(rmask.astype(np.uint8), np.ones((13, 13), np.uint8)) > 0).astype(np.float32), (0, 0), 3)
-    for y0 in range(0, WH, 256):
-        sl = slice(y0, min(WH, y0 + 256)); ground[sl] *= (1 - 0.18 * shade[sl] * (~rmask[sl]))[..., None]
-    ground[edge] = ground[edge] * 0.45 + np.array([70, 40, 20], np.float32) * 0.55
+        m = MUD[sl] * (1 - 0.22 * wear[sl][..., None])
+        ground[sl] = ground[sl] * (1 - so) + m * so
+        ground[sl] *= (1 - 0.10 * np.clip((0.5 - rf[sl]) / 0.12, 0, 1) * (rf[sl] > 0.3))[..., None]   # slight shade on the grass lip
+    del MUD, soft, tuft, wear, rf, _n
 
 else:
     del MUD
