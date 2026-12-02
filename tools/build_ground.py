@@ -174,12 +174,15 @@ for yy in range(gyc):                                                      # ble
         c_ *= wc1; c_ += calm1 * (1 - wc1)
 MUD = MUD[:WH, :WW]
 # brick paving (the user's Holdfast brick tiles, 64 px, art/source/ground/brick_tiles/<colour>/Tiles): replaces the mud
-PATH_TILES = os.environ.get('PATH_TILES', '')
+PATH_TILES = os.environ.get('PATH_TILES', 'Herringbone')     # the user's shaped herringbone sandstone pack
 if PATH_TILES:
     td = os.path.join(SRC, 'brick_tiles', PATH_TILES, 'Tiles')
-    kinds = {k: [np.array(Image.open(os.path.join(td, f'{k}-{i}.png')).convert('RGB')).astype(np.float32) for i in range(1, 5)]
-             for k in ('Worn', 'Kiln', 'Fractured', 'Moss')}
-    pool = kinds['Worn'] * 4 + kinds['Kiln'] * 3 + kinds['Fractured'] + kinds['Moss']
+    if os.path.exists(os.path.join(td, 'Worn-1.png')):
+        kinds = {k: [np.array(Image.open(os.path.join(td, f'{k}-{i}.png')).convert('RGB')).astype(np.float32) for i in range(1, 5)]
+                 for k in ('Worn', 'Kiln', 'Fractured', 'Moss')}
+        pool = kinds['Worn'] * 4 + kinds['Kiln'] * 3 + kinds['Fractured'] + kinds['Moss']
+    else:
+        pool = [np.array(Image.open(f).convert('RGB')).astype(np.float32) for f in sorted(glob.glob(os.path.join(td, '*.png')))]
     r_ = np.random.RandomState(7); T = 64
     for yy in range(0, WH, T):
         for xx in range(0, WW, T):
