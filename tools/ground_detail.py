@@ -12,9 +12,9 @@ Layers, each placed by rules, never tiled:
   7 earth grit, and grass creeping in at the earth's edges
 Paving is left exactly as built.
 
-Generated art drops in: put transparent PNGs in art/source/ground/decor/<kind>/ (kind = tufts, flowers, clumps,
-pebbles); when a folder has PNGs they are placed instead of the drawn-in-code version (same rules, random pick,
-random mirror). Sprite size in world px is the PNG's own size, so make them at game scale.
+Generated art drops in: transparent PNGs in art/source/ground/decor/<kind>/ (kind = tufts, flowers, clumps,
+pebbles; made by tools/decor_v1.py from the user's painted courtyard pack) are placed instead of the drawn-in-code
+version (same rules, random pick, random mirror). They are stored at 2x world size.
 
 Seamless: the world is processed in 1024 px tiles with a 96 px margin; every element comes from a random stream
 seeded by its 128 px world cell, and the pixel jitter is a hash of world coordinates, so neighbouring tiles agree.
@@ -115,14 +115,13 @@ def detail_world(g8, paved, seed=2026):
                 pts = [(x + np.sin(ang + bend * t) * Ln * t, y - np.cos(ang + bend * t) * Ln * t) for t in np.linspace(0, 1, 5)]
                 for k in range(4):
                     line(pts[k], pts[k + 1], b0 * (1 - k / 3) + b1 * (k / 3), th * (1 - k * 0.22))
-            def sprite(kind, x, y, r):
-                s = DEC[kind][r.randint(len(DEC[kind]))]
+            def sprite(kind, x, y, r, idx=None):            # decor PNGs are stored at 2x world size (= SS)
+                s = DEC[kind][r.randint(len(DEC[kind])) if idx is None else idx]
                 if r.rand() < 0.5: s = s[:, ::-1]
-                h_, w_ = s.shape[:2]; X, Y = int((x - x0 - w_ / 2) * SS), int((y - y0 - h_ + 2) * SS)
-                s2 = cv2.resize(s, (w_ * SS, h_ * SS), interpolation=cv2.INTER_LINEAR)
-                xa, ya, xb, yb = max(0, X), max(0, Y), min(W * SS, X + w_ * SS), min(H * SS, Y + h_ * SS)
+                h_, w_ = s.shape[:2]; X, Y = int((x - x0) * SS - w_ / 2), int((y - y0) * SS - h_ + 2)
+                xa, ya, xb, yb = max(0, X), max(0, Y), min(W * SS, X + w_), min(H * SS, Y + h_)
                 if xb <= xa or yb <= ya: return
-                p = s2[ya - Y:yb - Y, xa - X:xb - X]; a = p[..., 3:] / 255
+                p = s[ya - Y:yb - Y, xa - X:xb - X]; a = p[..., 3:] / 255
                 big[ya:yb, xa:xb] = big[ya:yb, xa:xb] * (1 - a) + p[..., :3] * a
             cells = [(cx, cy) for cy in range(y0 // CELL, (y1 - 1) // CELL + 1) for cx in range(x0 // CELL, (x1 - 1) // CELL + 1)]
             def rs(cx, cy, layer): return np.random.RandomState((seed * 31 + cx * 7919 + cy * 104729 + layer * 15485863) % (2**31 - 1))
@@ -178,10 +177,12 @@ def detail_world(g8, paved, seed=2026):
                     u = r.rand(); kind = r.choice(5, p=[.30, .28, .16, .14, .12]); n = r.randint(4, 11); prm = r.rand(n * 4)
                     if u > np.clip((dens(fdD, x, y) - 0.58) * 3.2, 0, 1): continue
                     pet, mid = FL[kind]
+                    fidx = r.randint(len(DEC['flowers'])) if 'flowers' in DEC else 0
+                    if 'flowers' in DEC: n = 2 + n // 3                       # painted plants are bigger: fewer per drift
                     for k in range(n):
                         fx, fy = x + (prm[k * 4] - 0.5) * 30, y + (prm[k * 4 + 1] - 0.5) * 16
                         if not ok(fx, fy, 1): continue
-                        if 'flowers' in DEC: sprite('flowers', fx, fy, r)
+                        if 'flowers' in DEC: sprite('flowers', fx, fy, r, fidx)
                         else:
                             blade(fx, fy + 4, 4, (prm[k * 4 + 2] - 0.5) * 0.6, 0, gt(fx, fy, -3), gt(fx, fy, -1), 1.1)
                             rr_ = 1.3 + prm[k * 4 + 3] * 0.8
