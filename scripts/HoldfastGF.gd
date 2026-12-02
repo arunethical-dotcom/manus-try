@@ -126,7 +126,7 @@ func _torches() -> void:
 # ------------------------------------------------------------------ Kael
 func _player() -> void:
 	player = CharacterBody2D.new(); player.name = "Kael"; player.set_script(load("res://scripts/Player.gd"))
-	var sh := Sprite2D.new(); sh.name = "Shadow"; sh.texture = load("res://art/game/kael3/shadow.png"); sh.position = Vector2(0, -5)
+	var sh := Sprite2D.new(); sh.name = "Shadow"; sh.texture = load("res://art/game/kael3/shadow.png"); sh.position = Vector2(0, -5); sh.visible = false  # static shadows off (animated shadows to come)
 	player.add_child(sh)
 	var ks := Sprite2D.new(); ks.name = "Sprite"; ks.texture = load("res://art/game/kael3/idle.png"); ks.hframes = 12; ks.vframes = 4
 	ks.centered = false; ks.offset = Vector2(-32, -46); player.add_child(ks)

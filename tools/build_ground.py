@@ -268,7 +268,7 @@ if ROADS:
         pave = np.where(km, kerb[sl], pave)
         a_ = edge_aa[sl][..., None]
         ground[sl] = ground[sl] * (1 - a_) + pave * a_
-        ground[sl] *= (1 - 0.35 * sh[sl])[..., None]                               # kerb lip shadow on the grass
+        ground[sl] *= (1 - 0.0 * sh[sl])[..., None]   # kerb lip shadow off (animated shadows to come)                               # kerb lip shadow on the grass
     del MUD, kerb, kmask, camber, sh, edge_aa, dIn
 
     if os.environ.get('PREVIEW_OUT'):

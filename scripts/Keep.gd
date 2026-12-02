@@ -248,7 +248,7 @@ func _runners(route_id: String, n: int, col: Color, end_spread: Rect2) -> void:
 func _player() -> void:
 	player = CharacterBody2D.new(); player.name = "Kael"
 	player.set_script(load("res://scripts/Player.gd"))
-	var sh := Sprite2D.new(); sh.name = "Shadow"; sh.texture = t("res://art/game/kael3/shadow.png"); sh.position = Vector2(0, -5)
+	var sh := Sprite2D.new(); sh.name = "Shadow"; sh.texture = t("res://art/game/kael3/shadow.png"); sh.position = Vector2(0, -5); sh.visible = false  # static shadows off (animated shadows to come)
 	player.add_child(sh)
 	var sp := Sprite2D.new(); sp.name = "Sprite"; sp.texture = t("res://art/game/kael3/idle.png"); sp.hframes = 12; sp.vframes = 4
 	sp.centered = false; sp.offset = Vector2(-32, -46)

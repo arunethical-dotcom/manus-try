@@ -14,6 +14,8 @@ extends Node2D
 ##                           --test   (collision flood-fill from the spawn)
 
 const TILE := 16
+## baked static shadows (walls, buildings, player blob) are off: animated shadows will replace them
+const STATIC_SHADOWS := false
 var L: Dictionary
 var player: CharacterBody2D
 var walls_body: StaticBody2D
@@ -254,7 +256,7 @@ func _walls() -> void:
 	for c in L["chunks"]:
 		var pos := Vector2(c["x"], c["y"])
 		var id := "%d_%d" % [int(c["x"]), int(c["y"])]
-		if c.has("shadow"):
+		if STATIC_SHADOWS and c.has("shadow"):
 			sh_layer.add_child(_chunk_sprite(t("walls/shadow_" + id), pos))
 		if c.has("wall"):
 			var wt := t("walls/wall_" + id)
@@ -313,7 +315,7 @@ func _player() -> void:
 	player = CharacterBody2D.new()
 	player.name = "Kael"
 	player.set_script(load("res://scripts/Player.gd"))
-	var sh := Sprite2D.new(); sh.name = "Shadow"; sh.texture = load("res://art/game/kael3/shadow.png"); sh.position = Vector2(0, -5)
+	var sh := Sprite2D.new(); sh.name = "Shadow"; sh.texture = load("res://art/game/kael3/shadow.png"); sh.position = Vector2(0, -5); sh.visible = STATIC_SHADOWS
 	player.add_child(sh)
 	var sp := Sprite2D.new(); sp.name = "Sprite"; sp.texture = load("res://art/game/kael3/idle.png"); sp.hframes = 12; sp.vframes = 4
 	sp.centered = false; sp.offset = Vector2(-32, -46)
@@ -507,7 +509,7 @@ func _keep_exterior() -> void:
 			var approach: Dictionary = b["approach"]
 			var ground_detail := _chunk_sprite(load(String(approach["image"])), Vector2(approach["pos"][0], approach["pos"][1]))
 			add_child(ground_detail)
-		if b.has("shadow"):                          # baked ground shadow (cast + contact), under the building
+		if STATIC_SHADOWS and b.has("shadow"):       # baked ground shadow (cast + contact), under the building
 			var shs := Sprite2D.new()
 			shs.texture = load(String(b["shadow"]["image"]))
 			shs.centered = false
