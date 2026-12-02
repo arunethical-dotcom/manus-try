@@ -20,7 +20,7 @@ B = {
     'hand_tower':       ("Tower of the Hand", 'hand', 0.82, 0.30, 0, 0),    # door ~87 px
     'council_chamber':  ("Small Council Chamber", 'coun', 0.62, 0.50, 0, 0),
     'spymasters_house': ("Spymaster's House", 'spy', 0.62, 0.30, -70, 0),    # door ~80 px
-    'archive_vault':    ("Archive Vault", 'arch', 0.45, 0.45, 0, 0),
+    'archive_vault':    ("Archive Vault", 'arch', 0.66, 0.45, -40, -90),
     'maesters_rookery': ("Maester's Rookery", 'maes', 0.80, 0.24, -30, 0),    # door ~80 px
     # kitchens: between the storehouse and the Great Hall, centred over the Great Hall so the serving door (south)
     # opens straight toward it; door ~88 px
