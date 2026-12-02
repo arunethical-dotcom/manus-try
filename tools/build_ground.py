@@ -208,11 +208,14 @@ dist = cv2.distanceTransform(inside8, cv2.DIST_L2, 5) * K8          # px from th
 # road network = the supplied road plan (art/source/ground/road_plan.png, orange on magenta), its bounding box
 # stretched onto the interior of the ring; its central spine runs on the gate axis.
 # road network = data/paths.json: every path starts at a gate, a door or the drawbridge (tools/paths_v1.py)
-# natural paths: each polyline has its corners rounded (Chaikin), is resampled, then wanders gently sideways and
-# swells/narrows along its length (ends pinned, so doors and gates still meet), and the outline is roughened by noise
-def _natural(pts, w, seed):
+# engineered paving, after historic fortress / town practice (kerbed edge restraint, edge course laid parallel to the
+# kerb, radiused corners at junctions, cambered to shed water to the sides):
+#  - constant width per route; bends and junctions get radiused corners (Chaikin rounding + a junction fillet)
+#  - a kerb of long dressed stones laid along each edge (follows curves; masked out where routes meet)
+#  - camber: crown slightly lighter, sides darker; a thin shadow on the grass below the kerb lip
+def _route(pts, w):
     P = np.array(pts, np.float64)
-    for _ in range(4):                                           # round the corners, radius ~ path width
+    for _ in range(4):
         if len(P) < 3: break
         Q = [P[0]]
         for i in range(len(P) - 1):
@@ -220,41 +223,53 @@ def _natural(pts, w, seed):
             Q += [P[i] + d * f, P[i + 1] - d * f]
         Q.append(P[-1]); P = np.array(Q)
     seg = np.hypot(*np.diff(P, axis=0).T); s_ = np.concatenate([[0], np.cumsum(seg)]); tot = s_[-1]
-    n = max(2, int(tot / 12)); ss = np.linspace(0, tot, n)
+    ss = np.linspace(0, tot, max(2, int(tot / 4)))
     X = np.interp(ss, s_, P[:, 0]); Y = np.interp(ss, s_, P[:, 1])
-    tx, ty = np.gradient(X), np.gradient(Y); tl = np.hypot(tx, ty) + 1e-6; nx_, ny_ = -ty / tl, tx / tl
-    r = np.random.RandomState(seed)
-    def wave(scale, amp):
-        k = max(4, int(tot / scale) + 4); v = r.randn(k)
-        return np.interp(ss / tot * (k - 3) + 1, np.arange(k), v) * amp
-    pin = np.clip(np.minimum(ss, tot - ss) / (w * 2.5), 0, 1) ** 2      # no wander at the ends
-    off = (wave(700, w * 0.22) + wave(260, w * 0.08)) * pin
-    wid = w * (1 + wave(500, 0.10) + wave(150, 0.05))
-    return X + nx_ * off, Y + ny_ * off, np.maximum(wid, w * 0.7)
-rf = np.zeros((WH, WW), np.float32)                              # soft distance-like field, 1 on the centre line
-for _i, _p in enumerate(json.load(open(os.path.join(ROOT, 'data/paths.json')))):
-    X, Y, Wd = _natural(_p['points'], float(_p['width']), 100 + _i)
-    for x_, y_, w_ in zip(X, Y, Wd):
-        cv2.circle(rf, (int(x_), int(y_)), int(w_ / 2), 1.0, -1, lineType=cv2.LINE_AA)
-rf = cv2.morphologyEx(rf, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (71, 71)))  # fillet junctions
-rf = cv2.GaussianBlur(rf, (0, 0), 9)                             # rounded shoulders, ~0.5 at the edge
-_n = lowfreq(40, 21) * 0.6 + lowfreq(14, 22) * 0.4
-rf += (_n - 0.5) * 0.55                                          # ragged, uneven verges
-rmask = (rf > 0.5).astype(np.uint8)
+    tx, ty = np.gradient(X), np.gradient(Y); tl = np.hypot(tx, ty) + 1e-6
+    return X, Y, tx / tl, ty / tl, ss
+PATHS = json.load(open(os.path.join(ROOT, 'data/paths.json')))
+ROUTES = [(_route(_p['points'], float(_p['width'])), float(_p['width'])) for _p in PATHS]
+rmask = np.zeros((WH, WW), np.uint8)
+for (X, Y, ux, uy, ss), w in ROUTES:
+    pts = np.stack([X, Y], 1).astype(np.int32)
+    cv2.polylines(rmask, [pts], False, 1, thickness=int(w), lineType=cv2.LINE_8)
+    for e in (pts[0], pts[-1]): cv2.circle(rmask, (int(e[0]), int(e[1])), int(w) // 2, 1, -1)
+rmask = cv2.morphologyEx(rmask, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (61, 61)))   # radiused junctions
+dIn = cv2.distanceTransform(rmask, cv2.DIST_L2, 5)                       # px from the paving edge, inside
+KERB = 13
+kerb = np.zeros((WH, WW, 3), np.float32); kmask = np.zeros((WH, WW), np.uint8)
+_kr = np.random.RandomState(31)
+for (X, Y, ux, uy, ss), w in ROUTES:                                     # long stones laid along both edges
+    nxu, nyu = -uy, ux
+    for side in (-1, 1):
+        o = side * (w / 2 - KERB / 2)
+        i = 0; n = len(ss)
+        while i < n - 1:
+            ln = _kr.randint(22, 38); j = min(n - 1, i + max(1, ln // 4))
+            a0 = (X[i] + nxu[i] * o, Y[i] + nyu[i] * o); a1 = (X[j] + nxu[j] * o, Y[j] + nyu[j] * o)
+            hx0, hy0 = nxu[i] * KERB / 2, nyu[i] * KERB / 2; hx1, hy1 = nxu[j] * KERB / 2, nyu[j] * KERB / 2
+            poly = np.array([[a0[0] - hx0, a0[1] - hy0], [a1[0] - hx1, a1[1] - hy1], [a1[0] + hx1, a1[1] + hy1], [a0[0] + hx0, a0[1] + hy0]], np.int32)
+            v = _kr.uniform(0.9, 1.08)
+            cv2.fillPoly(kerb, [poly], (180 * v, 164 * v, 136 * v))
+            cv2.polylines(kerb, [poly], True, (112, 96, 78), 1)                # mortar joint
+            cv2.fillPoly(kmask, [poly], 1)
+            i = j
+kmask = (kmask > 0) & (dIn <= KERB + 1)                                    # no kerb across junctions or ends
 rmask = rmask.astype(bool)
 _ax = int((sx + nx) / 2); L["plaza"] = [_ax, 4310]
 if ROADS:
-    # grass creeps onto the verge: a soft noisy blend instead of a hard cut, worn darker mud along the edges
-    soft = np.clip((rf - 0.42) / 0.16, 0, 1); soft = soft * soft * (3 - 2 * soft)
-    tuft = lowfreq(6, 23)
-    soft = np.where((soft < 0.85) & (tuft > 0.62), soft * 0.25, soft)            # grass tufts in the margin
-    wear = np.clip((0.75 - rf) / 0.25, 0, 1) * soft                                # 1 near the edges, 0 mid-path
+    camber = np.clip(dIn / 40, 0, 1)
+    sh = cv2.GaussianBlur((~rmask).astype(np.float32) * cv2.GaussianBlur(rmask.astype(np.float32), (0, 0), 3), (0, 0), 1)
+    edge_aa = cv2.GaussianBlur(rmask.astype(np.float32), (0, 0), 0.7)
     for y0 in range(0, WH, 256):                                                   # in strips (memory)
-        sl = slice(y0, min(WH, y0 + 256)); so = soft[sl][..., None]
-        m = MUD[sl] * (1 - 0.22 * wear[sl][..., None])
-        ground[sl] = ground[sl] * (1 - so) + m * so
-        ground[sl] *= (1 - 0.10 * np.clip((0.5 - rf[sl]) / 0.12, 0, 1) * (rf[sl] > 0.3))[..., None]   # slight shade on the grass lip
-    del MUD, soft, tuft, wear, rf, _n
+        sl = slice(y0, min(WH, y0 + 256))
+        pave = MUD[sl] * (0.86 + 0.14 * camber[sl])[..., None]
+        km = kmask[sl][..., None]
+        pave = np.where(km, kerb[sl], pave)
+        a_ = edge_aa[sl][..., None]
+        ground[sl] = ground[sl] * (1 - a_) + pave * a_
+        ground[sl] *= (1 - 0.35 * sh[sl])[..., None]                               # kerb lip shadow on the grass
+    del MUD, kerb, kmask, camber, sh, edge_aa, dIn
 
     if os.environ.get('PREVIEW_OUT'):
         for i, (cx_, cy_) in enumerate([(4400, 4400), (5608, 4500), (8700, 3400)]):
