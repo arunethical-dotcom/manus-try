@@ -1,0 +1,2495 @@
+{
+  "tileSize": 128,
+  "sprites": [
+    {
+      "file": "Ground/Lime_Downland/Lime_Downland_01.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Lime_Downland"
+    },
+    {
+      "file": "Ground/Lime_Downland/Lime_Downland_02.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Lime_Downland"
+    },
+    {
+      "file": "Ground/Lime_Downland/Lime_Downland_03.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Lime_Downland"
+    },
+    {
+      "file": "Ground/Lime_Downland/Lime_Downland_04.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Lime_Downland"
+    },
+    {
+      "file": "Transitions/Lime_Downland/Lime_Downland_NW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lime_Downland",
+      "cornerMask": 1
+    },
+    {
+      "file": "Transitions/Lime_Downland/Lime_Downland_NE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lime_Downland",
+      "cornerMask": 2
+    },
+    {
+      "file": "Transitions/Lime_Downland/Lime_Downland_NW_NE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lime_Downland",
+      "cornerMask": 3
+    },
+    {
+      "file": "Transitions/Lime_Downland/Lime_Downland_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lime_Downland",
+      "cornerMask": 4
+    },
+    {
+      "file": "Transitions/Lime_Downland/Lime_Downland_NW_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lime_Downland",
+      "cornerMask": 5
+    },
+    {
+      "file": "Transitions/Lime_Downland/Lime_Downland_NE_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lime_Downland",
+      "cornerMask": 6
+    },
+    {
+      "file": "Transitions/Lime_Downland/Lime_Downland_NW_NE_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lime_Downland",
+      "cornerMask": 7
+    },
+    {
+      "file": "Transitions/Lime_Downland/Lime_Downland_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lime_Downland",
+      "cornerMask": 8
+    },
+    {
+      "file": "Transitions/Lime_Downland/Lime_Downland_NW_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lime_Downland",
+      "cornerMask": 9
+    },
+    {
+      "file": "Transitions/Lime_Downland/Lime_Downland_NE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lime_Downland",
+      "cornerMask": 10
+    },
+    {
+      "file": "Transitions/Lime_Downland/Lime_Downland_NW_NE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lime_Downland",
+      "cornerMask": 11
+    },
+    {
+      "file": "Transitions/Lime_Downland/Lime_Downland_SE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lime_Downland",
+      "cornerMask": 12
+    },
+    {
+      "file": "Transitions/Lime_Downland/Lime_Downland_NW_SE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lime_Downland",
+      "cornerMask": 13
+    },
+    {
+      "file": "Transitions/Lime_Downland/Lime_Downland_NE_SE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lime_Downland",
+      "cornerMask": 14
+    },
+    {
+      "file": "Ground/Jade_Moss/Jade_Moss_01.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Jade_Moss"
+    },
+    {
+      "file": "Ground/Jade_Moss/Jade_Moss_02.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Jade_Moss"
+    },
+    {
+      "file": "Ground/Jade_Moss/Jade_Moss_03.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Jade_Moss"
+    },
+    {
+      "file": "Ground/Jade_Moss/Jade_Moss_04.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Jade_Moss"
+    },
+    {
+      "file": "Transitions/Jade_Moss/Jade_Moss_NW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Jade_Moss",
+      "cornerMask": 1
+    },
+    {
+      "file": "Transitions/Jade_Moss/Jade_Moss_NE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Jade_Moss",
+      "cornerMask": 2
+    },
+    {
+      "file": "Transitions/Jade_Moss/Jade_Moss_NW_NE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Jade_Moss",
+      "cornerMask": 3
+    },
+    {
+      "file": "Transitions/Jade_Moss/Jade_Moss_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Jade_Moss",
+      "cornerMask": 4
+    },
+    {
+      "file": "Transitions/Jade_Moss/Jade_Moss_NW_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Jade_Moss",
+      "cornerMask": 5
+    },
+    {
+      "file": "Transitions/Jade_Moss/Jade_Moss_NE_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Jade_Moss",
+      "cornerMask": 6
+    },
+    {
+      "file": "Transitions/Jade_Moss/Jade_Moss_NW_NE_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Jade_Moss",
+      "cornerMask": 7
+    },
+    {
+      "file": "Transitions/Jade_Moss/Jade_Moss_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Jade_Moss",
+      "cornerMask": 8
+    },
+    {
+      "file": "Transitions/Jade_Moss/Jade_Moss_NW_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Jade_Moss",
+      "cornerMask": 9
+    },
+    {
+      "file": "Transitions/Jade_Moss/Jade_Moss_NE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Jade_Moss",
+      "cornerMask": 10
+    },
+    {
+      "file": "Transitions/Jade_Moss/Jade_Moss_NW_NE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Jade_Moss",
+      "cornerMask": 11
+    },
+    {
+      "file": "Transitions/Jade_Moss/Jade_Moss_SE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Jade_Moss",
+      "cornerMask": 12
+    },
+    {
+      "file": "Transitions/Jade_Moss/Jade_Moss_NW_SE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Jade_Moss",
+      "cornerMask": 13
+    },
+    {
+      "file": "Transitions/Jade_Moss/Jade_Moss_NE_SE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Jade_Moss",
+      "cornerMask": 14
+    },
+    {
+      "file": "Ground/Turquoise_Fen/Turquoise_Fen_01.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Turquoise_Fen"
+    },
+    {
+      "file": "Ground/Turquoise_Fen/Turquoise_Fen_02.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Turquoise_Fen"
+    },
+    {
+      "file": "Ground/Turquoise_Fen/Turquoise_Fen_03.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Turquoise_Fen"
+    },
+    {
+      "file": "Ground/Turquoise_Fen/Turquoise_Fen_04.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Turquoise_Fen"
+    },
+    {
+      "file": "Transitions/Turquoise_Fen/Turquoise_Fen_NW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Turquoise_Fen",
+      "cornerMask": 1
+    },
+    {
+      "file": "Transitions/Turquoise_Fen/Turquoise_Fen_NE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Turquoise_Fen",
+      "cornerMask": 2
+    },
+    {
+      "file": "Transitions/Turquoise_Fen/Turquoise_Fen_NW_NE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Turquoise_Fen",
+      "cornerMask": 3
+    },
+    {
+      "file": "Transitions/Turquoise_Fen/Turquoise_Fen_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Turquoise_Fen",
+      "cornerMask": 4
+    },
+    {
+      "file": "Transitions/Turquoise_Fen/Turquoise_Fen_NW_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Turquoise_Fen",
+      "cornerMask": 5
+    },
+    {
+      "file": "Transitions/Turquoise_Fen/Turquoise_Fen_NE_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Turquoise_Fen",
+      "cornerMask": 6
+    },
+    {
+      "file": "Transitions/Turquoise_Fen/Turquoise_Fen_NW_NE_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Turquoise_Fen",
+      "cornerMask": 7
+    },
+    {
+      "file": "Transitions/Turquoise_Fen/Turquoise_Fen_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Turquoise_Fen",
+      "cornerMask": 8
+    },
+    {
+      "file": "Transitions/Turquoise_Fen/Turquoise_Fen_NW_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Turquoise_Fen",
+      "cornerMask": 9
+    },
+    {
+      "file": "Transitions/Turquoise_Fen/Turquoise_Fen_NE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Turquoise_Fen",
+      "cornerMask": 10
+    },
+    {
+      "file": "Transitions/Turquoise_Fen/Turquoise_Fen_NW_NE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Turquoise_Fen",
+      "cornerMask": 11
+    },
+    {
+      "file": "Transitions/Turquoise_Fen/Turquoise_Fen_SE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Turquoise_Fen",
+      "cornerMask": 12
+    },
+    {
+      "file": "Transitions/Turquoise_Fen/Turquoise_Fen_NW_SE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Turquoise_Fen",
+      "cornerMask": 13
+    },
+    {
+      "file": "Transitions/Turquoise_Fen/Turquoise_Fen_NE_SE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Turquoise_Fen",
+      "cornerMask": 14
+    },
+    {
+      "file": "Ground/Honey_Down/Honey_Down_01.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Honey_Down"
+    },
+    {
+      "file": "Ground/Honey_Down/Honey_Down_02.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Honey_Down"
+    },
+    {
+      "file": "Ground/Honey_Down/Honey_Down_03.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Honey_Down"
+    },
+    {
+      "file": "Ground/Honey_Down/Honey_Down_04.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Honey_Down"
+    },
+    {
+      "file": "Transitions/Honey_Down/Honey_Down_NW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Honey_Down",
+      "cornerMask": 1
+    },
+    {
+      "file": "Transitions/Honey_Down/Honey_Down_NE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Honey_Down",
+      "cornerMask": 2
+    },
+    {
+      "file": "Transitions/Honey_Down/Honey_Down_NW_NE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Honey_Down",
+      "cornerMask": 3
+    },
+    {
+      "file": "Transitions/Honey_Down/Honey_Down_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Honey_Down",
+      "cornerMask": 4
+    },
+    {
+      "file": "Transitions/Honey_Down/Honey_Down_NW_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Honey_Down",
+      "cornerMask": 5
+    },
+    {
+      "file": "Transitions/Honey_Down/Honey_Down_NE_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Honey_Down",
+      "cornerMask": 6
+    },
+    {
+      "file": "Transitions/Honey_Down/Honey_Down_NW_NE_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Honey_Down",
+      "cornerMask": 7
+    },
+    {
+      "file": "Transitions/Honey_Down/Honey_Down_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Honey_Down",
+      "cornerMask": 8
+    },
+    {
+      "file": "Transitions/Honey_Down/Honey_Down_NW_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Honey_Down",
+      "cornerMask": 9
+    },
+    {
+      "file": "Transitions/Honey_Down/Honey_Down_NE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Honey_Down",
+      "cornerMask": 10
+    },
+    {
+      "file": "Transitions/Honey_Down/Honey_Down_NW_NE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Honey_Down",
+      "cornerMask": 11
+    },
+    {
+      "file": "Transitions/Honey_Down/Honey_Down_SE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Honey_Down",
+      "cornerMask": 12
+    },
+    {
+      "file": "Transitions/Honey_Down/Honey_Down_NW_SE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Honey_Down",
+      "cornerMask": 13
+    },
+    {
+      "file": "Transitions/Honey_Down/Honey_Down_NE_SE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Honey_Down",
+      "cornerMask": 14
+    },
+    {
+      "file": "Ground/Apricot_Clay/Apricot_Clay_01.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Apricot_Clay"
+    },
+    {
+      "file": "Ground/Apricot_Clay/Apricot_Clay_02.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Apricot_Clay"
+    },
+    {
+      "file": "Ground/Apricot_Clay/Apricot_Clay_03.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Apricot_Clay"
+    },
+    {
+      "file": "Ground/Apricot_Clay/Apricot_Clay_04.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Apricot_Clay"
+    },
+    {
+      "file": "Transitions/Apricot_Clay/Apricot_Clay_NW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Apricot_Clay",
+      "cornerMask": 1
+    },
+    {
+      "file": "Transitions/Apricot_Clay/Apricot_Clay_NE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Apricot_Clay",
+      "cornerMask": 2
+    },
+    {
+      "file": "Transitions/Apricot_Clay/Apricot_Clay_NW_NE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Apricot_Clay",
+      "cornerMask": 3
+    },
+    {
+      "file": "Transitions/Apricot_Clay/Apricot_Clay_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Apricot_Clay",
+      "cornerMask": 4
+    },
+    {
+      "file": "Transitions/Apricot_Clay/Apricot_Clay_NW_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Apricot_Clay",
+      "cornerMask": 5
+    },
+    {
+      "file": "Transitions/Apricot_Clay/Apricot_Clay_NE_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Apricot_Clay",
+      "cornerMask": 6
+    },
+    {
+      "file": "Transitions/Apricot_Clay/Apricot_Clay_NW_NE_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Apricot_Clay",
+      "cornerMask": 7
+    },
+    {
+      "file": "Transitions/Apricot_Clay/Apricot_Clay_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Apricot_Clay",
+      "cornerMask": 8
+    },
+    {
+      "file": "Transitions/Apricot_Clay/Apricot_Clay_NW_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Apricot_Clay",
+      "cornerMask": 9
+    },
+    {
+      "file": "Transitions/Apricot_Clay/Apricot_Clay_NE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Apricot_Clay",
+      "cornerMask": 10
+    },
+    {
+      "file": "Transitions/Apricot_Clay/Apricot_Clay_NW_NE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Apricot_Clay",
+      "cornerMask": 11
+    },
+    {
+      "file": "Transitions/Apricot_Clay/Apricot_Clay_SE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Apricot_Clay",
+      "cornerMask": 12
+    },
+    {
+      "file": "Transitions/Apricot_Clay/Apricot_Clay_NW_SE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Apricot_Clay",
+      "cornerMask": 13
+    },
+    {
+      "file": "Transitions/Apricot_Clay/Apricot_Clay_NE_SE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Apricot_Clay",
+      "cornerMask": 14
+    },
+    {
+      "file": "Ground/Lilac_Heath/Lilac_Heath_01.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Lilac_Heath"
+    },
+    {
+      "file": "Ground/Lilac_Heath/Lilac_Heath_02.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Lilac_Heath"
+    },
+    {
+      "file": "Ground/Lilac_Heath/Lilac_Heath_03.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Lilac_Heath"
+    },
+    {
+      "file": "Ground/Lilac_Heath/Lilac_Heath_04.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Lilac_Heath"
+    },
+    {
+      "file": "Transitions/Lilac_Heath/Lilac_Heath_NW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lilac_Heath",
+      "cornerMask": 1
+    },
+    {
+      "file": "Transitions/Lilac_Heath/Lilac_Heath_NE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lilac_Heath",
+      "cornerMask": 2
+    },
+    {
+      "file": "Transitions/Lilac_Heath/Lilac_Heath_NW_NE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lilac_Heath",
+      "cornerMask": 3
+    },
+    {
+      "file": "Transitions/Lilac_Heath/Lilac_Heath_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lilac_Heath",
+      "cornerMask": 4
+    },
+    {
+      "file": "Transitions/Lilac_Heath/Lilac_Heath_NW_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lilac_Heath",
+      "cornerMask": 5
+    },
+    {
+      "file": "Transitions/Lilac_Heath/Lilac_Heath_NE_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lilac_Heath",
+      "cornerMask": 6
+    },
+    {
+      "file": "Transitions/Lilac_Heath/Lilac_Heath_NW_NE_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lilac_Heath",
+      "cornerMask": 7
+    },
+    {
+      "file": "Transitions/Lilac_Heath/Lilac_Heath_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lilac_Heath",
+      "cornerMask": 8
+    },
+    {
+      "file": "Transitions/Lilac_Heath/Lilac_Heath_NW_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lilac_Heath",
+      "cornerMask": 9
+    },
+    {
+      "file": "Transitions/Lilac_Heath/Lilac_Heath_NE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lilac_Heath",
+      "cornerMask": 10
+    },
+    {
+      "file": "Transitions/Lilac_Heath/Lilac_Heath_NW_NE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lilac_Heath",
+      "cornerMask": 11
+    },
+    {
+      "file": "Transitions/Lilac_Heath/Lilac_Heath_SE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lilac_Heath",
+      "cornerMask": 12
+    },
+    {
+      "file": "Transitions/Lilac_Heath/Lilac_Heath_NW_SE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lilac_Heath",
+      "cornerMask": 13
+    },
+    {
+      "file": "Transitions/Lilac_Heath/Lilac_Heath_NE_SE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Lilac_Heath",
+      "cornerMask": 14
+    },
+    {
+      "file": "Ground/Skyblue_Shingle/Skyblue_Shingle_01.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Skyblue_Shingle"
+    },
+    {
+      "file": "Ground/Skyblue_Shingle/Skyblue_Shingle_02.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Skyblue_Shingle"
+    },
+    {
+      "file": "Ground/Skyblue_Shingle/Skyblue_Shingle_03.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Skyblue_Shingle"
+    },
+    {
+      "file": "Ground/Skyblue_Shingle/Skyblue_Shingle_04.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Skyblue_Shingle"
+    },
+    {
+      "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_NW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Skyblue_Shingle",
+      "cornerMask": 1
+    },
+    {
+      "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_NE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Skyblue_Shingle",
+      "cornerMask": 2
+    },
+    {
+      "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_NW_NE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Skyblue_Shingle",
+      "cornerMask": 3
+    },
+    {
+      "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Skyblue_Shingle",
+      "cornerMask": 4
+    },
+    {
+      "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_NW_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Skyblue_Shingle",
+      "cornerMask": 5
+    },
+    {
+      "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_NE_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Skyblue_Shingle",
+      "cornerMask": 6
+    },
+    {
+      "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_NW_NE_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Skyblue_Shingle",
+      "cornerMask": 7
+    },
+    {
+      "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Skyblue_Shingle",
+      "cornerMask": 8
+    },
+    {
+      "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_NW_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Skyblue_Shingle",
+      "cornerMask": 9
+    },
+    {
+      "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_NE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Skyblue_Shingle",
+      "cornerMask": 10
+    },
+    {
+      "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_NW_NE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Skyblue_Shingle",
+      "cornerMask": 11
+    },
+    {
+      "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_SE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Skyblue_Shingle",
+      "cornerMask": 12
+    },
+    {
+      "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_NW_SE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Skyblue_Shingle",
+      "cornerMask": 13
+    },
+    {
+      "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_NE_SE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Skyblue_Shingle",
+      "cornerMask": 14
+    },
+    {
+      "file": "Ground/Buttercream_Path/Buttercream_Path_01.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Buttercream_Path"
+    },
+    {
+      "file": "Ground/Buttercream_Path/Buttercream_Path_02.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Buttercream_Path"
+    },
+    {
+      "file": "Ground/Buttercream_Path/Buttercream_Path_03.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Buttercream_Path"
+    },
+    {
+      "file": "Ground/Buttercream_Path/Buttercream_Path_04.png",
+      "width": 128,
+      "height": 128,
+      "kind": "ground",
+      "material": "Buttercream_Path"
+    },
+    {
+      "file": "Transitions/Buttercream_Path/Buttercream_Path_NW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Buttercream_Path",
+      "cornerMask": 1
+    },
+    {
+      "file": "Transitions/Buttercream_Path/Buttercream_Path_NE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Buttercream_Path",
+      "cornerMask": 2
+    },
+    {
+      "file": "Transitions/Buttercream_Path/Buttercream_Path_NW_NE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Buttercream_Path",
+      "cornerMask": 3
+    },
+    {
+      "file": "Transitions/Buttercream_Path/Buttercream_Path_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Buttercream_Path",
+      "cornerMask": 4
+    },
+    {
+      "file": "Transitions/Buttercream_Path/Buttercream_Path_NW_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Buttercream_Path",
+      "cornerMask": 5
+    },
+    {
+      "file": "Transitions/Buttercream_Path/Buttercream_Path_NE_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Buttercream_Path",
+      "cornerMask": 6
+    },
+    {
+      "file": "Transitions/Buttercream_Path/Buttercream_Path_NW_NE_SE.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Buttercream_Path",
+      "cornerMask": 7
+    },
+    {
+      "file": "Transitions/Buttercream_Path/Buttercream_Path_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Buttercream_Path",
+      "cornerMask": 8
+    },
+    {
+      "file": "Transitions/Buttercream_Path/Buttercream_Path_NW_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Buttercream_Path",
+      "cornerMask": 9
+    },
+    {
+      "file": "Transitions/Buttercream_Path/Buttercream_Path_NE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Buttercream_Path",
+      "cornerMask": 10
+    },
+    {
+      "file": "Transitions/Buttercream_Path/Buttercream_Path_NW_NE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Buttercream_Path",
+      "cornerMask": 11
+    },
+    {
+      "file": "Transitions/Buttercream_Path/Buttercream_Path_SE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Buttercream_Path",
+      "cornerMask": 12
+    },
+    {
+      "file": "Transitions/Buttercream_Path/Buttercream_Path_NW_SE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Buttercream_Path",
+      "cornerMask": 13
+    },
+    {
+      "file": "Transitions/Buttercream_Path/Buttercream_Path_NE_SE_SW.png",
+      "width": 128,
+      "height": 128,
+      "kind": "transition",
+      "material": "Buttercream_Path",
+      "cornerMask": 14
+    }
+  ],
+  "sheets": [
+    {
+      "sheet": "Sheets/Lime_Downland.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Ground/Lime_Downland/Lime_Downland_01.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Ground/Lime_Downland/Lime_Downland_02.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Ground/Lime_Downland/Lime_Downland_03.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Ground/Lime_Downland/Lime_Downland_04.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Lime_Downland_Edges_01.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Lime_Downland/Lime_Downland_NW.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Lime_Downland/Lime_Downland_NE.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Lime_Downland/Lime_Downland_NW_NE.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Lime_Downland/Lime_Downland_SE.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Lime_Downland_Edges_02.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Lime_Downland/Lime_Downland_NW_SE.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Lime_Downland/Lime_Downland_NE_SE.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Lime_Downland/Lime_Downland_NW_NE_SE.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Lime_Downland/Lime_Downland_SW.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Lime_Downland_Edges_03.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Lime_Downland/Lime_Downland_NW_SW.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Lime_Downland/Lime_Downland_NE_SW.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Lime_Downland/Lime_Downland_NW_NE_SW.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Lime_Downland/Lime_Downland_SE_SW.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Lime_Downland_Edges_04.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Lime_Downland/Lime_Downland_NW_SE_SW.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Lime_Downland/Lime_Downland_NE_SE_SW.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Jade_Moss.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Ground/Jade_Moss/Jade_Moss_01.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Ground/Jade_Moss/Jade_Moss_02.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Ground/Jade_Moss/Jade_Moss_03.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Ground/Jade_Moss/Jade_Moss_04.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Jade_Moss_Edges_01.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Jade_Moss/Jade_Moss_NW.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Jade_Moss/Jade_Moss_NE.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Jade_Moss/Jade_Moss_NW_NE.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Jade_Moss/Jade_Moss_SE.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Jade_Moss_Edges_02.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Jade_Moss/Jade_Moss_NW_SE.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Jade_Moss/Jade_Moss_NE_SE.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Jade_Moss/Jade_Moss_NW_NE_SE.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Jade_Moss/Jade_Moss_SW.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Jade_Moss_Edges_03.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Jade_Moss/Jade_Moss_NW_SW.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Jade_Moss/Jade_Moss_NE_SW.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Jade_Moss/Jade_Moss_NW_NE_SW.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Jade_Moss/Jade_Moss_SE_SW.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Jade_Moss_Edges_04.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Jade_Moss/Jade_Moss_NW_SE_SW.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Jade_Moss/Jade_Moss_NE_SE_SW.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Turquoise_Fen.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Ground/Turquoise_Fen/Turquoise_Fen_01.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Ground/Turquoise_Fen/Turquoise_Fen_02.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Ground/Turquoise_Fen/Turquoise_Fen_03.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Ground/Turquoise_Fen/Turquoise_Fen_04.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Turquoise_Fen_Edges_01.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Turquoise_Fen/Turquoise_Fen_NW.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Turquoise_Fen/Turquoise_Fen_NE.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Turquoise_Fen/Turquoise_Fen_NW_NE.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Turquoise_Fen/Turquoise_Fen_SE.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Turquoise_Fen_Edges_02.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Turquoise_Fen/Turquoise_Fen_NW_SE.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Turquoise_Fen/Turquoise_Fen_NE_SE.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Turquoise_Fen/Turquoise_Fen_NW_NE_SE.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Turquoise_Fen/Turquoise_Fen_SW.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Turquoise_Fen_Edges_03.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Turquoise_Fen/Turquoise_Fen_NW_SW.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Turquoise_Fen/Turquoise_Fen_NE_SW.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Turquoise_Fen/Turquoise_Fen_NW_NE_SW.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Turquoise_Fen/Turquoise_Fen_SE_SW.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Turquoise_Fen_Edges_04.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Turquoise_Fen/Turquoise_Fen_NW_SE_SW.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Turquoise_Fen/Turquoise_Fen_NE_SE_SW.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Honey_Down.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Ground/Honey_Down/Honey_Down_01.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Ground/Honey_Down/Honey_Down_02.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Ground/Honey_Down/Honey_Down_03.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Ground/Honey_Down/Honey_Down_04.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Honey_Down_Edges_01.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Honey_Down/Honey_Down_NW.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Honey_Down/Honey_Down_NE.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Honey_Down/Honey_Down_NW_NE.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Honey_Down/Honey_Down_SE.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Honey_Down_Edges_02.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Honey_Down/Honey_Down_NW_SE.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Honey_Down/Honey_Down_NE_SE.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Honey_Down/Honey_Down_NW_NE_SE.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Honey_Down/Honey_Down_SW.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Honey_Down_Edges_03.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Honey_Down/Honey_Down_NW_SW.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Honey_Down/Honey_Down_NE_SW.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Honey_Down/Honey_Down_NW_NE_SW.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Honey_Down/Honey_Down_SE_SW.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Honey_Down_Edges_04.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Honey_Down/Honey_Down_NW_SE_SW.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Honey_Down/Honey_Down_NE_SE_SW.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Apricot_Clay.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Ground/Apricot_Clay/Apricot_Clay_01.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Ground/Apricot_Clay/Apricot_Clay_02.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Ground/Apricot_Clay/Apricot_Clay_03.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Ground/Apricot_Clay/Apricot_Clay_04.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Apricot_Clay_Edges_01.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Apricot_Clay/Apricot_Clay_NW.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Apricot_Clay/Apricot_Clay_NE.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Apricot_Clay/Apricot_Clay_NW_NE.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Apricot_Clay/Apricot_Clay_SE.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Apricot_Clay_Edges_02.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Apricot_Clay/Apricot_Clay_NW_SE.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Apricot_Clay/Apricot_Clay_NE_SE.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Apricot_Clay/Apricot_Clay_NW_NE_SE.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Apricot_Clay/Apricot_Clay_SW.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Apricot_Clay_Edges_03.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Apricot_Clay/Apricot_Clay_NW_SW.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Apricot_Clay/Apricot_Clay_NE_SW.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Apricot_Clay/Apricot_Clay_NW_NE_SW.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Apricot_Clay/Apricot_Clay_SE_SW.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Apricot_Clay_Edges_04.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Apricot_Clay/Apricot_Clay_NW_SE_SW.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Apricot_Clay/Apricot_Clay_NE_SE_SW.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Lilac_Heath.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Ground/Lilac_Heath/Lilac_Heath_01.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Ground/Lilac_Heath/Lilac_Heath_02.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Ground/Lilac_Heath/Lilac_Heath_03.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Ground/Lilac_Heath/Lilac_Heath_04.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Lilac_Heath_Edges_01.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Lilac_Heath/Lilac_Heath_NW.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Lilac_Heath/Lilac_Heath_NE.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Lilac_Heath/Lilac_Heath_NW_NE.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Lilac_Heath/Lilac_Heath_SE.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Lilac_Heath_Edges_02.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Lilac_Heath/Lilac_Heath_NW_SE.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Lilac_Heath/Lilac_Heath_NE_SE.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Lilac_Heath/Lilac_Heath_NW_NE_SE.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Lilac_Heath/Lilac_Heath_SW.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Lilac_Heath_Edges_03.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Lilac_Heath/Lilac_Heath_NW_SW.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Lilac_Heath/Lilac_Heath_NE_SW.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Lilac_Heath/Lilac_Heath_NW_NE_SW.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Lilac_Heath/Lilac_Heath_SE_SW.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Lilac_Heath_Edges_04.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Lilac_Heath/Lilac_Heath_NW_SE_SW.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Lilac_Heath/Lilac_Heath_NE_SE_SW.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Skyblue_Shingle.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Ground/Skyblue_Shingle/Skyblue_Shingle_01.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Ground/Skyblue_Shingle/Skyblue_Shingle_02.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Ground/Skyblue_Shingle/Skyblue_Shingle_03.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Ground/Skyblue_Shingle/Skyblue_Shingle_04.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Skyblue_Shingle_Edges_01.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_NW.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_NE.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_NW_NE.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_SE.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Skyblue_Shingle_Edges_02.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_NW_SE.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_NE_SE.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_NW_NE_SE.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_SW.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Skyblue_Shingle_Edges_03.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_NW_SW.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_NE_SW.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_NW_NE_SW.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_SE_SW.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Skyblue_Shingle_Edges_04.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_NW_SE_SW.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Skyblue_Shingle/Skyblue_Shingle_NE_SE_SW.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Buttercream_Path.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Ground/Buttercream_Path/Buttercream_Path_01.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Ground/Buttercream_Path/Buttercream_Path_02.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Ground/Buttercream_Path/Buttercream_Path_03.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Ground/Buttercream_Path/Buttercream_Path_04.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Buttercream_Path_Edges_01.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Buttercream_Path/Buttercream_Path_NW.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Buttercream_Path/Buttercream_Path_NE.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Buttercream_Path/Buttercream_Path_NW_NE.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Buttercream_Path/Buttercream_Path_SE.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Buttercream_Path_Edges_02.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Buttercream_Path/Buttercream_Path_NW_SE.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Buttercream_Path/Buttercream_Path_NE_SE.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Buttercream_Path/Buttercream_Path_NW_NE_SE.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Buttercream_Path/Buttercream_Path_SW.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Buttercream_Path_Edges_03.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Buttercream_Path/Buttercream_Path_NW_SW.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Buttercream_Path/Buttercream_Path_NE_SW.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Buttercream_Path/Buttercream_Path_NW_NE_SW.png",
+          "x": 0,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Buttercream_Path/Buttercream_Path_SE_SW.png",
+          "x": 128,
+          "y": 128,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "sheet": "Sheets/Buttercream_Path_Edges_04.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "sprites": [
+        {
+          "file": "Transitions/Buttercream_Path/Buttercream_Path_NW_SE_SW.png",
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        },
+        {
+          "file": "Transitions/Buttercream_Path/Buttercream_Path_NE_SE_SW.png",
+          "x": 128,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    }
+  ]
+}

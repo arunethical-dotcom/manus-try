@@ -135,6 +135,87 @@ for y0 in range(0, WH, 256):                     # in strips (memory)
     ground[sl] = g * (0.90 + 0.20 * fine[sl])[..., None]
 del n1, n2, n3, fine
 
+# ---------------------------------------------------------------- the user's Bright Fantasy ground tiles (128 px, Wang
+# corner transitions; art/source/ground/fantasy_tiles). Each lattice corner gets a material from layered noise (two
+# octaves, domain-warped, so patches are irregular and never repeat); each 128 tile draws the base opaque tile, then the
+# transparent corner cut of every higher material present. Variants are picked at random, never the same as the left or
+# upper neighbour.
+GROUND_SET = os.environ.get('GROUND_SET', 'fantasy')
+if GROUND_SET == 'fantasy':
+    FT = os.path.join(SRC, 'fantasy_tiles')
+    MATS = ['Lime_Downland', 'Jade_Moss', 'Honey_Down', 'Lilac_Heath', 'Turquoise_Fen']   # rank order (base first)
+    def _ld(f): return np.array(Image.open(f).convert('RGBA')).astype(np.float32)
+    BASE = {m: [_ld(f)[..., :3] for f in sorted(glob.glob(os.path.join(FT, 'Ground', m, '*.png')))] for m in MATS}
+    CUT = {m: {os.path.basename(f)[len(m) + 1:-4]: _ld(f) for f in glob.glob(os.path.join(FT, 'Transitions', m, '*.png'))} for m in MATS}
+    TS = 128; NX, NY = (WW + TS - 1) // TS, (WH + TS - 1) // TS
+    fr = np.random.RandomState(77)
+    def field(cell, seed):                                   # smooth noise on the corner lattice, cell in tiles
+        r = np.random.RandomState(seed); g = r.rand(int((NY + 1) / cell) + 4, int((NX + 1) / cell) + 4).astype(np.float32)
+        return cv2.resize(g, (g.shape[1] * 32, g.shape[0] * 32), interpolation=cv2.INTER_CUBIC)[16:16 + int((NY + 1) / cell * 32), 16:16 + int((NX + 1) / cell * 32)]
+    def lat(cell, seed, warp=3.0):
+        f = field(cell, seed); h, w = f.shape
+        wx = cv2.resize(field(cell * 0.7, seed + 50), (w, h)) - 0.5; wy = cv2.resize(field(cell * 0.7, seed + 51), (w, h)) - 0.5
+        gx, gy = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32))
+        f = cv2.remap(f, gx + wx * warp * 32 / cell * 4, gy + wy * warp * 32 / cell * 4, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        f = cv2.resize(f, (NX + 1, NY + 1), interpolation=cv2.INTER_AREA)
+        f2 = cv2.resize(field(cell / 3, seed + 99), (NX + 1, NY + 1), interpolation=cv2.INTER_AREA)
+        v = f * 0.72 + f2 * 0.28
+        return (v - v.min()) / (v.max() - v.min() + 1e-6)
+    ix0, iy0, ix1, iy1 = 1080, 832, 9984, 5264                      # inside the curtain wall
+    cy_, cx_ = np.mgrid[0:NY + 1, 0:NX + 1] * TS
+    inside = (cx_ > ix0) & (cx_ < ix1) & (cy_ > iy0) & (cy_ < iy1)
+    # share of corners per material (approx.): Jade 38%, Honey 13%, Lilac 6%, Fen 5% (mostly outside the walls)
+    M = np.zeros((NY + 1, NX + 1), np.int8)
+    M[lat(9, 201) > 0.52] = 1
+    M[lat(6, 202) > 0.70] = 2
+    M[lat(4, 203) > 0.74] = 3
+    M[(lat(5, 204) > np.where(inside, 0.90, 0.74))] = 4
+    # each material is first painted as one continuous surface by "texture bombing": soft-edged pieces cut from the
+    # inside of its four tiles, scattered at random over a jittered grid, so there is no 128 px grid and no repeat.
+    def bomb(m, seed):
+        r = np.random.RandomState(seed); src = BASE[m]; P = 112; IN = 8
+        yy, xx = np.mgrid[0:P, 0:P].astype(np.float32)
+        out = np.tile(src[0], ((WH + TS) // TS + 1, (WW + TS) // TS + 1, 1))[:WH, :WW].copy()
+        step = 64
+        for gy in range(-P // 2, WH, step):
+            for gx in range(-P // 2, WW, step):
+                x0 = gx + r.randint(-24, 25); y0 = gy + r.randint(-24, 25)
+                t = src[r.choice(4, p=[.34, .12, .27, .27])]; ox, oy = r.randint(IN, TS - P - IN + 1 + IN), r.randint(IN, TS - P - IN + 1 + IN)
+                ox = min(ox, TS - P); oy = min(oy, TS - P)
+                piece = t[oy:oy + P, ox:ox + P]
+                # feathered blob mask with a ragged edge
+                cx_, cy_ = P / 2 + r.uniform(-6, 6), P / 2 + r.uniform(-6, 6)
+                rr = np.hypot((xx - cx_) / r.uniform(0.85, 1.15), (yy - cy_) / r.uniform(0.85, 1.15)) / (P / 2)
+                ang = np.arctan2(yy - cy_, xx - cx_); ph = r.uniform(0, 6.3, 3)
+                rr = rr * (1 + 0.08 * np.sin(3 * ang + ph[0]) + 0.05 * np.sin(5 * ang + ph[1]) + 0.04 * np.sin(8 * ang + ph[2]))
+                al = np.clip((1.0 - rr) / 0.30, 0, 1)[..., None]
+                xa, ya, xb, yb = max(0, x0), max(0, y0), min(WW, x0 + P), min(WH, y0 + P)
+                if xb <= xa or yb <= ya: continue
+                sl_ = (slice(ya - y0, yb - y0), slice(xa - x0, xb - x0))
+                out[ya:yb, xa:xb] = out[ya:yb, xa:xb] * (1 - al[sl_]) + piece[sl_] * al[sl_]
+        return out
+    ground = bomb(MATS[0], 300)
+    # patch outlines: the corner noise fields upscaled smoothly to full size, with fine ragged noise on the edge, so
+    # each patch has a natural, irregular outline rather than the 128 px corner-cut steps
+    TH = {1: 0.52, 2: 0.70, 3: 0.78, 4: None}
+    SEEDS = {1: (9, 201), 2: (6, 202), 3: (4, 203), 4: (5, 204)}
+    rag = lowfreq(22, 401) * 0.6 + lowfreq(9, 402) * 0.4
+    for k in range(1, len(MATS)):
+        f = cv2.resize(lat(*SEEDS[k]), (WW, WH), interpolation=cv2.INTER_CUBIC)
+        th = TH[k]
+        if th is None:
+            ins_ = np.zeros((WH, WW), np.float32); ins_[iy0:iy1, ix0:ix1] = 1
+            ins_ = cv2.GaussianBlur(ins_, (0, 0), 200); th = 0.78 + 0.12 * ins_
+        A = np.clip((f + (rag - 0.5) * 0.06 - th) / 0.012, 0, 1).astype(np.float32)
+        del f
+        if not A.any(): continue
+        F = bomb(MATS[k], 300 + k)
+        for y0 in range(0, WH, 512):
+            sl = slice(y0, min(WH, y0 + 512)); a_ = A[sl][..., None]
+            ground[sl] = ground[sl] * (1 - a_) + F[sl] * a_
+        del A, F
+    print('fantasy ground: corner shares', [round(float((M == i).mean()), 3) for i in range(len(MATS))])
+
 # ---------------------------------------------------------------- mud roads (supplied mud tiles), layout after
 # art/source/ground/reference_layout_2.png: ring road inside the walls, two cross streets, diagonals to the corners,
 # a round plaza at the centre, and a road out of the north gate.
