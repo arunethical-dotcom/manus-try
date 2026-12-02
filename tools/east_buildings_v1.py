@@ -17,11 +17,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SX, SY = 11072 / 1794, 6640 / 1066
 # key: (display name, layout id, scale, footprint fraction, dx, dy)
 B = {
-    'hand_tower':       ("Tower of the Hand", 'hand', 0.95, 0.30, 0, 0),    # door ~87 px
+    'hand_tower':       ("Tower of the Hand", 'hand', 0.82, 0.30, 0, 0),    # door ~87 px
     'council_chamber':  ("Small Council Chamber", 'coun', 0.62, 0.50, 0, 0),
     'spymasters_house': ("Spymaster's House", 'spy', 0.62, 0.30, -70, 0),    # door ~80 px
     'archive_vault':    ("Archive Vault", 'arch', 0.45, 0.45, 0, 0),
-    'maesters_rookery': ("Maester's Rookery", 'maes', 0.95, 0.24, -30, 0),    # door ~80 px
+    'maesters_rookery': ("Maester's Rookery", 'maes', 0.80, 0.24, -30, 0),    # door ~80 px
     # kitchens: between the storehouse and the Great Hall, centred over the Great Hall so the serving door (south)
     # opens straight toward it; door ~88 px
     'kitchens':         ("Kitchens and Bakehouse", 'kitch', 0.53, 0.24, -360, -40),
