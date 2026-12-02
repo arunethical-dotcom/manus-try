@@ -27,17 +27,17 @@ P = [
     ('kingsguard door', LANE, [(8270, 5230), (8270, 4850)]),
     ('rookery porch', LANE, [(9220, 5230), (9220, 4640), (9300, 4640)]),
     # west quarter: Sister's Apartment and the Holdfast drawbridge
-    ('sister street', LANE, [(2496, 3295), (2496, 3430), (4250, 3430)]),
+    ('sister street', LANE, [(2496, 3295), (2496, 3430), (4110, 3430)]),
     ('sister to main', LANE, [(3300, 3430), (3300, 4310)]),
-    ('drawbridge road', LANE, [(3985, 1957), (4250, 1957), (4250, 3430)]),
+    ('drawbridge road', LANE, [(3985, 1957), (4110, 1957), (4110, 3430)]),
     # north row: steward, servants' hall, washhouse, storehouse, kitchens
-    ('north street', LANE, [(4250, 2620), (8815, 2620)]),
-    ('steward door', STEP, [(4587, 2620), (4587, 2490)]),
+    ('north street', LANE, [(4110, 2620), (8815, 2620)]),
+    ('steward door', STEP, [(4497, 2620), (4497, 2490)]),
     ('servants door', STEP, [(5407, 2620), (5407, 2490)]),
     ('washhouse door', STEP, [(6358, 2620), (6358, 2565)]),
     ('storehouse door', STEP, [(7364, 2620), (7364, 2313)]),
     ('service court gate', LANE, [(5796, 2056), (5796, 2095), (6768, 2095), (6768, 2620)]),
-    ('kennels', STEP, [(4250, 1957), (4250, 1540), (4680, 1540), (4680, 1492)]),
+    ('kennels', STEP, [(4110, 1957), (4110, 1540), (4680, 1540), (4680, 1492)]),
     # kitchens serving door round the Great Hall to the main street
     ('kitchen serving', LANE, [(6799, 3195), (6799, 3370), (7420, 3370), (7420, 4310)]),
     # Court of the Hand: north-south from the Hand's steps to the archive door, cross walk council - spymaster
