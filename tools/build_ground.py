@@ -143,7 +143,7 @@ del n1, n2, n3, fine
 GROUND_SET = os.environ.get('GROUND_SET', 'fantasy')
 if GROUND_SET == 'fantasy':
     FT = os.path.join(SRC, 'fantasy_tiles')
-    MATS = ['Lime_Downland', 'Jade_Moss', 'Honey_Down', 'Lilac_Heath', 'Turquoise_Fen']   # rank order (base first)
+    MATS = ['Lime_Downland', 'Jade_Moss', 'Honey_Down', 'Lilac_Heath', 'Turquoise_Fen', 'Buttercream_Path']   # rank order (base first)
     def _ld(f): return np.array(Image.open(f).convert('RGBA')).astype(np.float32)
     BASE = {m: [_ld(f)[..., :3] for f in sorted(glob.glob(os.path.join(FT, 'Ground', m, '*.png')))] for m in MATS}
     CUT = {m: {os.path.basename(f)[len(m) + 1:-4]: _ld(f) for f in glob.glob(os.path.join(FT, 'Transitions', m, '*.png'))} for m in MATS}
@@ -180,7 +180,7 @@ if GROUND_SET == 'fantasy':
         for gy in range(-P // 2, WH, step):
             for gx in range(-P // 2, WW, step):
                 x0 = gx + r.randint(-24, 25); y0 = gy + r.randint(-24, 25)
-                t = src[r.choice(4, p=[.34, .12, .27, .27])]; ox, oy = r.randint(IN, TS - P - IN + 1 + IN), r.randint(IN, TS - P - IN + 1 + IN)
+                t = src[r.choice(4, p=[.40, .04, .28, .28])]; ox, oy = r.randint(IN, TS - P - IN + 1 + IN), r.randint(IN, TS - P - IN + 1 + IN)
                 ox = min(ox, TS - P); oy = min(oy, TS - P)
                 piece = t[oy:oy + P, ox:ox + P]
                 # feathered blob mask with a ragged edge
@@ -237,28 +237,40 @@ if GROUND_SET == 'fantasy':
     e = np.exp
     def hol(seed, cells=(1100, 420, 160, 70)):                  # 0..1 "how strongly" field, contrasty
         v = fbm(seed, cells); return np.clip((v - 0.38) / 0.26, 0, 1)
-    PROP = {   # propensity per material; each place-rule is broken up by its own noise so nothing forms a band
-        'Honey_Down': 0.75 * e(-dP / 80) * hol(512, (700, 260, 110, 50)) * (1 - 0.7 * e(-dB / 60))
-                      + 0.55 * e(-(dB / 160)) * e(-dP / 120) * hol(513)               # trodden ground before doors
-                      + 0.62 * hol(510, (1500, 600, 240, 90)) * (0.35 + 0.65 * inward),  # sunny dry meadows
-        'Jade_Moss': 0.85 * e(-dW / 260) * hol(522, (800, 300, 120, 50))
-                     + 0.55 * e(-dB / 110) * hol(523, (600, 240, 100, 50))
-                     + 0.70 * hol(520, (1600, 700, 260, 100)) * (0.45 + 0.55 * out_)
-                     - 0.40 * e(-dP / 60),
-        'Lilac_Heath': out_ * np.clip((dW - 400) / 700, 0, 1) * 0.85 * hol(530, (1000, 380, 140, 60)),
-        'Turquoise_Fen': out_ * np.clip((dW - 200) / 500, 0, 1) * 0.80 * hol(540, (1300, 460, 160, 70)) ** 1.6 + 0.55 * mo,
+    # ---- look after the user's references (painterly top-down JRPG, Sea-of-Stars-like):
+    #  * a calm base: grass texture at low contrast, detail kept for the edges
+    #  * light, not patches, gives the variety: very broad warm sunlit / cool shaded gradients
+    #  * bare earth only where feet go (gate forecourt, before doors, path joints), fading out through dithered clumps
+    #  * lush dark grass in defined patches with a scalloped outline, a dark lip below and a light lip above (height)
+    #  * colourful covers (heath) kept as rare accents on the outer fields; no fen (teal reads as water)
+    for y0 in range(0, WH, 1024):                                    # calm the base texture (keep 60% of its detail)
+        y1 = min(WH, y0 + 1024); ya, yb = max(0, y0 - 64), min(WH, y1 + 64)
+        blur = cv2.GaussianBlur(ground[ya:yb], (0, 0), 26)[y0 - ya:y0 - ya + (y1 - y0)]
+        ground[y0:y1] = blur + (ground[y0:y1] - blur) * 0.32     # buttery: soft, low-contrast texture
+    gx_, gy_ = L['gates']['south']
+    gate = e(-np.hypot(xq - gx_, (yq - (gy_ - 260)) * 1.4) / 330)          # forecourt inside the south gate
+    door = e(-dB / 110) * e(-dP / 90)                                        # where a path meets a building
+    PROP = {
+        'Honey_Down': 0.95 * gate + 0.80 * door * (0.55 + 0.45 * hol(513, (500, 200, 90, 40))) + 0.55 * e(-dP / 55) * hol(512, (900, 300, 120, 50)) ** 2
+                      + 0.40 * hol(510, (1800, 700, 260, 90)) * out_,
+        'Buttercream_Path': 0.95 * gate + 0.75 * door * (0.55 + 0.45 * hol(514, (400, 160, 70, 35))),
+        'Jade_Moss': 0.80 * e(-dW / 240) * hol(522, (800, 300, 120, 50))
+                     + 0.45 * e(-dB / 100) * (1 - door) * hol(523, (600, 240, 100, 50))
+                     + 0.75 * hol(520, (1700, 700, 260, 100)) * (0.40 + 0.60 * out_) - 0.45 * e(-dP / 60),
+        'Lilac_Heath': out_ * np.clip((dW - 700) / 700, 0, 1) * 0.80 * hol(530, (900, 340, 130, 60)),
     }
-    CUTOFF = {'Honey_Down': 0.52, 'Jade_Moss': 0.55, 'Lilac_Heath': 0.62, 'Turquoise_Fen': 0.58}
-    rag = lowfreq(20, 401) * 0.6 + lowfreq(8, 402) * 0.4
-    clump = lowfreq(26, 403) * 0.7 + lowfreq(10, 404) * 0.3
-    for m in ['Honey_Down', 'Jade_Moss', 'Lilac_Heath', 'Turquoise_Fen']:   # drawn in this order (wet over dry)
+    CUTOFF = {'Honey_Down': 0.42, 'Buttercream_Path': 0.58, 'Jade_Moss': 0.55, 'Lilac_Heath': 0.50}
+    rag = lowfreq(20, 401) * 0.55 + lowfreq(7, 402) * 0.45
+    clump = lowfreq(24, 403) * 0.7 + lowfreq(9, 404) * 0.3
+    for m in ['Honey_Down', 'Buttercream_Path', 'Jade_Moss', 'Lilac_Heath']:
         k = MATS.index(m)
         f = cv2.resize(PROP[m].astype(np.float32), (WW, WH), interpolation=cv2.INTER_CUBIC)
-        f += (rag - 0.5) * 0.05
+        f += (rag - 0.5) * 0.03        # moss gets the scalloped, leafy outline
         th = CUTOFF[m]
-        core = np.clip((f - th) / 0.010, 0, 1)
-        t = np.clip((f - (th - 0.09)) / 0.09, 0, 1)                    # 0..1 across the fringe
-        fringe = np.clip((clump - (1 - 0.55 * t)) / 0.03, 0, 1) * (t > 0)
+        core = np.clip((f - th + 0.06) / 0.12, 0, 1); core = core * core * (3 - 2 * core)   # wide, smooth fade
+        wide = 0.05 if m == 'Jade_Moss' else 0.12                        # bare earth fades out wider
+        t = np.clip((f - (th - wide)) / wide, 0, 1)
+        fringe = np.zeros_like(core)
         A = np.maximum(core, fringe).astype(np.float32); del f, core, t, fringe
         if not A.any(): continue
         F = bomb(m, 300 + k)
@@ -267,6 +279,23 @@ if GROUND_SET == 'fantasy':
             ground[sl] = ground[sl] * (1 - a_) + F[sl] * a_
         print('  ', m, 'cover', round(float((A > 0.5).mean()), 3))
         del A, F
+    lit = cv2.resize(fbm(560, (4000, 2200, 1200, 700)).astype(np.float32), (WW, WH), interpolation=cv2.INTER_CUBIC)
+    lit = np.clip((lit - 0.30) / 0.40, 0, 1)
+    WARM, COOL = np.array([1.12, 1.03, 0.80], np.float32), np.array([0.98, 0.94, 0.80], np.float32)   # golden sun; even the shade stays warm
+    for y0 in range(0, WH, 512):
+        sl = slice(y0, min(WH, y0 + 512)); l_ = lit[sl][..., None]
+        ground[sl] *= COOL * (1 - l_) + WARM * l_
+    del lit
+    # buttery finish: soften every layer's texture again (moss and earth too), then a warm golden grade:
+    # a little less acid saturation, red up, blue down
+    GRADE = np.array([1.06, 0.97, 0.82], np.float32)
+    for y0 in range(0, WH, 1024):
+        y1 = min(WH, y0 + 1024); ya, yb = max(0, y0 - 64), min(WH, y1 + 64)
+        blur = cv2.GaussianBlur(ground[ya:yb], (0, 0), 20)[y0 - ya:y0 - ya + (y1 - y0)]
+        g = blur + (ground[y0:y1] - blur) * 0.7
+        lum = g.mean(-1, keepdims=True)
+        g = lum + (g - lum) * 0.85
+        ground[y0:y1] = g * GRADE
 
 # ---------------------------------------------------------------- mud roads (supplied mud tiles), layout after
 # art/source/ground/reference_layout_2.png: ring road inside the walls, two cross streets, diagonals to the corners,
