@@ -18,6 +18,7 @@ const TILE := 16
 const STATIC_SHADOWS := false
 var L: Dictionary
 var player: CharacterBody2D
+var grass_mat: ShaderMaterial
 var walls_body: StaticBody2D
 var front: Array = []
 var back: Array = []
@@ -68,6 +69,9 @@ func _process(dt: float) -> void:
 	if player == null:
 		return
 	_flicker()
+	if grass_mat:
+		grass_mat.set_shader_parameter("player_pos", player.global_position)
+		grass_mat.set_shader_parameter("player_vel", player.velocity)
 	var foot := player.global_position
 	var ey := foot.y + (walk_h if level == 1 else 0.0)     # ground line Kael stands on (raised on the wall-walk)
 	var pr := Rect2(foot - Vector2(12, 34), Vector2(24, 38))
@@ -225,6 +229,13 @@ func _ground() -> void:
 	var g := Node2D.new()
 	g.name = "Ground"
 	add_child(g)
+	# living wind on the grass (shaders/grass_wind.gdshader), with grass pushed aside around Kael
+	if ResourceLoader.exists("res://art/game/ground/sway_mask.png"):
+		grass_mat = ShaderMaterial.new()
+		grass_mat.shader = load("res://shaders/grass_wind.gdshader")
+		grass_mat.set_shader_parameter("sway_mask", load("res://art/game/ground/sway_mask.png"))
+		grass_mat.set_shader_parameter("world_size", Vector2(L["world"][0], L["world"][1]))
+		grass_mat.set_shader_parameter("chunk_world", float(L.get("ground_chunk", 1024)))
 	for c in L["ground_chunks"]:
 		var sp := Sprite2D.new()
 		sp.texture = load("res://art/game/ground/g_%d_%d.webp" % [int(c[0]), int(c[1])])
@@ -234,6 +245,8 @@ func _ground() -> void:
 		var ts: Vector2 = sp.texture.get_size()
 		if ts.x > cs + 1:                       # ground v2 chunks are stored at 2x for full screen detail
 			sp.scale = Vector2(cs / ts.x, cs / ts.x)
+		if grass_mat:
+			sp.material = grass_mat
 		g.add_child(sp)
 
 func _rect_col(body: Node, r: Rect2) -> void:

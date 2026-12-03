@@ -88,6 +88,12 @@ def build(g8, paved, L, B, paths, out_dir, CH=1024):
         'wind': (noise(900, 21) - 0.5) * 1.1 + 0.35, 'gust': noise(240, 22),
         'solid': ((bm > 0) | pm).astype(np.float32),
     }
+    # sway mask for shaders/grass_wind.gdshader: grass = 1; paving, building footprints and worn earth = 0, the
+    # paving edge pulled back a few px so moving grass never drags stone pixels
+    pv4 = cv2.resize(paved.astype(np.uint8), (qw, qh), interpolation=cv2.INTER_AREA) > 0
+    grass = ~(cv2.dilate(pv4.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0) & (bm == 0) & (np.clip((F['earth'] - 0.40) / 0.05, 0, 1) < 0.5)
+    sm = cv2.GaussianBlur(grass.astype(np.float32), (0, 0), 1.0)
+    Image.fromarray((np.clip(sm, 0, 1) * 255).astype(np.uint8)[:WH // Q, :WW // Q]).save(os.path.join(out_dir, 'sway_mask.png'))
     # fine ragged noise for the earth edge (tileable, sampled by world position)
     rn = np.random.RandomState(6).rand(64, 64).astype(np.float32)
     rn = cv2.resize(np.tile(rn, (3, 3)), (64 * 3 * 7, 64 * 3 * 7), interpolation=cv2.INTER_CUBIC)[448:896, 448:896]
