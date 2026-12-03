@@ -111,6 +111,29 @@ g = g * (1 - e) + sample(EAR[0]) * e
 # grass grade: more saturation and contrast (before the paving and sprites go on)
 lum = g.mean(-1, keepdims=True); g = lum + (g - lum) * 1.25
 g = np.clip((g - 110) * 1.12 + 110, 0, 255)
+# grass blades: a dense layer of short blades leaning with the wind. The wind direction is one smooth field that
+# drifts slowly across the lawn; each blade adds its own small bend, so the field reads as grass in a breeze.
+# Colours come from the ground under each blade (darker root, lighter tip), so it never changes the palette.
+wind = (noise(900, 21) - 0.5) * 1.1 + 0.35                          # radians from vertical, mostly leaning right
+gust = noise(240, 22)
+rb = np.random.RandomState(CX * 7 + CY * 13)
+base = g.copy()
+n_bl = int(W * H / 34)
+bx, by = rb.uniform(0, W, n_bl), rb.uniform(0, H, n_bl)
+order = np.argsort(by)                                              # back to front
+for i in order:
+    x, y = bx[i], by[i]; xi, yi = int(x), int(y)
+    if pm[yi, xi] or bm[yi, xi]: continue
+    c = base[yi, xi]
+    L_ = rb.uniform(5, 11) * S * (0.8 + 0.5 * gust[yi, xi])         # 2.5-6 world px tall
+    a0 = wind[yi, xi] + rb.normal(0, 0.22); bend = wind[yi, xi] * 0.6 + rb.normal(0, 0.15)
+    root = c * rb.uniform(0.70, 0.82); tip = np.minimum(c * rb.uniform(1.12, 1.30) + 6, 255)
+    pts = [(x + np.sin(a0 + bend * t) * L_ * t, y - np.cos(a0 + bend * t) * L_ * t) for t in (0, .34, .67, 1)]
+    for k in range(3):
+        col = root * (1 - (k + .5) / 3) + tip * ((k + .5) / 3)
+        cv2.line(g, (int(pts[k][0] * 4), int(pts[k][1] * 4)), (int(pts[k + 1][0] * 4), int(pts[k + 1][1] * 4)),
+                 tuple(float(v) for v in col), max(1, int((2.0 - k * 0.5))), cv2.LINE_AA, shift=2)
+del base
 # paving: the game's current paving, upscaled
 CH = 1024
 pave = np.zeros((VH, VW, 3), np.uint8)
