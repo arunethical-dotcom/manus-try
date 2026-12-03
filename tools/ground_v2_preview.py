@@ -198,6 +198,7 @@ for _ in range(int(W * H / 250)):
     edgeP, edgeB, edgeW = dP[y, x], dB[y, x], dW[y, x]
     near = min(edgeP, edgeB * 0.8, edgeW * 0.7)
     cands.append((x, y, near, edgeP, edgeB, edgeW))
+KEEP_KINDS = {'rock'}
 fl_drift = noise(180, 9)
 noise_cl = noise(110, 10)
 placed = []
@@ -213,6 +214,7 @@ for x, y, near, eP, eB, eW in cands:
     else:                                                  # open lawn: quiet
         kind = r.choice(['tuft', 'rock', 'patch', 'tall'], p=[.7, .1, .1, .1]); p_ = 0.05 * max(0, noise_cl[y, x] - 0.55) * 4
     if u > p_ or not free(x, y, {'patch': 70, 'tall': 34, 'plant': 34}.get(kind, 18) * S * 0.6): continue
+    if kind not in KEEP_KINDS: continue                 # the user: no flowers, no bushes / grass sprites
     placed.append((x, y)); put(kind, x, y, r)
 # ---- light: broad warm sun pools, cool soft shade
 lit = noise(700, 11) * 0.7 + noise(260, 12) * 0.3
