@@ -257,6 +257,29 @@ for (X, Y, ux, uy, ss), w in ROUTES:                                     # long 
 kmask = (kmask > 0) & (dIn <= KERB + 1)                                    # no kerb across junctions or ends
 rmask = rmask.astype(bool)
 _ax = int((sx + nx) / 2); L["plaza"] = [_ax, 4310]
+# the user's painted meadow (art/source/ground/meadow_100: 100 tiles, 10 x 10, joined seamlessly into one 6480 x 3880
+# picture of the whole world): it replaces the generated grass entirely; paving goes on top as before
+MEADOW = os.path.join(SRC, 'meadow_100', 'Holdfast-Meadow-Joined.png')
+if os.environ.get('GROUND_MEADOW', '0') == '1'   # off until the user picks a route and os.path.exists(MEADOW):
+    _m = cv2.imread(MEADOW, cv2.IMREAD_COLOR)[..., ::-1]
+    ground = cv2.resize(_m, (WW, WH), interpolation=cv2.INTER_LANCZOS4).astype(np.float32)
+    # the meadow is painted at map scale (0.59 px per world px), so up close its blades are bigger than Kael. Keep its
+    # colour, light, patches and flowers (low frequencies) and replace the fine texture with the same meadow's own
+    # blades at player scale: its detail layer, shrunk 1/3 and repeated (period ~2160 px, too long to notice)
+    if os.environ.get('MEADOW_FINE', '1') == '1':
+        mf = _m.astype(np.float32)
+        hp = mf - cv2.GaussianBlur(mf, (0, 0), 6)                                   # blade detail only
+        hp = cv2.resize(hp, (mf.shape[1] // 3, mf.shape[0] // 3), interpolation=cv2.INTER_AREA) * 1.25
+        th, tw = hp.shape[:2]
+        for y0 in range(0, WH, 512):
+            y1 = min(WH, y0 + 512); ya, yb = max(0, y0 - 64), min(WH, y1 + 64)
+            low = cv2.GaussianBlur(ground[ya:yb], (0, 0), 6 / 0.585)[y0 - ya:y0 - ya + (y1 - y0)]
+            yy = np.arange(y0, y1) % th
+            det = np.take(np.take(hp, yy, axis=0), np.arange(WW) % tw, axis=1)
+            flow = np.abs(ground[y0:y1] - low).mean(-1, keepdims=True) > 22          # keep painted flowers/stones
+            ground[y0:y1] = np.where(flow, ground[y0:y1], low + det)
+        del mf, hp
+    del _m
 if ROADS:
     camber = np.clip(dIn / 40, 0, 1)
     sh = cv2.GaussianBlur((~rmask).astype(np.float32) * cv2.GaussianBlur(rmask.astype(np.float32), (0, 0), 3), (0, 0), 1)
