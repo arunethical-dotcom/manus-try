@@ -28,13 +28,16 @@ def tile(name):
 
 SUN = [tile(f'0{i}-Sunlit-Meadow-{i}.png') for i in (1, 2, 3)]
 SHD = [tile(f'0{i + 3}-Shaded-Grass-{i}.png') for i in (1, 2, 3)]
+for t in SHD:                                            # deeper, more saturated shade with stronger detail
+    m = t.reshape(-1, 3).mean(0)
+    t[...] = np.clip(np.array([58, 124, 40], np.float32) + (t - m) * 2.2, 0, 255)
 EAR = [tile('07-Worn-Earth-1.png'), tile('08-Worn-Earth-2.png')]
 # the user: too much yellow / light green. The sunlit meadow (mean 188,217,89, a lime) is recoloured to a rich mid
 # green just lighter than the shaded grass (119,147,70); its own variation is kept (x1.6 so the blotches still read)
-SUN_TARGET = np.array([132, 166, 74], np.float32)
+SUN_TARGET = np.array([112, 178, 46], np.float32)        # vivid, saturated sunlit green (user: pale)
 for t in SUN:
     m = t.reshape(-1, 3).mean(0)
-    t[...] = np.clip(SUN_TARGET + (t - m) * 1.6, 0, 255)
+    t[...] = np.clip(SUN_TARGET + (t - m) * 2.6, 0, 255)
 
 ys, xs = np.mgrid[0:H, 0:W].astype(np.float32)
 wx, wy = X0 + xs / S, Y0 + ys / S                       # world coords of each screen px
@@ -93,6 +96,9 @@ door = np.exp(-dB / 45) * np.exp(-dP / 30)
 earth = door + (noise(60, 5) - 0.5) * 0.25
 e = np.clip((earth - 0.45 + (noise(14, 6) - 0.5) * 0.18) / 0.03, 0, 1)[..., None] * (~pm)[..., None]
 g = g * (1 - e) + sample(EAR[0]) * e
+# grass grade: more saturation and contrast (before the paving and sprites go on)
+lum = g.mean(-1, keepdims=True); g = lum + (g - lum) * 1.25
+g = np.clip((g - 110) * 1.12 + 110, 0, 255)
 # paving: the game's current paving, upscaled
 CH = 1024
 pave = np.zeros((VH, VW, 3), np.uint8)
@@ -176,7 +182,7 @@ for x, y, near, eP, eB, eW in cands:
 # ---- light: broad warm sun pools, cool soft shade
 lit = noise(700, 11) * 0.7 + noise(260, 12) * 0.3
 lit = np.clip((lit - 0.3) / 0.4, 0, 1)[..., None]
-g = g * (np.array([0.92, 0.95, 0.98]) * (1 - lit) + np.array([1.04, 1.02, 0.94]) * lit)
+g = g * (np.array([0.86, 0.92, 0.96]) * (1 - lit) + np.array([1.06, 1.05, 0.94]) * lit)   # sun pools / soft shade
 # ---- buildings, walls, Kael
 img = Image.fromarray(np.clip(g, 0, 255).astype(np.uint8)).convert('RGBA')
 def safe(p, x, y, size):
