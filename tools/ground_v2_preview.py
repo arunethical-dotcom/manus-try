@@ -23,8 +23,20 @@ X0, Y0 = CX - VW // 2, CY - VH // 2 - 14
 W, H = VW * S, VH * S
 TILE_SCALE = 0.5 * S                    # screen px per tile px
 
+def wblur(t, sig):                                       # blur that wraps, so tiles stay seamless
+    p = int(sig * 3) + 2
+    return cv2.GaussianBlur(np.pad(t, ((p, p), (p, p), (0, 0)), mode='wrap'), (0, 0), sig)[p:-p, p:-p]
+
 def tile(name):
-    return np.array(Image.open(os.path.join(A, 'Ground-Tiles', name)).convert('RGB')).astype(np.float32)
+    t = np.array(Image.open(os.path.join(A, 'Ground-Tiles', name)).convert('RGB')).astype(np.float32)
+    # the tiles' tone shapes are flat bands with stepped edges: turn them into soft gradients, keep the fine
+    # grass marks (small tufts, clover) sharp on top
+    fine = t - wblur(t, 2.5)
+    # the stepped patch outlines are long edges: keep fine detail only where it is a small mark, not along them
+    lo = wblur(t, 16); edge = np.abs(t - lo).mean(-1, keepdims=True)
+    mark = np.abs(fine).mean(-1, keepdims=True)
+    keep = np.clip((mark - 0.5 * edge) / 4, 0, 1)
+    return lo + fine * keep * 1.3
 
 SUN = [tile(f'0{i}-Sunlit-Meadow-{i}.png') for i in (1, 2, 3)]
 SHD = [tile(f'0{i + 3}-Shaded-Grass-{i}.png') for i in (1, 2, 3)]
