@@ -260,7 +260,7 @@ _ax = int((sx + nx) / 2); L["plaza"] = [_ax, 4310]
 # the user's painted meadow (art/source/ground/meadow_100: 100 tiles, 10 x 10, joined seamlessly into one 6480 x 3880
 # picture of the whole world): it replaces the generated grass entirely; paving goes on top as before
 MEADOW = os.path.join(SRC, 'meadow_100', 'Holdfast-Meadow-Joined.png')
-if os.environ.get('GROUND_MEADOW', '0') == '1'   # off until the user picks a route and os.path.exists(MEADOW):
+if os.environ.get('GROUND_MEADOW', '0') == '1' and os.path.exists(MEADOW):   # off until the user picks a route
     _m = cv2.imread(MEADOW, cv2.IMREAD_COLOR)[..., ::-1]
     ground = cv2.resize(_m, (WW, WH), interpolation=cv2.INTER_LANCZOS4).astype(np.float32)
     # the meadow is painted at map scale (0.59 px per world px), so up close its blades are bigger than Kael. Keep its
