@@ -66,8 +66,16 @@ dist = lambda m: cv2.distanceTransform((1 - (m > 0)).astype(np.uint8), cv2.DIST_
 dB, dW = dist(bm), dist(wm)
 
 # shade by place, broad and smooth; open ground only gets cloud-sized variation
-shade = 0.75 * np.exp(-dW / 260) + 0.55 * np.exp(-dB / 160) + (noise(3200, 3) - 0.5) * 0.55 + (noise(1400, 4) - 0.5) * 0.18
-k = smooth(shade, 0.15, 0.55)[..., None]
+# natural dark grass spread over the land: large organic shapes (domain-warped noise, so they flow like hollows
+# and lush swathes rather than blobs), with only a light hint of shade at wall feet and building bases
+def warped(cell, seed, amp):
+    n = noise(cell, seed)
+    wx_ = (noise(cell * 2, seed + 40) - 0.5) * amp / F; wy_ = (noise(cell * 2, seed + 41) - 0.5) * amp / F
+    gx_, gy_ = np.meshgrid(np.arange(OW, dtype=np.float32), np.arange(OH, dtype=np.float32))
+    return cv2.remap(n, gx_ + wx_, gy_ + wy_, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+land = warped(1700, 3, 2600) * 0.65 + warped(700, 4, 900) * 0.35
+shade = (land - 0.5) * 1.5 + 0.5 + 0.22 * np.exp(-dW / 200) + 0.16 * np.exp(-dB / 120)
+k = smooth(shade, 0.40, 0.72)[..., None]
 g = tiled(SUN) * (1 - k) + tiled(SHD) * k
 lum = g.mean(-1, keepdims=True); g = lum + (g - lum) * 1.2
 # very broad sunlight
