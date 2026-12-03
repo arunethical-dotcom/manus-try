@@ -230,6 +230,10 @@ func _ground() -> void:
 		sp.texture = load("res://art/game/ground/g_%d_%d.webp" % [int(c[0]), int(c[1])])
 		sp.centered = false
 		sp.position = Vector2(c[0], c[1])
+		var cs: float = float(L.get("ground_chunk", 1024))
+		var ts: Vector2 = sp.texture.get_size()
+		if ts.x > cs + 1:                       # ground v2 chunks are stored at 2x for full screen detail
+			sp.scale = Vector2(cs / ts.x, cs / ts.x)
 		g.add_child(sp)
 
 func _rect_col(body: Node, r: Rect2) -> void:

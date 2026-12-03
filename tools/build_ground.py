@@ -320,11 +320,21 @@ for d in range(1, 9):                                 # soft grass shadow along 
     ground[y_top:y_bot, x1 - 1 + d] *= f
 
 g8 = np.clip(ground, 0, 255).astype(np.uint8)
-chunks = []
-for cy in range(0, WH, CH):
-    for cx in range(0, WW, CH):
-        Image.fromarray(g8[cy:cy + CH, cx:cx + CH]).save(os.path.join(OUT, "g_%d_%d.webp" % (cx, cy)), quality=88, method=6)
-        chunks.append([cx, cy])
+del ground
+if os.environ.get('GROUND_V2', '1') == '1':          # the user's Castle Ground Assets (tools/ground_v2.py), 2x chunks
+    import importlib.util
+    _sp = importlib.util.spec_from_file_location('ground_v2', os.path.join(ROOT, 'tools/ground_v2.py'))
+    _g2 = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(_g2)
+    paved = (rmask if ROADS else np.zeros(g8.shape[:2], bool)).copy()
+    paved[y_top:y_bot, x0 - 8:x1 + 8] = True                                      # the stone avenue and its kerb shade
+    chunks = _g2.build(g8, paved, L, json.load(open(os.path.join(ROOT, 'data/keep_buildings.json'))),
+                       None, OUT, CH)
+else:
+    chunks = []
+    for cy in range(0, WH, CH):
+        for cx in range(0, WW, CH):
+            Image.fromarray(g8[cy:cy + CH, cx:cx + CH]).save(os.path.join(OUT, "g_%d_%d.webp" % (cx, cy)), quality=88, method=6)
+            chunks.append([cx, cy])
 L["ground_chunks"] = chunks
 L["ground_chunk"] = CH
 json.dump(L, open(os.path.join(ROOT, "data/layout.json"), "w"))
