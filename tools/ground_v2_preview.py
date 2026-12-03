@@ -232,7 +232,8 @@ for c in L['chunks']:
         safe(p, c['x'], c['y'], Image.open(os.path.join(ROOT, p)).size)
 for b in sorted(B.values(), key=lambda b: b['pos'][1] + b['size'][1]):
     safe(b['image'].replace('res://', ''), *b['pos'], b['size'])
-k = Image.open(os.path.join(ROOT, 'art/game/kael3/idle.png')).convert('RGBA').crop((0, 0, 64, 64)).resize((128, 128), Image.NEAREST)
-img.alpha_composite(k, (W // 2 - 64, H // 2 - 64 + 14 * S - 40))
+if os.environ.get('NO_KAEL') != '1':
+  k = Image.open(os.path.join(ROOT, 'art/game/kael3/idle.png')).convert('RGBA').crop((0, 0, 64, 64)).resize((128, 128), Image.NEAREST)
+  img.alpha_composite(k, (W // 2 - 64, H // 2 - 64 + 14 * S - 40))
 img.convert('RGB').save(OUT)
 print('placed', len(placed))
