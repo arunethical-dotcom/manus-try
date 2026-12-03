@@ -261,25 +261,28 @@ _ax = int((sx + nx) / 2); L["plaza"] = [_ax, 4310]
 # picture of the whole world): it replaces the generated grass entirely; paving goes on top as before
 MEADOW = os.path.join(SRC, 'meadow_100', 'Holdfast-Meadow-Joined.png')
 if os.environ.get('GROUND_MEADOW', '0') == '1' and os.path.exists(MEADOW):   # off until the user picks a route
-    _m = cv2.imread(MEADOW, cv2.IMREAD_COLOR)[..., ::-1]
-    ground = cv2.resize(_m, (WW, WH), interpolation=cv2.INTER_LANCZOS4).astype(np.float32)
-    # the meadow is painted at map scale (0.59 px per world px), so up close its blades are bigger than Kael. Keep its
-    # colour, light, patches and flowers (low frequencies) and replace the fine texture with the same meadow's own
-    # blades at player scale: its detail layer, shrunk 1/3 and repeated (period ~2160 px, too long to notice)
-    if os.environ.get('MEADOW_FINE', '1') == '1':
-        mf = _m.astype(np.float32)
-        hp = mf - cv2.GaussianBlur(mf, (0, 0), 6)                                   # blade detail only
-        hp = cv2.resize(hp, (mf.shape[1] // 3, mf.shape[0] // 3), interpolation=cv2.INTER_AREA) * 1.25
-        th, tw = hp.shape[:2]
+    _m = cv2.imread(MEADOW, cv2.IMREAD_COLOR)
+    # 1 no flowers (the user's call): petals (pale, pink, blue, yellow) found by colour, filled from the grass around
+    _hsv = cv2.cvtColor(_m, cv2.COLOR_BGR2HSV_FULL).astype(np.float32)
+    _h, _s, _v = _hsv[..., 0] * 360 / 256, _hsv[..., 1], _hsv[..., 2]
+    _fl = ((_s < 110) & (_v > 150)) | (((_h < 40) | (_h > 150)) & (_v > 90)) | ((_h < 60) & (_v > 170))
+    _fl = cv2.morphologyEx(_fl.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    _fl = cv2.dilate(_fl, np.ones((13, 13), np.uint8))
+    _m = cv2.inpaint(_m, _fl * 255, 9, cv2.INPAINT_TELEA)[..., ::-1].astype(np.float32)
+    # 2 colour, light and patches from the meadow (painted at map scale: 0.585 px per world px), blurred to its
+    #   large shapes only
+    ground = cv2.resize(cv2.GaussianBlur(_m, (0, 0), 3), (WW, WH), interpolation=cv2.INTER_CUBIC)
+    # 3 grass at player scale: a fine seamless blade texture (tools/grass_texture.py) over the meadow's colours
+    if os.environ.get('MEADOW_FINE', '1') == '1':          # fine grass (tools/grass_texture.py), brightness offsets
+        gd = np.array(Image.open(os.path.join(SRC, 'grass_detail.png'))).astype(np.float32) - 128
+        th, tw = gd.shape
         for y0 in range(0, WH, 512):
-            y1 = min(WH, y0 + 512); ya, yb = max(0, y0 - 64), min(WH, y1 + 64)
-            low = cv2.GaussianBlur(ground[ya:yb], (0, 0), 6 / 0.585)[y0 - ya:y0 - ya + (y1 - y0)]
-            yy = np.arange(y0, y1) % th
-            det = np.take(np.take(hp, yy, axis=0), np.arange(WW) % tw, axis=1)
-            flow = np.abs(ground[y0:y1] - low).mean(-1, keepdims=True) > 22          # keep painted flowers/stones
-            ground[y0:y1] = np.where(flow, ground[y0:y1], low + det)
-        del mf, hp
-    del _m
+            y1 = min(WH, y0 + 512)
+            det = np.take(np.take(gd, np.arange(y0, y1) % th, axis=0), np.arange(WW) % tw, axis=1)[..., None]
+            g = ground[y0:y1]
+            ground[y0:y1] = g + det * (g / np.maximum(g.mean(-1, keepdims=True), 1)) * 0.9   # keeps the hue
+        del gd
+    del _m, _hsv, _h, _s, _v, _fl
 if ROADS:
     camber = np.clip(dIn / 40, 0, 1)
     sh = cv2.GaussianBlur((~rmask).astype(np.float32) * cv2.GaussianBlur(rmask.astype(np.float32), (0, 0), 3), (0, 0), 1)
