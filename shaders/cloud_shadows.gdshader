@@ -1,7 +1,7 @@
 // Sunlight with drifting cumulus cloud shadows, in world space over everything outdoors (ground, walls, buildings).
 // Real fair-weather cumulus, at the game's ~15 px/m (Kael 26 px ~ 1.75 m):
 //  * clouds ~100-1000 m across -> shadows 1.5k-15k px (most are bigger than a screen), ~30% sky cover
-//  * drift with the wind at cloud level, ~5 m/s -> 75 px/s, same heading as the grass wind
+//  * drift with the wind at cloud level (~6.5 m/s, ~1 km up); one shared wind with the grass (see World.gd _wind)
 //  * shadow ~50% of clear-sky sunlight (measured: ~500 vs ~1000 W/m2), cool tint
 //  * sunlit gaps beside clouds read brighter than clear sky (cloud enhancement, ~+10%)
 //  * edges softened by the sun's 0.53 deg disc at ~1 km cloud base (~9 m) plus the cloud's fuzzy edge
@@ -11,8 +11,7 @@ shader_type canvas_item;
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
 uniform vec2 view_origin = vec2(0.0);        // world position of the screen's top-left
 uniform vec2 view_size = vec2(960.0, 540.0); // world size of the screen
-uniform float wind_speed = 75.0;             // px/s
-uniform float wind_angle = 0.35;
+uniform vec2 drift = vec2(0.0);              // how far the air at cloud level has carried the clouds (world px), from World.gd
 uniform float shadow_strength = 0.50;
 uniform float enhancement = 0.10;
 uniform float cover_bias = 0.53;             // higher -> fewer clouds
@@ -28,8 +27,7 @@ float fbm(vec2 p, float s, int oct) {
 	return v / t;
 }
 float cover(vec2 w) {
-	vec2 dir = vec2(cos(wind_angle), sin(wind_angle));
-	vec2 x = w - dir * wind_speed * TIME;
+	vec2 x = w - drift;
 	float k = 1.0 / 5200.0;
 	vec2 q = x * k;
 	vec2 warp = vec2(fbm(q * 0.7, 9.0, 3), fbm(q * 0.7 + vec2(5.0, 0.0), 19.0, 3)) - 0.5;

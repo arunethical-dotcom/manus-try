@@ -70,6 +70,7 @@ func _process(dt: float) -> void:
 	if player == null:
 		return
 	_flicker()
+	_wind(dt)
 	_cloud_view()
 	if grass_mat:
 		grass_mat.set_shader_parameter("player_pos", player.global_position)
@@ -172,6 +173,35 @@ func _fit_window() -> void:
 
 var grade_rect: ColorRect
 var cloud_rect: ColorRect
+
+## One wind for the whole world, as in the real atmosphere:
+##  * the wind at cloud level (~1 km) carries the clouds, ~6.5 m/s; its direction wanders slowly (tens of degrees
+##    over several minutes) around the prevailing heading
+##  * near the ground friction slows it to ~45% and turns it ~25 deg to the left of the wind aloft (Ekman turning,
+##    northern hemisphere); the grass gets this surface wind, plus its own quick turbulent flicker (in its shader)
+## World scale ~15 px/m (Kael 26 px ~ 1.75 m).
+const PX_PER_M := 15.0
+const WIND_PREVAIL := 0.35                 # cloud-level heading, radians from +x (screen right, y down)
+const WIND_ALOFT_MS := 6.5
+const SURFACE_FACTOR := 0.45
+const SURFACE_TURN := deg_to_rad(25.0)
+var wind_t := 0.0
+var cloud_drift := Vector2.ZERO
+var grass_drift := Vector2.ZERO
+
+func _wind(dt: float) -> void:
+	wind_t += dt
+	var t := wind_t
+	var aloft := WIND_PREVAIL + 0.22 * sin(t / 340.0) + 0.10 * sin(t / 97.0 + 1.7)          # slow meander
+	var speed := WIND_ALOFT_MS * PX_PER_M * (1.0 + 0.12 * sin(t / 150.0 + 0.6))
+	var surface := aloft - SURFACE_TURN                                                         # left of the wind aloft
+	cloud_drift += Vector2(cos(aloft), sin(aloft)) * speed * dt
+	grass_drift += Vector2(cos(surface), sin(surface)) * speed * SURFACE_FACTOR * dt
+	if cloud_rect:
+		(cloud_rect.material as ShaderMaterial).set_shader_parameter("drift", cloud_drift)
+	if grass_mat:
+		grass_mat.set_shader_parameter("wind_angle", surface)
+		grass_mat.set_shader_parameter("drift", grass_drift)
 
 ## sunlight with drifting cumulus cloud shadows (shaders/cloud_shadows.gdshader), under the colour grade
 func _clouds() -> void:

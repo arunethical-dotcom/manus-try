@@ -6,7 +6,8 @@
 //  * single stems sway at ~0.5-0.6 Hz (period ~1.8 s)
 //  * gusts are slow, low-frequency events (< 0.1 Hz: one every 10+ s) that sweep across the field as travelling
 //    patches ("honami"): bands of grass bent together, showing a lighter sheen where the blades lie over
-//  * the mean wind direction wanders slowly (here +-20 deg over ~1.5 min)
+//  * one shared wind with the clouds (World.gd _wind): the surface wind is the cloud-level wind turned ~25 deg to
+//    the left (friction near the ground, northern hemisphere) at ~45% of its speed (~2.9 m/s)
 // The grass is baked into the texture, so motion is a small, smoothly varying sampling offset along the wind
 // (blades lean and spring back) plus the honami sheen. A world mask keeps paving and earth still.
 shader_type canvas_item;
@@ -14,8 +15,8 @@ shader_type canvas_item;
 uniform sampler2D sway_mask : filter_linear;   // grass = 1, paving / earth = 0, covers the whole world
 uniform vec2 world_size = vec2(11072.0, 6640.0);
 uniform float chunk_world = 1024.0;             // world px covered by one chunk texture
-uniform float wind_speed = 45.0;                // px/s (~3 m/s)
-uniform float wind_angle = 0.35;                // radians from +x (mostly blowing to the right, a little down)
+uniform float wind_angle = 0.0;                 // surface wind direction (radians from +x), from World.gd
+uniform vec2 drift = vec2(0.0);                 // how far the surface air has carried the gust field (world px)
 uniform float sway_hz = 0.55;
 uniform float lean_px = 1.6;                    // steady lean + sway amplitude in world px
 uniform float gust_px = 2.6;                    // extra bend inside a gust
@@ -44,9 +45,10 @@ void fragment() {
 	if (m < 0.01) {
 		col = texture(TEXTURE, UV);
 	} else {
-		float a = wind_angle + 0.35 * sin(TIME * 0.07) + 0.15 * sin(TIME * 0.023 + 1.3);
+		// surface turbulence: the direction flickers +-~8 deg over a few seconds around the mean surface wind
+		float a = wind_angle + 0.10 * sin(TIME * 0.9 + world.x * 0.002) + 0.05 * sin(TIME * 2.3 + world.y * 0.003);
 		vec2 dir = vec2(cos(a), sin(a));
-		vec2 adv = world - dir * wind_speed * TIME;                       // field carried downwind
+		vec2 adv = world - drift;                                          // field carried downwind
 		// gusts: big slow envelope (tens of metres, one every 10+ s) times honami patches (2-5 m)
 		float env = smoothstep(0.35, 0.85, vnoise(adv / 520.0));
 		float patch = vnoise(adv / 55.0) * 0.65 + vnoise(adv / 21.0) * 0.35;
