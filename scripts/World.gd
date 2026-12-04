@@ -56,6 +56,7 @@ func _ready() -> void:
 	_walls()
 	_keep_exterior()
 	_player()
+	_clouds()
 	_grade()
 	var mm = load("res://scripts/Minimap.gd").new()
 	mm.setup(self)
@@ -69,6 +70,7 @@ func _process(dt: float) -> void:
 	if player == null:
 		return
 	_flicker()
+	_cloud_view()
 	if grass_mat:
 		grass_mat.set_shader_parameter("player_pos", player.global_position)
 		grass_mat.set_shader_parameter("player_vel", player.velocity)
@@ -169,6 +171,33 @@ func _fit_window() -> void:
 	win.mode = Window.MODE_MAXIMIZED
 
 var grade_rect: ColorRect
+var cloud_rect: ColorRect
+
+## sunlight with drifting cumulus cloud shadows (shaders/cloud_shadows.gdshader), under the colour grade
+func _clouds() -> void:
+	var cl := CanvasLayer.new()
+	cl.layer = 4
+	add_child(cl)
+	cloud_rect = ColorRect.new()
+	cloud_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cloud_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/cloud_shadows.gdshader")
+	cloud_rect.material = m
+	cl.add_child(cloud_rect)
+	if args.has("noclouds"):
+		cloud_rect.visible = false
+
+func _cloud_view() -> void:
+	if cloud_rect == null or not cloud_rect.visible:
+		return
+	var inv := get_viewport().get_canvas_transform().affine_inverse()
+	var vs := get_viewport().get_visible_rect().size
+	var o: Vector2 = inv * Vector2.ZERO
+	var e: Vector2 = inv * vs
+	var m := cloud_rect.material as ShaderMaterial
+	m.set_shader_parameter("view_origin", o)
+	m.set_shader_parameter("view_size", e - o)
 
 ## colour grading over the world (below the minimap); G toggles it to compare
 func _grade() -> void:
