@@ -117,11 +117,12 @@ def build():
                       [[round(orr), fy0], [X1, fy0], [X1, fy1], [round(orr), fy1]]]
     e['gate'] = [round((ol + orr) / 2), Y1]
     # side walls: from the north wall top down to the south wall's foot
-    sh = Y1 - Y0
-    add('west_wall', scaled(side_src, round(sw * HI), round(sh * HI)), X0, Y0, sw, sh, foot=0, collide=False,
+    sy0 = Y0 + nh - ch + ch * 0.27        # side walls start just under the north posts' heads, so the heads show
+    sh = Y1 - sy0
+    add('west_wall', scaled(side_src, round(sw * HI), round(sh * HI)), X0, sy0, sw, sh, foot=0, collide=False,
         z=Y0 + nh + 3)                       # over the north wall's ends (the user: hide them behind the side walls)
     ITEMS[-1][1]['collision'] = [[[X0, Y0 + nh], [X0 + sw, Y0 + nh], [X0 + sw, Y1 - 4], [X0, Y1 - 4]]]
-    add('east_wall', scaled(sider, round(sw * HI), round(sh * HI)), X1 - sw, Y0, sw, sh, foot=0, collide=False,
+    add('east_wall', scaled(sider, round(sw * HI), round(sh * HI)), X1 - sw, sy0, sw, sh, foot=0, collide=False,
         z=Y0 + nh + 3)
     ITEMS[-1][1]['collision'] = [[[X1 - sw, Y0 + nh], [X1, Y0 + nh], [X1, Y1 - 4], [X1 - sw, Y1 - 4]]]
     # north corner posts back; their top (the part rising above the side walls) hidden behind them: the post is

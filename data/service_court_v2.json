@@ -92,11 +92,11 @@
   "image": "res://art/game/keep/court/west_wall.png",
   "pos": [
    5344,
-   1160
+   1182
   ],
   "size": [
    63,
-   660
+   638
   ],
   "z_line": 1289,
   "collision": [
@@ -125,11 +125,11 @@
   "image": "res://art/game/keep/court/east_wall.png",
   "pos": [
    6185,
-   1160
+   1182
   ],
   "size": [
    63,
-   660
+   638
   ],
   "z_line": 1289,
   "collision": [
