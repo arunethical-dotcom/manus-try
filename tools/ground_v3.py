@@ -132,17 +132,21 @@ def main(dump):
     MEADOW, SUNNY, SHADE, DRY, OLIVE, EARTH, DUST = (hexc(h) for h in
         ('#97AB46', '#BCCA62', '#6E8640', '#B09F5A', '#7E8840', '#A08A52', '#C2AD72'))
     light = smooth(warped(2200, 61, 2400) * 0.45 + warped(700, 62, 650) * 0.35 + warped(240, 63, 200) * 0.20, 0.32, 0.68)
-    blot = smooth(warped(380, 64, 360) * 0.7 + warped(140, 65, 120) * 0.3, 0.58, 0.80)     # darker olive blotches
+    blot = smooth(warped(380, 64, 360) * 0.7 + warped(140, 65, 120) * 0.3, 0.62, 0.70)     # darker olive blotches (defined edge)
+    dryp = smooth(warped(520, 66, 480) * 0.75 + warped(160, 67, 140) * 0.25, 0.70, 0.76) * (1 - near_w)   # dry tan places
+    lushp = smooth(warped(460, 68, 420) * 0.75 + warped(150, 69, 130) * 0.25, 0.70, 0.77) * (1 - dryp)   # rich dark-green places
     col = MEADOW * (1 - np.abs(light - 0.5)[..., None] * 2) + np.where((light > 0.5)[..., None], SUNNY, SHADE) * (np.abs(light - 0.5)[..., None] * 2)
     lerp = lambda a, b, t: a * (1 - t[..., None]) + b * t[..., None]
-    col = lerp(col, DRY, golden * 0.85)
+    col = lerp(col, DRY, smooth(golden, 0.25, 0.6) * 0.85)
+    col = lerp(col, hexc('#B8A162'), dryp * 0.8)
+    col = lerp(col, hexc('#5F8A3A'), lushp * 0.7)
     col = lerp(col, hexc('#6F7C3C'), blot * 0.75)
     col = lerp(col, SHADE * 0.92, np.clip(deep, 0, 1) * 0.75)
     col = lerp(col, OLIVE, moss * 0.6)
     earth_soft = np.clip(np.exp(-dP / 34) * 0.9 + np.exp(-dB / 22) * 0.35, 0, 1) * (~pm)
     col = lerp(col, EARTH, earth_soft)
     col = lerp(col, DUST, np.exp(-dP / 12) * 0.7 * (~pm))
-    col = cv2.GaussianBlur(col, (0, 0), 2.0)                       # 16 world px: no edge anywhere
+    col = cv2.GaussianBlur(col, (0, 0), 1.1)                       # ~9 world px: soft but defined edges
     # warm / cool light and contact shade baked in (one less map for the shader to read)
     col = col * (np.array([0.96, 0.98, 1.01], np.float32) * (1 - lit[..., None]) + np.array([1.03, 1.02, 0.97], np.float32) * lit[..., None])
     col = col * (1 - 0.18 * cv2.GaussianBlur(shade, (0, 0), 1.0))[..., None]
