@@ -42,6 +42,28 @@
   ]
  },
  {
+  "name": "service court gate",
+  "width": 80,
+  "points": [
+   [
+    5796,
+    1760
+   ],
+   [
+    5796,
+    2000
+   ],
+   [
+    6768,
+    2000
+   ],
+   [
+    6768,
+    2620
+   ]
+  ]
+ },
+ {
   "name": "great hall door",
   "width": 80,
   "points": [

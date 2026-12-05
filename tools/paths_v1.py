@@ -13,6 +13,7 @@ P = [
     ('throne steps', MAIN, [(5340, 4310), (5340, 4232)]),
     # main street, west to east below the great buildings
     ('main street', MAIN, [(1250, 4310), (7960, 4310)]),
+    ('service court gate', LANE, [(5796, 1760), (5796, 2000), (6768, 2000), (6768, 2620)]),
     ('great hall door', LANE, [(6700, 4310), (6700, 4205)]),
     ('waiting gallery', LANE, [(4245, 4310), (4245, 4180)]),
     ('stable door', LANE, [(1880, 4310), (1880, 4195)]),

@@ -155,7 +155,11 @@ import royal_stable_v1
 data['royal_stable'] = royal_stable_v1.build(OUT, scaled, polys, bake_shadow)
 import alarm_bell_tower_v1
 data['alarm_bell_tower'] = alarm_bell_tower_v1.build(OUT, scaled, polys, bake_shadow)
-# the Service Court was removed at the user's request (tools/service_court_v1.py kept, unused)
+# the Service Court v2: assembled from the user's straight-on pieces (tools/service_court_v2.py); every piece is its
+# own y-sorted entry ('sc_<piece>')
+import service_court_v2
+for _k, _e in service_court_v2.build().items():
+    data['sc_' + _k] = _e
 import storehouse_v1
 data['storehouse'] = storehouse_v1.build(OUT, scaled, polys, bake_shadow)
 import washhouse_v1
