@@ -51,10 +51,10 @@ void fragment() {
 		vec2 adv = world - drift;                                          // field carried downwind
 		// gusts: big slow envelope (tens of metres, one every 10+ s) times honami patches (2-5 m)
 		float env = smoothstep(0.35, 0.85, vnoise(adv / 520.0));
-		float patch = vnoise(adv / 55.0) * 0.65 + vnoise(adv / 21.0) * 0.35;
+		float patch = vnoise(adv / 40.0);                                   // one octave (cheaper)
 		float gust = env * smoothstep(0.30, 0.80, patch);
 		// stem sway: ~0.55 Hz, phase varies over the field so neighbours are not in lockstep
-		float ph = vnoise(world / 34.0) * 6.2832 + dot(world, dir) * 0.012;
+		float ph = sin(world.x * 0.183) * 2.1 + sin(world.y * 0.231 + world.x * 0.07) * 2.1 + dot(world, dir) * 0.012;   // no noise lookup
 		float sway = sin(TIME * 6.2832 * sway_hz + ph) * (0.45 + 0.55 * env);
 		vec2 off = dir * (lean_px * (0.35 + 0.65 * sway) + gust_px * gust);
 		// player: grass pressed outward around the feet, a little further behind while walking

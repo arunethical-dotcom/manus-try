@@ -173,6 +173,8 @@ func _fit_window() -> void:
 
 var grade_rect: ColorRect
 var cloud_rect: ColorRect
+var cloud_vp: SubViewport
+var cloud_map: ColorRect
 
 ## One wind for the whole world, as in the real atmosphere:
 ##  * the wind at cloud level (~1 km) carries the clouds, ~6.5 m/s; its direction wanders slowly (tens of degrees
@@ -197,8 +199,8 @@ func _wind(dt: float) -> void:
 	var surface := aloft - SURFACE_TURN                                                         # left of the wind aloft
 	cloud_drift += Vector2(cos(aloft), sin(aloft)) * speed * dt
 	grass_drift += Vector2(cos(surface), sin(surface)) * speed * SURFACE_FACTOR * dt
-	if cloud_rect:
-		(cloud_rect.material as ShaderMaterial).set_shader_parameter("drift", cloud_drift)
+	if cloud_map:
+		(cloud_map.material as ShaderMaterial).set_shader_parameter("drift", cloud_drift)
 	if grass_mat:
 		grass_mat.set_shader_parameter("wind_angle", surface)
 		grass_mat.set_shader_parameter("drift", grass_drift)
@@ -211,12 +213,27 @@ func _clouds() -> void:
 	cloud_rect = ColorRect.new()
 	cloud_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cloud_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	# the clouds are worked out on a tiny picture (1/16 of the screen) and stretched: they are soft, so it looks
+	# the same, at a small fraction of the cost
+	cloud_vp = SubViewport.new()
+	cloud_vp.size = Vector2i(120, 68)
+	cloud_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	cloud_vp.disable_3d = true
+	add_child(cloud_vp)
+	cloud_map = ColorRect.new()
+	cloud_map.size = Vector2(cloud_vp.size)
+	var lm := ShaderMaterial.new()
+	lm.shader = load("res://shaders/cloud_light.gdshader")
+	cloud_map.material = lm
+	cloud_vp.add_child(cloud_map)
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/cloud_shadows.gdshader")
+	m.set_shader_parameter("light_map", cloud_vp.get_texture())
 	cloud_rect.material = m
 	cl.add_child(cloud_rect)
 	if args.has("noclouds"):
 		cloud_rect.visible = false
+		cloud_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
 func _cloud_view() -> void:
 	if cloud_rect == null or not cloud_rect.visible:
@@ -225,7 +242,7 @@ func _cloud_view() -> void:
 	var vs := get_viewport().get_visible_rect().size
 	var o: Vector2 = inv * Vector2.ZERO
 	var e: Vector2 = inv * vs
-	var m := cloud_rect.material as ShaderMaterial
+	var m := cloud_map.material as ShaderMaterial
 	m.set_shader_parameter("view_origin", o)
 	m.set_shader_parameter("view_size", e - o)
 
