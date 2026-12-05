@@ -98,7 +98,7 @@
    63,
    660
   ],
-  "z_line": 1223,
+  "z_line": 1289,
   "collision": [
    [
     [
@@ -131,7 +131,7 @@
    63,
    660
   ],
-  "z_line": 1223,
+  "z_line": 1289,
   "collision": [
    [
     [
@@ -156,72 +156,6 @@
  "post_0": {
   "name": "Service Court",
   "image": "res://art/game/keep/court/post_0.png",
-  "pos": [
-   5338,
-   1143
-  ],
-  "size": [
-   74,
-   143
-  ],
-  "z_line": 1288,
-  "collision": [
-   [
-    [
-     5342,
-     1236
-    ],
-    [
-     5408,
-     1236
-    ],
-    [
-     5408,
-     1284
-    ],
-    [
-     5342,
-     1284
-    ]
-   ]
-  ]
- },
- "post_1": {
-  "name": "Service Court",
-  "image": "res://art/game/keep/court/post_1.png",
-  "pos": [
-   6180,
-   1143
-  ],
-  "size": [
-   74,
-   143
-  ],
-  "z_line": 1288,
-  "collision": [
-   [
-    [
-     6184,
-     1236
-    ],
-    [
-     6250,
-     1236
-    ],
-    [
-     6250,
-     1284
-    ],
-    [
-     6184,
-     1284
-    ]
-   ]
-  ]
- },
- "post_2": {
-  "name": "Service Court",
-  "image": "res://art/game/keep/court/post_2.png",
   "pos": [
    5338,
    1677
@@ -252,9 +186,9 @@
    ]
   ]
  },
- "post_3": {
+ "post_1": {
   "name": "Service Court",
-  "image": "res://art/game/keep/court/post_3.png",
+  "image": "res://art/game/keep/court/post_1.png",
   "pos": [
    6180,
    1677
