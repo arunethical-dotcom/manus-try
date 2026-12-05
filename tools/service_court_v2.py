@@ -124,6 +124,10 @@ def build():
     add('east_wall', scaled(sider, round(sw * HI), round(sh * HI)), X1 - sw, Y0, sw, sh, foot=0, collide=False,
         z=Y0 + nh + 3)
     ITEMS[-1][1]['collision'] = [[[X1 - sw, Y0 + nh], [X1, Y0 + nh], [X1, Y1 - 4], [X1 - sw, Y1 - 4]]]
+    # north corner posts back; their top (the part rising above the side walls) hidden behind them: the post is
+    # drawn under the side wall, and only its lower half shows below the walkway
+    for i, (px, py) in enumerate([(X0 - (cw - sw) / 2, Y0 + nh - ch), (X1 - sw - (cw - sw) / 2, Y0 + nh - ch)]):
+        add(f'npost_{i}', scaled(csrc, round(cw * HI), round(ch * HI)), px, py, cw, ch, foot=ch * 0.35, z=Y0 + nh + 1)
     for i, (px, py) in enumerate([(X0 - (cw - sw) / 2, Y1 - ch), (X1 - sw - (cw - sw) / 2, Y1 - ch)]):
         add(f'post_{i}', scaled(csrc, round(cw * HI), round(ch * HI)), px, py, cw, ch, foot=ch * 0.35, z=py + ch + 2)
     # floor: the cobble tile, seams fixed, covering the yard
