@@ -15,7 +15,9 @@ uniform vec2 world_size = vec2(11072.0, 6640.0);
 uniform float tile_world = 512.0;
 uniform float detail = 1.15;
 uniform float bands = 16.0;                    // painted tone steps across the land's brightness
-uniform float sat = 0.78;                       // the game's colour grade adds saturation; this brings the land back to the example's                    // strength of the tile marks
+uniform float sat = 0.82;
+uniform float contrast = 1.14;                 // around the land's mid tone
+uniform float hue_shift = 1.0;                 // lit areas lean warm yellow, shade leans cool blue-green                       // the game's colour grade adds saturation; this brings the land back to the example's                    // strength of the tile marks
 
 // average colour of each ground type (measured from the tiles), so only the marks are kept
 const vec3 M_LUSH = vec3(110.0, 178.0, 46.0) / 255.0;
@@ -80,7 +82,13 @@ void fragment() {
 	float lum = dot(d, vec3(0.333));
 	vec3 c = col + mix(vec3(lum), d, 0.35) * detail * (0.7 + 0.6 * cl) * (0.8 + 0.9 * edge);
 
+	// colour ramp (pixel-art hue shifting): warm light, cool shade, a touch more contrast
 	float l = dot(c, vec3(0.299, 0.587, 0.114));
+	float lt = smoothstep(0.30, 0.68, l);
+	vec3 ramp = mix(vec3(0.89, 0.97, 1.09), vec3(1.04, 1.02, 0.91), lt);
+	c *= mix(vec3(1.0), ramp, hue_shift);
+	c = (c - 0.46) * contrast + 0.46;
+	l = dot(c, vec3(0.299, 0.587, 0.114));
 	c = mix(vec3(l), c, sat);
 	COLOR = vec4(c, 1.0);
 }
