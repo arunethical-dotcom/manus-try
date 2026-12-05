@@ -366,8 +366,8 @@ func _ground_v3() -> Node2D:
 	m.shader = load("res://shaders/ground_v3.gdshader")
 	m.set_shader_parameter("tiles", load("res://art/game/ground3/tiles.png"))
 	m.set_shader_parameter("ctrl_a", load("res://art/game/ground3/ctrl_a.png"))
-	m.set_shader_parameter("ctrl_b", load("res://art/game/ground3/ctrl_b.png"))
 	m.set_shader_parameter("noise_tex", load("res://art/game/ground3/noise.png"))
+	m.set_shader_parameter("colour_map", load("res://art/game/ground3/colour.png"))
 	m.set_shader_parameter("world_size", ws)
 	m.set_shader_parameter("tile_world", float(G["tile_world"]))
 	base.material = m
@@ -392,7 +392,9 @@ func _ground_v3() -> Node2D:
 		ps.position = Vector2(c[0], c[1])
 		ps.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		root.add_child(ps)
-	# 4: scatter, one MultiMesh
+	# 4: scatter, one MultiMesh (land-only build: none)
+	if (G["scatter"] as Array).is_empty():
+		return root
 	var rects: Array = G["rects"]
 	var kinds: Array = G["kind"]
 	var inst: Array = G["scatter"]
