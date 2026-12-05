@@ -19,6 +19,7 @@ const STATIC_SHADOWS := false
 var L: Dictionary
 var player: CharacterBody2D
 var grass_mat: ShaderMaterial
+var sway_mats: Array = []
 var walls_body: StaticBody2D
 var front: Array = []
 var back: Array = []
@@ -55,6 +56,7 @@ func _ready() -> void:
 	_ground()
 	_walls()
 	_keep_exterior()
+	_base_grass()
 	_player()
 	_clouds()
 	_grade()
@@ -204,6 +206,11 @@ func _wind(dt: float) -> void:
 	if grass_mat:
 		grass_mat.set_shader_parameter("wind_angle", surface)
 		grass_mat.set_shader_parameter("drift", grass_drift)
+	for m in sway_mats:
+		m.set_shader_parameter("wind_angle", surface)
+		m.set_shader_parameter("drift", grass_drift)
+		m.set_shader_parameter("player_pos", player.global_position)
+		m.set_shader_parameter("player_vel", player.velocity)
 
 ## sunlight with drifting cumulus cloud shadows (shaders/cloud_shadows.gdshader), under the colour grade
 func _clouds() -> void:
@@ -591,6 +598,33 @@ func _flicker() -> void:
 		g.modulate.a = clampf(n, 0.0, 1.0)
 		var k: float = f[1] * (0.96 + 0.05 * sin(t * 5.1 + ph))
 		g.scale = Vector2(k, k * 0.85)
+
+## grass over building / wall bases, swaying in the wind (tools/base_grass.py, shaders/grass_sway.gdshader)
+func _base_grass() -> void:
+	if not FileAccess.file_exists("res://data/base_grass.json"):
+		return
+	var sh: Shader = load("res://shaders/grass_sway.gdshader")
+	var walls := get_node_or_null("Walls")
+	for g in JSON.parse_string(FileAccess.get_file_as_string("res://data/base_grass.json")):
+		var sp := Sprite2D.new()
+		sp.texture = load(String(g["image"]))
+		sp.centered = false
+		sp.position = Vector2(g["pos"][0], g["pos"][1])
+		var sz := Vector2(g["size"][0], g["size"][1])
+		sp.scale = sz / sp.texture.get_size()
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		var m := ShaderMaterial.new()
+		m.shader = sh
+		m.set_shader_parameter("root_tex", load(String(g["root"])))
+		m.set_shader_parameter("size_world", sz)
+		sp.material = m
+		sway_mats.append(m)
+		if g.has("wall") and walls:
+			walls.add_child(sp)
+		else:
+			sp.z_index = 2
+			add_child(sp)
+			keep_sprites.append([sp, float(g["z_line"]) + 0.5])
 
 func _keep_exterior() -> void:
 	if not FileAccess.file_exists("res://data/keep_buildings.json"):

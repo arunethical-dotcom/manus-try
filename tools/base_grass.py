@@ -5,7 +5,7 @@ ground is removed, and grass grows a little up over its base.
 For every sprite in data/keep_buildings.json and every curtain-wall chunk:
   1 outline: in each column, the dark run at the very bottom (and its soft fringe) is repainted in the colour just
     above it, slightly shaded, so the base meets the ground without a black line
-  2 grass: where the ground just below is grass (not paving or earth), a fringe of blades grows up over the base.
+  2 grass (a separate layer, so it can sway in the wind - shaders/grass_sway.gdshader): where the ground just below is grass (not paving or earth), a fringe of blades grows up over the base.
     It varies along the wall: smooth noise sets height (clumps, short stretches, bare gaps), density and lean; now
     and then a tall tuft. Each blade is drawn with a shaded back stroke, a root-to-tip gradient and a bright tip
     (richer definition), coloured from the grass below it.
@@ -71,7 +71,9 @@ def process(path, wx0, wy0, ww, wh, seed, grass=True):
             x0_, x1_ = max(0, x - 2), min(w, x + 3); ya_ = max(0, y - k - 4)
             c = a[ya_:max(ya_ + 1, y - k), x0_:x1_, :3].reshape(-1, 3).astype(float).mean(0)
             a[y - k + 1:y + 1, x, :3] = (c * 0.86).astype(np.uint8)
-    canvas = a.astype(np.float32)
+    out_b = a.copy(); out_b[..., 3] = np.where(out_b[..., 3] > 120, 255, 0)
+    Image.fromarray(out_b).save(path)                       # the building: outline fixed, no grass baked in
+    canvas = np.zeros(a.shape, np.float32)                  # the grass layer
     r = np.random.RandomState(seed)
     n = w + 64
     def sn(period, s):
@@ -112,26 +114,43 @@ def process(path, wx0, wy0, ww, wh, seed, grass=True):
             if 0 <= tx < w and 0 <= ty < h:
                 canvas[ty, tx, :3] = np.minimum(tip * 1.12 + 12, 255); canvas[ty, tx, 3] = 255
             drawn += 1
-    out = np.clip(canvas, 0, 255).astype(np.uint8)
-    out[..., 3] = np.where(out[..., 3] > 120, 255, 0)
-    Image.fromarray(out).save(path)
-    return drawn
+    g = np.clip(canvas, 0, 255).astype(np.uint8)
+    g[..., 3] = np.where(g[..., 3] > 120, 255, 0)
+    rows = np.nonzero(g[..., 3].any(1))[0]
+    if not len(rows): return 0, None
+    y0, y1 = max(0, rows[0] - 2), min(h, rows[-1] + 3)
+    strip = g[y0:y1]
+    # root line per column (where blades grow from), normalised to the strip, for the sway shader
+    root = np.array([(min(bottoms[x] + 2 * sc, y1) - y0) / (y1 - y0) if bottoms[x] >= 0 else 1.0 for x in range(w)])
+    root = np.clip(cv2.GaussianBlur(root.reshape(1, -1).astype(np.float32), (0, 0), 2).ravel(), 0, 1)
+    rimg = np.repeat((root * 255).astype(np.uint8)[None, :], 2, 0)
+    gd = os.path.join(ROOT, 'art/game/grass'); os.makedirs(gd, exist_ok=True)
+    name = os.path.splitext(os.path.basename(path))[0]
+    Image.fromarray(strip).save(os.path.join(gd, name + '_grass.png'))
+    Image.fromarray(rimg).save(os.path.join(gd, name + '_root.png'))
+    return drawn, {'image': f'res://art/game/grass/{name}_grass.png', 'root': f'res://art/game/grass/{name}_root.png',
+                   'pos': [round(wx0, 2), round(wy0 + y0 / sc, 2)], 'size': [round(ww, 2), round((y1 - y0) / sc, 2)]}
 
 
 def run():
     B = json.load(open(os.path.join(ROOT, 'data/keep_buildings.json')))
-    tot = 0
+    tot = 0; layers = []
     for i, (k, b) in enumerate(B.items()):
         if b.get('floor'): continue
         p = os.path.join(ROOT, b['image'].replace('res://', ''))
         # inside the Service Court yard the ground is the cobble floor sprite: no grass there
         inner = k.startswith('sc_') and k not in ('sc_south_gate', 'sc_post_0', 'sc_post_1', 'sc_west_wall', 'sc_east_wall', 'sc_north_wall', 'sc_npost_0', 'sc_npost_1')
-        tot += process(p, b['pos'][0], b['pos'][1], b['size'][0], b['size'][1], 100 + i, grass=not inner)
+        n_, lay = process(p, b['pos'][0], b['pos'][1], b['size'][0], b['size'][1], 100 + i, grass=not inner)
+        tot += n_
+        if lay: lay['parent'] = k; lay['z_line'] = b['z_line']; layers.append(lay)
     for i, c in enumerate(L['chunks']):
         if not c.get('wall'): continue
         p = os.path.join(ROOT, 'art/game/walls/wall_%d_%d.png' % (c['x'], c['y']))
-        im = Image.open(clean_copy(p)); tot += process(p, c['x'], c['y'], im.size[0], im.size[1], 900 + i)
-    print('base grass blades', tot)
+        im = Image.open(clean_copy(p)); n_, lay = process(p, c['x'], c['y'], im.size[0], im.size[1], 900 + i)
+        tot += n_
+        if lay: lay['wall'] = True; layers.append(lay)
+    json.dump(layers, open(os.path.join(ROOT, 'data/base_grass.json'), 'w'), indent=0)
+    print('base grass blades', tot, 'layers', len(layers))
 
 
 if __name__ == '__main__':

@@ -1,0 +1,1122 @@
+[
+{
+"image": "res://art/game/grass/barracks_armory_grass.png",
+"root": "res://art/game/grass/barracks_armory_root.png",
+"pos": [
+2392,
+4419.22
+],
+"size": [
+1440,
+443.25
+],
+"parent": "barracks_armory",
+"z_line": 4515
+},
+{
+"image": "res://art/game/grass/holdfast_grass.png",
+"root": "res://art/game/grass/holdfast_root.png",
+"pos": [
+2390,
+1994.97
+],
+"size": [
+1600,
+794.71
+],
+"parent": "holdfast",
+"z_line": 1345
+},
+{
+"image": "res://art/game/grass/kingsguard_hall_grass.png",
+"root": "res://art/game/grass/kingsguard_hall_root.png",
+"pos": [
+8024,
+4817.0
+],
+"size": [
+493,
+131.0
+],
+"parent": "kingsguard_hall",
+"z_line": 4827
+},
+{
+"image": "res://art/game/grass/royal_stable_grass.png",
+"root": "res://art/game/grass/royal_stable_root.png",
+"pos": [
+1160,
+4005.96
+],
+"size": [
+1440,
+194.34
+],
+"parent": "royal_stable",
+"z_line": 4150
+},
+{
+"image": "res://art/game/grass/alarm_bell_tower_grass.png",
+"root": "res://art/game/grass/alarm_bell_tower_root.png",
+"pos": [
+4404,
+5143.0
+],
+"size": [
+131,
+7.0
+],
+"parent": "alarm_bell_tower",
+"z_line": 5139
+},
+{
+"image": "res://art/game/grass/storehouse_grass.png",
+"root": "res://art/game/grass/storehouse_root.png",
+"pos": [
+6819,
+2036.35
+],
+"size": [
+1090,
+281.93
+],
+"parent": "storehouse",
+"z_line": 2280
+},
+{
+"image": "res://art/game/grass/washhouse_grass.png",
+"root": "res://art/game/grass/washhouse_root.png",
+"pos": [
+6000,
+2320.46
+],
+"size": [
+717,
+230.82
+],
+"parent": "washhouse",
+"z_line": 2537
+},
+{
+"image": "res://art/game/grass/servants_hall_grass.png",
+"root": "res://art/game/grass/servants_hall_root.png",
+"pos": [
+4840,
+2296.68
+],
+"size": [
+1135,
+198.41
+],
+"parent": "servants_hall",
+"z_line": 2468
+},
+{
+"image": "res://art/game/grass/stewards_house_grass.png",
+"root": "res://art/game/grass/stewards_house_root.png",
+"pos": [
+4165,
+2136.05
+],
+"size": [
+665,
+358.85
+],
+"parent": "stewards_house",
+"z_line": 2465
+},
+{
+"image": "res://art/game/grass/hay_barn_grass.png",
+"root": "res://art/game/grass/hay_barn_root.png",
+"pos": [
+2650,
+4009.0
+],
+"size": [
+550,
+191.0
+],
+"parent": "hay_barn",
+"z_line": 4183
+},
+{
+"image": "res://art/game/grass/kennels_grass.png",
+"root": "res://art/game/grass/kennels_root.png",
+"pos": [
+4420,
+1365.0
+],
+"size": [
+520,
+132.0
+],
+"parent": "kennels",
+"z_line": 1482
+},
+{
+"image": "res://art/game/grass/hand_tower_grass.png",
+"root": "res://art/game/grass/hand_tower_root.png",
+"pos": [
+8539,
+2139.26
+],
+"size": [
+512,
+190.36
+],
+"parent": "hand_tower",
+"z_line": 2154
+},
+{
+"image": "res://art/game/grass/council_chamber_grass.png",
+"root": "res://art/game/grass/council_chamber_root.png",
+"pos": [
+7825,
+3281.41
+],
+"size": [
+544,
+486.38
+],
+"parent": "council_chamber",
+"z_line": 3544
+},
+{
+"image": "res://art/game/grass/spymasters_house_grass.png",
+"root": "res://art/game/grass/spymasters_house_root.png",
+"pos": [
+9208,
+3236.38
+],
+"size": [
+674,
+33.48
+],
+"parent": "spymasters_house",
+"z_line": 3164
+},
+{
+"image": "res://art/game/grass/archive_vault_grass.png",
+"root": "res://art/game/grass/archive_vault_root.png",
+"pos": [
+8355,
+3897.29
+],
+"size": [
+954,
+31.01
+],
+"parent": "archive_vault",
+"z_line": 3784
+},
+{
+"image": "res://art/game/grass/maesters_rookery_grass.png",
+"root": "res://art/game/grass/maesters_rookery_root.png",
+"pos": [
+9280,
+4667.8
+],
+"size": [
+636,
+72.0
+],
+"parent": "maesters_rookery",
+"z_line": 4599
+},
+{
+"image": "res://art/game/grass/kitchens_grass.png",
+"root": "res://art/game/grass/kitchens_root.png",
+"pos": [
+6432,
+2941.35
+],
+"size": [
+735,
+257.73
+],
+"parent": "kitchens",
+"z_line": 3135
+},
+{
+"image": "res://art/game/grass/throne_hall_grass.png",
+"root": "res://art/game/grass/throne_hall_root.png",
+"pos": [
+4611,
+3242.63
+],
+"size": [
+1459,
+990.59
+],
+"parent": "throne_hall",
+"z_line": 3946
+},
+{
+"image": "res://art/game/grass/waiting_gallery_grass.png",
+"root": "res://art/game/grass/waiting_gallery_root.png",
+"pos": [
+3524,
+3782.5
+],
+"size": [
+1443,
+402.5
+],
+"parent": "waiting_gallery",
+"z_line": 4134
+},
+{
+"image": "res://art/game/grass/sisters_apartment_grass.png",
+"root": "res://art/game/grass/sisters_apartment_root.png",
+"pos": [
+1952,
+2672.2
+],
+"size": [
+1088,
+626.84
+],
+"parent": "sisters_apartment",
+"z_line": 3244
+},
+{
+"image": "res://art/game/grass/great_hall_grass.png",
+"root": "res://art/game/grass/great_hall_root.png",
+"pos": [
+6150,
+3977.03
+],
+"size": [
+1100,
+232.83
+],
+"parent": "great_hall",
+"z_line": 4190
+},
+{
+"image": "res://art/game/grass/south_gate_grass.png",
+"root": "res://art/game/grass/south_gate_root.png",
+"pos": [
+5344,
+1799.5
+],
+"size": [
+905,
+20.5
+],
+"parent": "sc_south_gate",
+"z_line": 1818
+},
+{
+"image": "res://art/game/grass/west_wall_grass.png",
+"root": "res://art/game/grass/west_wall_root.png",
+"pos": [
+5344,
+1725.5
+],
+"size": [
+63,
+95.0
+],
+"parent": "sc_west_wall",
+"z_line": 1289
+},
+{
+"image": "res://art/game/grass/east_wall_grass.png",
+"root": "res://art/game/grass/east_wall_root.png",
+"pos": [
+6185,
+1726.5
+],
+"size": [
+63,
+94.0
+],
+"parent": "sc_east_wall",
+"z_line": 1289
+},
+{
+"image": "res://art/game/grass/npost_0_grass.png",
+"root": "res://art/game/grass/npost_0_root.png",
+"pos": [
+5338,
+1184.5
+],
+"size": [
+74,
+101.5
+],
+"parent": "sc_npost_0",
+"z_line": 1287
+},
+{
+"image": "res://art/game/grass/npost_1_grass.png",
+"root": "res://art/game/grass/npost_1_root.png",
+"pos": [
+6180,
+1181.5
+],
+"size": [
+74,
+104.5
+],
+"parent": "sc_npost_1",
+"z_line": 1287
+},
+{
+"image": "res://art/game/grass/post_0_grass.png",
+"root": "res://art/game/grass/post_0_root.png",
+"pos": [
+5338,
+1717.5
+],
+"size": [
+74,
+10.0
+],
+"parent": "sc_post_0",
+"z_line": 1822
+},
+{
+"image": "res://art/game/grass/post_1_grass.png",
+"root": "res://art/game/grass/post_1_root.png",
+"pos": [
+6180,
+1720.5
+],
+"size": [
+74,
+99.5
+],
+"parent": "sc_post_1",
+"z_line": 1822
+},
+{
+"image": "res://art/game/grass/wall_5120_0_grass.png",
+"root": "res://art/game/grass/wall_5120_0_root.png",
+"pos": [
+5120,
+485.0
+],
+"size": [
+512,
+16.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_5120_512_grass.png",
+"root": "res://art/game/grass/wall_5120_512_root.png",
+"pos": [
+5120,
+800.0
+],
+"size": [
+512,
+181.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_5632_512_grass.png",
+"root": "res://art/game/grass/wall_5632_512_root.png",
+"pos": [
+5632,
+813.0
+],
+"size": [
+512,
+168.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_1536_1024_grass.png",
+"root": "res://art/game/grass/wall_1536_1024_root.png",
+"pos": [
+1536,
+1491.0
+],
+"size": [
+512,
+45.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_2048_1024_grass.png",
+"root": "res://art/game/grass/wall_2048_1024_root.png",
+"pos": [
+2048,
+1285.0
+],
+"size": [
+512,
+189.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_2560_1024_grass.png",
+"root": "res://art/game/grass/wall_2560_1024_root.png",
+"pos": [
+2560,
+1277.0
+],
+"size": [
+512,
+45.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_3072_1024_grass.png",
+"root": "res://art/game/grass/wall_3072_1024_root.png",
+"pos": [
+3072,
+1277.0
+],
+"size": [
+512,
+45.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_3584_1024_grass.png",
+"root": "res://art/game/grass/wall_3584_1024_root.png",
+"pos": [
+3584,
+1277.0
+],
+"size": [
+512,
+45.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_4096_1024_grass.png",
+"root": "res://art/game/grass/wall_4096_1024_root.png",
+"pos": [
+4096,
+1278.0
+],
+"size": [
+512,
+46.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_4608_1024_grass.png",
+"root": "res://art/game/grass/wall_4608_1024_root.png",
+"pos": [
+4608,
+1188.0
+],
+"size": [
+512,
+133.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_5120_1024_grass.png",
+"root": "res://art/game/grass/wall_5120_1024_root.png",
+"pos": [
+5120,
+1141.0
+],
+"size": [
+512,
+60.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_5632_1024_grass.png",
+"root": "res://art/game/grass/wall_5632_1024_root.png",
+"pos": [
+5632,
+1138.0
+],
+"size": [
+512,
+96.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_6144_1024_grass.png",
+"root": "res://art/game/grass/wall_6144_1024_root.png",
+"pos": [
+6144,
+1225.0
+],
+"size": [
+512,
+96.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_6656_1024_grass.png",
+"root": "res://art/game/grass/wall_6656_1024_root.png",
+"pos": [
+6656,
+1280.0
+],
+"size": [
+512,
+42.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_7168_1024_grass.png",
+"root": "res://art/game/grass/wall_7168_1024_root.png",
+"pos": [
+7168,
+1277.0
+],
+"size": [
+512,
+45.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_7680_1024_grass.png",
+"root": "res://art/game/grass/wall_7680_1024_root.png",
+"pos": [
+7680,
+1278.0
+],
+"size": [
+512,
+44.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_8192_1024_grass.png",
+"root": "res://art/game/grass/wall_8192_1024_root.png",
+"pos": [
+8192,
+1280.0
+],
+"size": [
+512,
+93.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_8704_1024_grass.png",
+"root": "res://art/game/grass/wall_8704_1024_root.png",
+"pos": [
+8704,
+1359.0
+],
+"size": [
+512,
+177.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_512_1536_grass.png",
+"root": "res://art/game/grass/wall_512_1536_root.png",
+"pos": [
+512,
+1708.0
+],
+"size": [
+512,
+52.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_1024_1536_grass.png",
+"root": "res://art/game/grass/wall_1024_1536_root.png",
+"pos": [
+1024,
+1790.0
+],
+"size": [
+512,
+195.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_1536_1536_grass.png",
+"root": "res://art/game/grass/wall_1536_1536_root.png",
+"pos": [
+1536,
+1536.0
+],
+"size": [
+512,
+266.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_8704_1536_grass.png",
+"root": "res://art/game/grass/wall_8704_1536_root.png",
+"pos": [
+8704,
+1536.0
+],
+"size": [
+512,
+86.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_9216_1536_grass.png",
+"root": "res://art/game/grass/wall_9216_1536_root.png",
+"pos": [
+9216,
+1605.0
+],
+"size": [
+512,
+343.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_9728_1536_grass.png",
+"root": "res://art/game/grass/wall_9728_1536_root.png",
+"pos": [
+9728,
+1928.0
+],
+"size": [
+512,
+47.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_10240_1536_grass.png",
+"root": "res://art/game/grass/wall_10240_1536_root.png",
+"pos": [
+10240,
+1712.0
+],
+"size": [
+512,
+48.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_1024_2048_grass.png",
+"root": "res://art/game/grass/wall_1024_2048_root.png",
+"pos": [
+1024,
+2082.0
+],
+"size": [
+512,
+423.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_9728_2048_grass.png",
+"root": "res://art/game/grass/wall_9728_2048_root.png",
+"pos": [
+9728,
+2082.0
+],
+"size": [
+512,
+423.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_512_2560_grass.png",
+"root": "res://art/game/grass/wall_512_2560_root.png",
+"pos": [
+512,
+2748.0
+],
+"size": [
+512,
+28.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_1024_2560_grass.png",
+"root": "res://art/game/grass/wall_1024_2560_root.png",
+"pos": [
+1024,
+2667.0
+],
+"size": [
+512,
+201.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_9728_2560_grass.png",
+"root": "res://art/game/grass/wall_9728_2560_root.png",
+"pos": [
+9728,
+2667.0
+],
+"size": [
+512,
+13.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_10240_2560_grass.png",
+"root": "res://art/game/grass/wall_10240_2560_root.png",
+"pos": [
+10240,
+2756.0
+],
+"size": [
+512,
+45.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_10240_4608_grass.png",
+"root": "res://art/game/grass/wall_10240_4608_root.png",
+"pos": [
+10240,
+4927.0
+],
+"size": [
+512,
+42.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_512_5120_grass.png",
+"root": "res://art/game/grass/wall_512_5120_root.png",
+"pos": [
+512,
+5296.0
+],
+"size": [
+512,
+124.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_1024_5120_grass.png",
+"root": "res://art/game/grass/wall_1024_5120_root.png",
+"pos": [
+1024,
+5491.0
+],
+"size": [
+512,
+141.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_4608_5120_grass.png",
+"root": "res://art/game/grass/wall_4608_5120_root.png",
+"pos": [
+4608,
+5537.0
+],
+"size": [
+512,
+95.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_5120_5120_grass.png",
+"root": "res://art/game/grass/wall_5120_5120_root.png",
+"pos": [
+5120,
+5298.0
+],
+"size": [
+512,
+334.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_5632_5120_grass.png",
+"root": "res://art/game/grass/wall_5632_5120_root.png",
+"pos": [
+5632,
+5297.0
+],
+"size": [
+512,
+335.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_6144_5120_grass.png",
+"root": "res://art/game/grass/wall_6144_5120_root.png",
+"pos": [
+6144,
+5577.0
+],
+"size": [
+512,
+55.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_9216_5120_grass.png",
+"root": "res://art/game/grass/wall_9216_5120_root.png",
+"pos": [
+9216,
+5608.0
+],
+"size": [
+512,
+18.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_9728_5120_grass.png",
+"root": "res://art/game/grass/wall_9728_5120_root.png",
+"pos": [
+9728,
+5308.0
+],
+"size": [
+512,
+306.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_10240_5120_grass.png",
+"root": "res://art/game/grass/wall_10240_5120_root.png",
+"pos": [
+10240,
+5262.0
+],
+"size": [
+512,
+61.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_1024_5632_grass.png",
+"root": "res://art/game/grass/wall_1024_5632_root.png",
+"pos": [
+1024,
+5632.0
+],
+"size": [
+512,
+138.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_1536_5632_grass.png",
+"root": "res://art/game/grass/wall_1536_5632_root.png",
+"pos": [
+1536,
+5756.0
+],
+"size": [
+512,
+90.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_2048_5632_grass.png",
+"root": "res://art/game/grass/wall_2048_5632_root.png",
+"pos": [
+2048,
+5787.0
+],
+"size": [
+512,
+51.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_2560_5632_grass.png",
+"root": "res://art/game/grass/wall_2560_5632_root.png",
+"pos": [
+2560,
+5788.0
+],
+"size": [
+512,
+50.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_3072_5632_grass.png",
+"root": "res://art/game/grass/wall_3072_5632_root.png",
+"pos": [
+3072,
+5786.0
+],
+"size": [
+512,
+52.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_3584_5632_grass.png",
+"root": "res://art/game/grass/wall_3584_5632_root.png",
+"pos": [
+3584,
+5785.0
+],
+"size": [
+512,
+53.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_4096_5632_grass.png",
+"root": "res://art/game/grass/wall_4096_5632_root.png",
+"pos": [
+4096,
+5786.0
+],
+"size": [
+512,
+52.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_4608_5632_grass.png",
+"root": "res://art/game/grass/wall_4608_5632_root.png",
+"pos": [
+4608,
+5632.0
+],
+"size": [
+512,
+214.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_6144_5632_grass.png",
+"root": "res://art/game/grass/wall_6144_5632_root.png",
+"pos": [
+6144,
+5632.0
+],
+"size": [
+512,
+214.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_6656_5632_grass.png",
+"root": "res://art/game/grass/wall_6656_5632_root.png",
+"pos": [
+6656,
+5788.0
+],
+"size": [
+512,
+50.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_7168_5632_grass.png",
+"root": "res://art/game/grass/wall_7168_5632_root.png",
+"pos": [
+7168,
+5786.0
+],
+"size": [
+512,
+52.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_7680_5632_grass.png",
+"root": "res://art/game/grass/wall_7680_5632_root.png",
+"pos": [
+7680,
+5787.0
+],
+"size": [
+512,
+51.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_8192_5632_grass.png",
+"root": "res://art/game/grass/wall_8192_5632_root.png",
+"pos": [
+8192,
+5786.0
+],
+"size": [
+512,
+52.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_8704_5632_grass.png",
+"root": "res://art/game/grass/wall_8704_5632_root.png",
+"pos": [
+8704,
+5783.0
+],
+"size": [
+512,
+55.0
+],
+"wall": true
+},
+{
+"image": "res://art/game/grass/wall_9216_5632_grass.png",
+"root": "res://art/game/grass/wall_9216_5632_root.png",
+"pos": [
+9216,
+5632.0
+],
+"size": [
+512,
+214.0
+],
+"wall": true
+}
+]
