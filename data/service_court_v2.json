@@ -92,11 +92,11 @@
   "image": "res://art/game/keep/court/west_wall.png",
   "pos": [
    5344,
-   1182
+   1193
   ],
   "size": [
    63,
-   638
+   627
   ],
   "z_line": 1289,
   "collision": [
@@ -125,11 +125,11 @@
   "image": "res://art/game/keep/court/east_wall.png",
   "pos": [
    6185,
-   1182
+   1193
   ],
   "size": [
    63,
-   638
+   627
   ],
   "z_line": 1289,
   "collision": [
@@ -158,22 +158,22 @@
   "image": "res://art/game/keep/court/npost_0.png",
   "pos": [
    5338,
-   1143
+   1158
   ],
   "size": [
    74,
-   143
+   128
   ],
   "z_line": 1287,
   "collision": [
    [
     [
      5342,
-     1236
+     1241
     ],
     [
      5408,
-     1236
+     1241
     ],
     [
      5408,
@@ -191,22 +191,22 @@
   "image": "res://art/game/keep/court/npost_1.png",
   "pos": [
    6180,
-   1143
+   1158
   ],
   "size": [
    74,
-   143
+   128
   ],
   "z_line": 1287,
   "collision": [
    [
     [
      6184,
-     1236
+     1241
     ],
     [
      6250,
-     1236
+     1241
     ],
     [
      6250,
@@ -224,22 +224,22 @@
   "image": "res://art/game/keep/court/post_0.png",
   "pos": [
    5338,
-   1677
+   1689
   ],
   "size": [
    74,
-   143
+   131
   ],
   "z_line": 1822,
   "collision": [
    [
     [
      5342,
-     1770
+     1774
     ],
     [
      5408,
-     1770
+     1774
     ],
     [
      5408,
@@ -257,22 +257,22 @@
   "image": "res://art/game/keep/court/post_1.png",
   "pos": [
    6180,
-   1677
+   1689
   ],
   "size": [
    74,
-   143
+   131
   ],
   "z_line": 1822,
   "collision": [
    [
     [
      6184,
-     1770
+     1774
     ],
     [
      6250,
-     1770
+     1774
     ],
     [
      6250,

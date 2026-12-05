@@ -117,7 +117,7 @@ def build():
                       [[round(orr), fy0], [X1, fy0], [X1, fy1], [round(orr), fy1]]]
     e['gate'] = [round((ol + orr) / 2), Y1]
     # side walls: from the north wall top down to the south wall's foot
-    sy0 = Y0 + nh - ch + ch * 0.27        # side walls start just under the north posts' heads, so the heads show
+    sy0 = Y0 + nh - (ch - 15) + (ch - 15) * 0.27   # side walls start just under the north posts' heads
     sh = Y1 - sy0
     add('west_wall', scaled(side_src, round(sw * HI), round(sh * HI)), X0, sy0, sw, sh, foot=0, collide=False,
         z=Y0 + nh + 3)                       # over the north wall's ends (the user: hide them behind the side walls)
@@ -127,10 +127,13 @@ def build():
     ITEMS[-1][1]['collision'] = [[[X1 - sw, Y0 + nh], [X1, Y0 + nh], [X1, Y1 - 4], [X1 - sw, Y1 - 4]]]
     # north corner posts back; their top (the part rising above the side walls) hidden behind them: the post is
     # drawn under the side wall, and only its lower half shows below the walkway
-    for i, (px, py) in enumerate([(X0 - (cw - sw) / 2, Y0 + nh - ch), (X1 - sw - (cw - sw) / 2, Y0 + nh - ch)]):
-        add(f'npost_{i}', scaled(csrc, round(cw * HI), round(ch * HI)), px, py, cw, ch, foot=ch * 0.35, z=Y0 + nh + 1)
-    for i, (px, py) in enumerate([(X0 - (cw - sw) / 2, Y1 - ch), (X1 - sw - (cw - sw) / 2, Y1 - ch)]):
-        add(f'post_{i}', scaled(csrc, round(cw * HI), round(ch * HI)), px, py, cw, ch, foot=ch * 0.35, z=py + ch + 2)
+    # post heads level with the wall caps (front and back): each post is as tall as the wall it ends, base kept
+    chn, chs = ch - 15, ch - 12
+    for i, px in enumerate([X0 - (cw - sw) / 2, X1 - sw - (cw - sw) / 2]):
+        add(f'npost_{i}', scaled(csrc, round(cw * HI), round(chn * HI)), px, Y0 + nh - chn, cw, chn, foot=chn * 0.35, z=Y0 + nh + 1)
+    for i, px in enumerate([X0 - (cw - sw) / 2, X1 - sw - (cw - sw) / 2]):
+        add(f'post_{i}', scaled(csrc, round(cw * HI), round(chs * HI)), px, Y1 - chs, cw, chs, foot=chs * 0.35, z=Y1 + 2)
+    ch = chn
     # floor: the cobble tile, seams fixed, covering the yard
     fl = np.array(Image.open(os.path.join(SRC, '06-cobblestone-floor.png')).convert('RGB')).astype(np.float32)
     m_ = fl.mean((0, 1)); fl = m_ + (fl - m_) * 0.55                                  # calmer: less busy
