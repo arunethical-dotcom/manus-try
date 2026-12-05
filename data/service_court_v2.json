@@ -1,0 +1,615 @@
+{
+ "north_wall": {
+  "name": "Service Court",
+  "image": "res://art/game/keep/court/north_wall.png",
+  "pos": [
+   5076,
+   1132
+  ],
+  "size": [
+   1440,
+   180
+  ],
+  "z_line": 1272,
+  "collision": [
+   [
+    [
+     5080,
+     1231
+    ],
+    [
+     6512,
+     1231
+    ],
+    [
+     6512,
+     1310
+    ],
+    [
+     5080,
+     1310
+    ]
+   ]
+  ]
+ },
+ "south_gate": {
+  "name": "Service Court",
+  "image": "res://art/game/keep/court/south_gate.png",
+  "pos": [
+   5150,
+   1854
+  ],
+  "size": [
+   1293,
+   207
+  ],
+  "z_line": 2059,
+  "collision": [
+   [
+    [
+     5076,
+     1974
+    ],
+    [
+     5682,
+     1974
+    ],
+    [
+     5682,
+     2059
+    ],
+    [
+     5076,
+     2059
+    ]
+   ],
+   [
+    [
+     5912,
+     1974
+    ],
+    [
+     6516,
+     1974
+    ],
+    [
+     6516,
+     2059
+    ],
+    [
+     5912,
+     2059
+    ]
+   ]
+  ],
+  "gate": [
+   5797,
+   2061
+  ]
+ },
+ "west_wall": {
+  "name": "Service Court",
+  "image": "res://art/game/keep/court/west_wall.png",
+  "pos": [
+   5076,
+   1132
+  ],
+  "size": [
+   90,
+   929
+  ],
+  "z_line": 1222,
+  "collision": [
+   [
+    [
+     5076,
+     1312
+    ],
+    [
+     5166,
+     1312
+    ],
+    [
+     5166,
+     2057
+    ],
+    [
+     5076,
+     2057
+    ]
+   ]
+  ]
+ },
+ "east_wall": {
+  "name": "Service Court",
+  "image": "res://art/game/keep/court/east_wall.png",
+  "pos": [
+   6426,
+   1132
+  ],
+  "size": [
+   90,
+   929
+  ],
+  "z_line": 1222,
+  "collision": [
+   [
+    [
+     6426,
+     1312
+    ],
+    [
+     6516,
+     1312
+    ],
+    [
+     6516,
+     2057
+    ],
+    [
+     6426,
+     2057
+    ]
+   ]
+  ]
+ },
+ "post_0": {
+  "name": "Service Court",
+  "image": "res://art/game/keep/court/post_0.png",
+  "pos": [
+   5068,
+   1107
+  ],
+  "size": [
+   105,
+   205
+  ],
+  "z_line": 1276,
+  "collision": [
+   [
+    [
+     5072,
+     1240
+    ],
+    [
+     5170,
+     1240
+    ],
+    [
+     5170,
+     1310
+    ],
+    [
+     5072,
+     1310
+    ]
+   ]
+  ]
+ },
+ "post_1": {
+  "name": "Service Court",
+  "image": "res://art/game/keep/court/post_1.png",
+  "pos": [
+   6418,
+   1107
+  ],
+  "size": [
+   105,
+   205
+  ],
+  "z_line": 1276,
+  "collision": [
+   [
+    [
+     6422,
+     1240
+    ],
+    [
+     6520,
+     1240
+    ],
+    [
+     6520,
+     1310
+    ],
+    [
+     6422,
+     1310
+    ]
+   ]
+  ]
+ },
+ "post_2": {
+  "name": "Service Court",
+  "image": "res://art/game/keep/court/post_2.png",
+  "pos": [
+   5068,
+   1856
+  ],
+  "size": [
+   105,
+   205
+  ],
+  "z_line": 2025,
+  "collision": [
+   [
+    [
+     5072,
+     1989
+    ],
+    [
+     5170,
+     1989
+    ],
+    [
+     5170,
+     2059
+    ],
+    [
+     5072,
+     2059
+    ]
+   ]
+  ]
+ },
+ "post_3": {
+  "name": "Service Court",
+  "image": "res://art/game/keep/court/post_3.png",
+  "pos": [
+   6418,
+   1856
+  ],
+  "size": [
+   105,
+   205
+  ],
+  "z_line": 2025,
+  "collision": [
+   [
+    [
+     6422,
+     1989
+    ],
+    [
+     6520,
+     1989
+    ],
+    [
+     6520,
+     2059
+    ],
+    [
+     6422,
+     2059
+    ]
+   ]
+  ]
+ },
+ "floor": {
+  "name": "Service Court",
+  "image": "res://art/game/keep/court/floor.png",
+  "pos": [
+   5121,
+   1282
+  ],
+  "size": [
+   1350,
+   676
+  ],
+  "z_line": -100000,
+  "collision": [],
+  "floor": true
+ },
+ "firewood_store": {
+  "name": "Service Court",
+  "image": "res://art/game/keep/court/firewood_store.png",
+  "pos": [
+   5176,
+   1307
+  ],
+  "size": [
+   455,
+   225
+  ],
+  "z_line": 1512,
+  "collision": [
+   [
+    [
+     5180,
+     1492
+    ],
+    [
+     5627,
+     1492
+    ],
+    [
+     5627,
+     1530
+    ],
+    [
+     5180,
+     1530
+    ]
+   ]
+  ]
+ },
+ "cart_shed": {
+  "name": "Service Court",
+  "image": "res://art/game/keep/court/cart_shed.png",
+  "pos": [
+   5961,
+   1286
+  ],
+  "size": [
+   455,
+   246
+  ],
+  "z_line": 1512,
+  "collision": [
+   [
+    [
+     5965,
+     1492
+    ],
+    [
+     6412,
+     1492
+    ],
+    [
+     6412,
+     1530
+    ],
+    [
+     5965,
+     1530
+    ]
+   ]
+  ]
+ },
+ "thatched_barn": {
+  "name": "Service Court",
+  "image": "res://art/game/keep/court/thatched_barn.png",
+  "pos": [
+   5176,
+   1545
+  ],
+  "size": [
+   455,
+   317
+  ],
+  "z_line": 1837,
+  "collision": [
+   [
+    [
+     5180,
+     1812
+    ],
+    [
+     5627,
+     1812
+    ],
+    [
+     5627,
+     1860
+    ],
+    [
+     5180,
+     1860
+    ]
+   ]
+  ]
+ },
+ "stall_shed": {
+  "name": "Service Court",
+  "image": "res://art/game/keep/court/stall_shed.png",
+  "pos": [
+   5961,
+   1630
+  ],
+  "size": [
+   455,
+   232
+  ],
+  "z_line": 1840,
+  "collision": [
+   [
+    [
+     5965,
+     1817
+    ],
+    [
+     6412,
+     1817
+    ],
+    [
+     6412,
+     1860
+    ],
+    [
+     5965,
+     1860
+    ]
+   ]
+  ]
+ },
+ "well": {
+  "name": "Service Court",
+  "image": "res://art/game/keep/court/well.png",
+  "pos": [
+   5705,
+   1263
+  ],
+  "size": [
+   182,
+   299
+  ],
+  "z_line": 1542,
+  "collision": [
+   [
+    [
+     5709,
+     1522
+    ],
+    [
+     5883,
+     1522
+    ],
+    [
+     5883,
+     1560
+    ],
+    [
+     5709,
+     1560
+    ]
+   ]
+  ]
+ },
+ "trough": {
+  "name": "Service Court",
+  "image": "res://art/game/keep/court/trough.png",
+  "pos": [
+   5706,
+   1618
+  ],
+  "size": [
+   180,
+   34
+  ],
+  "z_line": 1645,
+  "collision": [
+   [
+    [
+     5710,
+     1638
+    ],
+    [
+     5882,
+     1638
+    ],
+    [
+     5882,
+     1650
+    ],
+    [
+     5710,
+     1650
+    ]
+   ]
+  ]
+ },
+ "drain": {
+  "name": "Service Court",
+  "image": "res://art/game/keep/court/drain.png",
+  "pos": [
+   5777,
+   1773
+  ],
+  "size": [
+   41,
+   41
+  ],
+  "z_line": -100000,
+  "collision": [],
+  "floor": true
+ },
+ "barrel": {
+  "name": "Service Court",
+  "image": "res://art/game/keep/court/barrel.png",
+  "pos": [
+   5630,
+   1473
+  ],
+  "size": [
+   41,
+   59
+  ],
+  "z_line": 1523,
+  "collision": [
+   [
+    [
+     5634,
+     1514
+    ],
+    [
+     5668,
+     1514
+    ],
+    [
+     5668,
+     1530
+    ],
+    [
+     5634,
+     1530
+    ]
+   ]
+  ]
+ },
+ "crates": {
+  "name": "Service Court",
+  "image": "res://art/game/keep/court/crates.png",
+  "pos": [
+   5896,
+   1459
+  ],
+  "size": [
+   70,
+   73
+  ],
+  "z_line": 1523,
+  "collision": [
+   [
+    [
+     5900,
+     1514
+    ],
+    [
+     5962,
+     1514
+    ],
+    [
+     5962,
+     1530
+    ],
+    [
+     5900,
+     1530
+    ]
+   ]
+  ]
+ },
+ "sacks": {
+  "name": "Service Court",
+  "image": "res://art/game/keep/court/sacks.png",
+  "pos": [
+   5625,
+   1797
+  ],
+  "size": [
+   62,
+   59
+  ],
+  "z_line": 1847,
+  "collision": [
+   [
+    [
+     5629,
+     1838
+    ],
+    [
+     5683,
+     1838
+    ],
+    [
+     5683,
+     1854
+    ],
+    [
+     5629,
+     1854
+    ]
+   ]
+  ]
+ }
+}
