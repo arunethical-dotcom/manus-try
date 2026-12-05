@@ -22,7 +22,8 @@ K = 0.70                         # the user: the full-door scale read too big be
 SB = 0.455 * K                   # large buildings: world px per source px
 SS = SB * 2.066                  # small set
 CX, Y1 = 5796, 1820              # set back against the curtain wall, like the old court
-W_COURT, H_COURT = 1040, 660
+H_COURT = 660
+W_COURT = round(1376 * SS)        # exactly the south gate wall's width, so its runs meet the corners (no gaps)
 X0, X1, Y0 = CX - W_COURT // 2, CX + W_COURT // 2, Y1 - H_COURT
 HI = 2.0                         # stored at up to 2x world size (full quality)
 
@@ -125,7 +126,7 @@ def build():
     ITEMS[-1][1]['collision'] = [[[X1 - sw, Y0 + nh], [X1, Y0 + nh], [X1, Y1 - 4], [X1 - sw, Y1 - 4]]]
     for i, (px, py) in enumerate([(X0 - (cw - sw) / 2, Y0 + nh - ch), (X1 - sw - (cw - sw) / 2, Y0 + nh - ch),
                                   (X0 - (cw - sw) / 2, Y1 - ch), (X1 - sw - (cw - sw) / 2, Y1 - ch)]):
-        add(f'post_{i}', scaled(csrc, round(cw * HI), round(ch * HI)), px, py, cw, ch, foot=ch * 0.35)
+        add(f'post_{i}', scaled(csrc, round(cw * HI), round(ch * HI)), px, py, cw, ch, foot=ch * 0.35, z=py + ch + 2)
     # floor: the cobble tile, seams fixed, covering the yard
     fl = np.array(Image.open(os.path.join(SRC, '06-cobblestone-floor.png')).convert('RGB')).astype(np.float32)
     m_ = fl.mean((0, 1)); fl = m_ + (fl - m_) * 0.55                                  # calmer: less busy
@@ -158,7 +159,7 @@ def build():
     mx = (ix0 + w9 + ix1 - w8) / 2
     add('well', i7, mx - w7 / 2, back + 22 - h7, w7, h7, foot=28)
     for key, name, x, y in [('trough', '12-water-trough.png', mx, back + 95), ('drain', '13-iron-drain-grate.png', (ol + orr) / 2, gy - 40),
-                            ('barrel', '14-barrel.png', ix0 + w9 + 20, back), ('crates', '15-crate-stack.png', ix1 - w8 - 30, back),
+                            ('barrel', '14-barrel.png', mx + 85, back + 104), ('crates', '15-crate-stack.png', mx + 135, back + 104),
                             ('sacks', '16-sack-pile.png', ix0 + w11 + 25, front - 6)]:
         s = load(name); w, h = round(s.shape[1] * SS), round(s.shape[0] * SS)
         f = min(HI, s.shape[1] / w)
