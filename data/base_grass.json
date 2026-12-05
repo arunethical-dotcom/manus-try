@@ -214,11 +214,11 @@
 "root": "res://art/game/grass/maesters_rookery_root.png",
 "pos": [
 9280,
-4667.8
+4674.2
 ],
 "size": [
 636,
-72.0
+65.6
 ],
 "parent": "maesters_rookery",
 "z_line": 4599
