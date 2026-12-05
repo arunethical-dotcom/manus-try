@@ -18,9 +18,12 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'art/source/keep/service_court_v2')
 OUT = os.path.join(ROOT, 'art/game/keep/court')
-SB = 0.455                       # large buildings: world px per source px
+K = 0.70                         # the user: the full-door scale read too big beside its neighbours
+SB = 0.455 * K                   # large buildings: world px per source px
 SS = SB * 2.066                  # small set
-X0, Y0, X1, Y1 = 5076, 1132, 6516, 2061
+CX, Y1 = 5796, 1820              # set back against the curtain wall, like the old court
+W_COURT, H_COURT = 1040, 660
+X0, X1, Y0 = CX - W_COURT // 2, CX + W_COURT // 2, Y1 - H_COURT
 HI = 2.0                         # stored at up to 2x world size (full quality)
 
 
@@ -125,7 +128,8 @@ def build():
         add(f'post_{i}', scaled(csrc, round(cw * HI), round(ch * HI)), px, py, cw, ch, foot=ch * 0.35)
     # floor: the cobble tile, seams fixed, covering the yard
     fl = np.array(Image.open(os.path.join(SRC, '06-cobblestone-floor.png')).convert('RGB')).astype(np.float32)
-    fl = np.clip(fl * np.array([1.10, 1.05, 0.96]), 0, 255)                      # a little warmer, less mud
+    m_ = fl.mean((0, 1)); fl = m_ + (fl - m_) * 0.55                                  # calmer: less busy
+    fl = np.clip(fl * np.array([1.55, 1.42, 1.20]), 0, 255)                        # sandy light cobbles, like the paving
     b = 64; t = np.linspace(0, 1, b)
     fl[:, :b] = fl[:, :b] * t[None, :, None] + fl[:, -b:][:, ::-1] * (1 - t[None, :, None])
     fl[:b] = fl[:b] * t[:, None, None] + fl[-b:][::-1] * (1 - t[:, None, None])
@@ -139,21 +143,21 @@ def build():
     add('floor', flo, fx, fy, fw, fh, floor=True, collide=False)
     # buildings: back row against the north wall, front row either side of the gate lane
     ix0, ix1 = X0 + sw + 10, X1 - sw - 10
-    back = Y0 + nh + 220
     _, w7, h7, i7 = piece('07-stone-well-large.png', SB)
     _, w9, h9, i9 = piece('09-firewood-store-large.png', SB)
     _, w8, h8, i8 = piece('08-cart-shed-large.png', SB)
     _, w10, h10, i10 = piece('10-arched-stall-shed-large.png', SB)
     _, w11, h11, i11 = piece('11-thatched-barn-large.png', SB)
-    add('firewood_store', i9, ix0, back - h9, w9, h9, foot=40)
-    add('cart_shed', i8, ix1 - w8, back - h8, w8, h8, foot=40)
-    front = gy + 8
-    add('thatched_barn', i11, ix0, front - h11, w11, h11, foot=50)
-    add('stall_shed', i10, ix1 - w10, front - h10, w10, h10, foot=45)
+    back = Y0 + nh + max(h9, h8) - 0.42 * max(h9, h8)      # roofs lap over the wall face: the sheds stand against it
+    add('firewood_store', i9, ix0, back - h9, w9, h9, foot=28)
+    add('cart_shed', i8, ix1 - w8, back - h8, w8, h8, foot=28)
+    front = gy + 6
+    add('thatched_barn', i11, ix0, front - h11, w11, h11, foot=34)
+    add('stall_shed', i10, ix1 - w10, front - h10, w10, h10, foot=30)
     # well in the open middle of the back row, trough before it, props by the sheds
     mx = (ix0 + w9 + ix1 - w8) / 2
-    add('well', i7, mx - w7 / 2, back + 30 - h7, w7, h7, foot=40)
-    for key, name, x, y in [('trough', '12-water-trough.png', mx, back + 120), ('drain', '13-iron-drain-grate.png', (ol + orr) / 2, gy - 40),
+    add('well', i7, mx - w7 / 2, back + 22 - h7, w7, h7, foot=28)
+    for key, name, x, y in [('trough', '12-water-trough.png', mx, back + 95), ('drain', '13-iron-drain-grate.png', (ol + orr) / 2, gy - 40),
                             ('barrel', '14-barrel.png', ix0 + w9 + 20, back), ('crates', '15-crate-stack.png', ix1 - w8 - 30, back),
                             ('sacks', '16-sack-pile.png', ix0 + w11 + 25, front - 6)]:
         s = load(name); w, h = round(s.shape[1] * SS), round(s.shape[0] * SS)
@@ -162,6 +166,24 @@ def build():
             add(key, scaled(s, round(w * f), round(h * f)), x - w / 2, y - h, w, h, floor=True, collide=False)
         else:
             add(key, scaled(s, round(w * f), round(h * f)), x - w / 2, y - h, w, h, foot=min(h * 0.4, 18))
+    # contact shading: every wall and building meets the ground with a soft dark band, so nothing floats
+    mx0, my0 = X0 - 60, Y0 - 60
+    AW, AH = (X1 - X0 + 120), (Y1 - Y0 + 120)
+    ao = np.zeros((AH * 2, AW * 2), np.float32)
+    for k, e in ITEMS:
+        if e.get('floor'): continue
+        x, y = e['pos']; w, h = e['size']
+        for poly in e['collision'] or [[[x, y + h - 6], [x + w, y + h - 6], [x + w, y + h], [x, y + h]]]:
+            pts = ((np.array(poly) - [mx0, my0]) * 2).astype(np.int32)
+            xa, xb = pts[:, 0].min(), pts[:, 0].max(); yb = pts[:, 1].max()
+            cv2.rectangle(ao, (int(xa - 6), int(yb - 26)), (int(xb + 6), int(yb + 10)), 1.0, -1)
+    ao = cv2.GaussianBlur(ao, (0, 0), 9)
+    ao2 = cv2.GaussianBlur(ao, (0, 0), 28)
+    a = np.clip(ao * 0.75 + ao2 * 0.45, 0, 0.70)
+    img = np.zeros((AH * 2, AW * 2, 4), np.uint8); img[..., :3] = (38, 30, 22); img[..., 3] = (a * 255).astype(np.uint8)
+    Image.fromarray(img).save(os.path.join(OUT, 'contact.png'))
+    ITEMS.append(('contact', {'name': 'Service Court', 'image': 'res://art/game/keep/court/contact.png', 'pos': [mx0, my0],
+                              'size': [AW, AH], 'z_line': -99999, 'floor': True, 'collision': []}))
     return dict(ITEMS)
 
 
