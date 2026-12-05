@@ -68,9 +68,25 @@ func _ready() -> void:
 	elif args.has("test"):
 		_test()
 
+var bench_n := 0
+var bench_t := 0.0
+func _bench(dt: float) -> void:
+	# --bench: average frame time over 300 frames after a 60-frame warm-up, then quit
+	bench_n += 1
+	if bench_n > 60:
+		bench_t += dt
+	if bench_n == 360:
+		print("BENCH ground=%s frame_ms=%.2f fps=%.1f vram_tex_MB=%.1f static_MB=%.1f" % [
+			"v2" if (ground_v2_node and ground_v2_node.visible) else "v3", bench_t / 300.0 * 1000.0, 300.0 / bench_t,
+			Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0,
+			Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
+		get_tree().quit()
+
 func _process(dt: float) -> void:
 	if player == null:
 		return
+	if args.has("bench"):
+		_bench(dt)
 	_flicker()
 	_wind(dt)
 	_cloud_view()
@@ -279,6 +295,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		_use_access()
 	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_G:
 		grade_rect.visible = not grade_rect.visible
+	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_F3:
+		_toggle_ground()
 	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_F11:
 		var win := get_window()
 		win.mode = Window.MODE_MAXIMIZED if win.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
@@ -307,11 +325,115 @@ func _atlas(ts: TileSet, name: String, cells: int) -> int:
 			src.create_tile(Vector2i(x, y))
 	return ts.add_source(src)
 
+var ground_root: Node2D
+var ground_v2_node: Node2D
+var ground_v3_node: Node2D
+
 func _ground() -> void:
+	# ground v3 (tools/ground_v3.py, live tiles) when built; --oldground or F3 shows the painted v2 chunks to compare
+	ground_root = Node2D.new()
+	ground_root.name = "Ground"
+	add_child(ground_root)
+	if FileAccess.file_exists("res://data/ground3.json") and not args.has("oldground"):
+		ground_v3_node = _ground_v3()
+	else:
+		ground_v2_node = Node2D.new(); ground_root.add_child(ground_v2_node)
+		_ground_v2(ground_v2_node)
+
+func _toggle_ground() -> void:
+	if ground_v3_node == null and FileAccess.file_exists("res://data/ground3.json"):
+		ground_v3_node = _ground_v3()
+	if ground_v2_node == null:
+		ground_v2_node = Node2D.new(); ground_root.add_child(ground_v2_node)
+		_ground_v2(ground_v2_node)
+		ground_v2_node.visible = false
+	var to_v2 := not ground_v2_node.visible
+	ground_v2_node.visible = to_v2
+	if ground_v3_node:
+		ground_v3_node.visible = not to_v2
+	print("ground: ", "v2 painted chunks" if to_v2 else "v3 live tiles")
+
+func _ground_v3() -> Node2D:
+	var G: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ground3.json"))
+	var root := Node2D.new(); root.name = "GroundV3"
+	ground_root.add_child(root)
+	var ws := Vector2(G["world"][0], G["world"][1])
+	# 1+2: tiles mixed live
+	var base := ColorRect.new()
+	base.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	base.size = ws
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/ground_v3.gdshader")
+	m.set_shader_parameter("tiles", load("res://art/game/ground3/tiles.png"))
+	m.set_shader_parameter("ctrl_a", load("res://art/game/ground3/ctrl_a.png"))
+	m.set_shader_parameter("ctrl_b", load("res://art/game/ground3/ctrl_b.png"))
+	m.set_shader_parameter("noise_tex", load("res://art/game/ground3/noise.png"))
+	m.set_shader_parameter("world_size", ws)
+	m.set_shader_parameter("tile_world", float(G["tile_world"]))
+	base.material = m
+	root.add_child(base)
+	base.visible = not args.has("nobase")
+	# 3: hand-painted patches
+	for p in G["patches"]:
+		var sp := Sprite2D.new()
+		sp.texture = load("res://art/game/ground3/" + String(p["tex"]))
+		sp.position = Vector2(p["pos"][0], p["pos"][1])
+		sp.rotation = float(p["rot"])
+		sp.flip_h = int(p["flip"]) == 1
+		sp.scale = Vector2.ONE * float(p["scale"])
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		root.add_child(sp)
+	# 5: paving, only where there is some
+	var pc: float = float(G["pave_chunk"])
+	for c in G["pave"]:
+		var ps := Sprite2D.new()
+		ps.texture = load("res://art/game/ground3/pave_%d_%d.webp" % [int(c[0]), int(c[1])])
+		ps.centered = false
+		ps.position = Vector2(c[0], c[1])
+		ps.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		root.add_child(ps)
+	# 4: scatter, one MultiMesh
+	var rects: Array = G["rects"]
+	var kinds: Array = G["kind"]
+	var inst: Array = G["scatter"]
+	var quad := ArrayMesh.new()
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)])
+	arr[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)])
+	quad.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_2D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = quad
+	mm.instance_count = inst.size()
+	const SWAY := [1.0, 1.0, 0.0, 0.0, 0.6]          # tufts, tall grass, pebbles, leaves, low plants
+	for i in inst.size():
+		var v: Array = inst[i]
+		var r: Array = rects[int(v[2])]
+		var w: float = float(r[2]) * 0.25          # sheet items are drawn ~2x the size the example uses
+		var h: float = float(r[3]) * 0.25
+		var flip := int(v[3]) == 1
+		var x0: float = float(v[0]) + (w * 0.5 if flip else -w * 0.5)
+		mm.set_instance_transform_2d(i, Transform2D(Vector2(-w if flip else w, 0), Vector2(0, h), Vector2(x0, float(v[1]) - h)))
+		mm.set_instance_custom_data(i, Color(r[0], r[1], r[2], r[3]))
+		mm.set_instance_color(i, Color(v[4], v[5], v[6], SWAY[int(kinds[int(v[2])])]))
+	var mi := MultiMeshInstance2D.new()
+	mi.multimesh = mm
+	mi.texture = load("res://art/game/ground3/scatter.png")
+	mi.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://shaders/scatter_v3.gdshader")
+	sm.set_shader_parameter("atlas_size", Vector2(G["atlas_size"][0], G["atlas_size"][1]))
+	mi.material = sm
+	sway_mats.append(sm)
+	root.add_child(mi)
+	mi.visible = not args.has("noscatter")
+	return root
+
+func _ground_v2(g: Node2D) -> void:
 	# stage 2: painted ground (tools/build_ground.py) in 1024 px chunks
-	var g := Node2D.new()
-	g.name = "Ground"
-	add_child(g)
 	# living wind on the grass (shaders/grass_wind.gdshader), with grass pushed aside around Kael
 	if ResourceLoader.exists("res://art/game/ground/sway_mask.png"):
 		grass_mat = ShaderMaterial.new()

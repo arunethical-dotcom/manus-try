@@ -1,0 +1,249 @@
+#!/usr/bin/env python3
+"""Ground v3: layered live ground built from the user's Holdfast Ground Tiles (art/source/ground/v3), planned in the
+"Holdfast Ground Tiles - Generation Spec" doc after studying the example game:
+
+  open ground is calm; colour drifts in hue over large zones; detail gathers at edges (walls, buildings, paths);
+  patches have ragged edges; trees / items come in clusters.
+
+  1. control maps (1 texel = Q world px): where each ground type goes, warm / cool light, contact shade
+  2. 18 seamless tiles in one texture array, mixed live by shaders/ground_v3.gdshader
+  3. hand-painted ground patches (Group D) as sprites
+  4. scatter (Group C items) packed in one atlas, placed by rules, drawn by one MultiMesh (shaders/scatter_v3.gdshader)
+  5. the paving (paths, the avenue) from build_ground.py as alpha chunks at 1x, only where there is paving
+
+  GROUND_DUMP=/tmp/g.npz python3 tools/build_ground.py     (paving + paved mask, leaves the old chunks alone)
+  python3 tools/ground_v3.py /tmp/g.npz
+
+Writes art/game/ground3/* and data/ground3.json. Deterministic.
+"""
+import json, os, sys
+import numpy as np, cv2
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, 'art/source/ground/v3')
+OUT = os.path.join(ROOT, 'art/game/ground3')
+Q = 8                    # world px per control texel
+CH = 1024                # paving chunk (world px)
+TILE_WORLD = 512         # one 1024 px tile covers 512 world px (1 tile px = 1 screen px at the game's 2x)
+
+# texture-array layers (order of the A files)
+LAYERS = ['A01-lush-meadow-1', 'A02-lush-meadow-2', 'A03-lush-meadow-3',
+          'A04-golden-meadow-1', 'A05-golden-meadow-2', 'A06-golden-meadow-3',
+          'A07-deep-grass-1', 'A08-deep-grass-2', 'A09-deep-grass-3',
+          'A10-olive-moss-1', 'A11-olive-moss-2',
+          'A12-worn-earth-1', 'A13-worn-earth-2', 'A14-worn-earth-3',
+          'A15-path-dust-1', 'A16-path-dust-2',
+          'A17-clover-1', 'A18-clover-2']
+SHEETS = ['C01-grass-tufts', 'C02-tall-grass', 'C03-pebbles', 'C04-leaf-litter', 'C05-low-plants']
+
+
+def to8n(x):
+    return (np.clip(x, 0, 1) * 255 + 0.5).astype(np.uint8)
+
+
+def smooth(x, a, b):
+    t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+
+
+def main(dump):
+    os.makedirs(OUT, exist_ok=True)
+    for f in os.listdir(OUT):
+        if not f.endswith('.import'):
+            os.remove(os.path.join(OUT, f))
+    L = json.load(open(os.path.join(ROOT, 'data/layout.json')))
+    B = json.load(open(os.path.join(ROOT, 'data/keep_buildings.json')))
+    WW, WH = L['world']
+    d = np.load(dump); g8, paved = d['g8'], d['paved']
+    qw, qh = (WW + Q - 1) // Q, (WH + Q - 1) // Q
+    rng = np.random.RandomState(31)
+
+    # ------------------------------------------------------------ 1. tiles -> one 6 x 3 atlas, imported as a texture array
+    atlas = Image.new('RGB', (1024 * 6, 1024 * 3))
+    for i, n in enumerate(LAYERS):
+        atlas.paste(Image.open(os.path.join(SRC, n + '.png')).convert('RGB'), ((i % 6) * 1024, (i // 6) * 1024))
+    atlas.save(os.path.join(OUT, 'tiles.png'))
+    imp = os.path.join(OUT, 'tiles.png.import')
+    if not os.path.exists(imp):
+        open(imp, 'w').write('[remap]\n\nimporter="2d_array_texture"\ntype="CompressedTexture2DArray"\n\n[params]\n\n'
+                             'compress/mode=2\ncompress/high_quality=false\ncompress/lossy_quality=0.7\n'
+                             'compress/hdr_compression=1\ncompress/channel_pack=0\nmipmaps/generate=true\n'
+                             'mipmaps/limit=-1\nslices/horizontal=6\nslices/vertical=3\n')
+
+    # ------------------------------------------------------------ tileable noise for the shader (replaces per-pixel maths)
+    def tnoise(n, period, seed):
+        r = np.random.RandomState(seed); k = n // period
+        g = r.rand(k, k).astype(np.float32)
+        big = cv2.resize(np.tile(g, (3, 3)), (n * 3, n * 3), interpolation=cv2.INTER_CUBIC)
+        return big[n:2 * n, n:2 * n]
+    N = 256
+    ragn = tnoise(N, 4, 51) * 0.30 + tnoise(N, 8, 52) * 0.40 + tnoise(N, 32, 53) * 0.30
+    ragn = (ragn - ragn.min()) / (ragn.max() - ragn.min())
+    seln = tnoise(N, 64, 54); seln = (seln - seln.min()) / (seln.max() - seln.min())
+    Image.fromarray(np.dstack([to8n(ragn), to8n(seln), to8n(seln), np.full((N, N), 255, np.uint8)]), 'RGBA').save(os.path.join(OUT, 'noise.png'))
+
+    # ------------------------------------------------------------ masks + distances at control resolution
+    pm = cv2.resize(paved.astype(np.uint8), (qw, qh), interpolation=cv2.INTER_AREA) > 0
+    bm = np.zeros((qh, qw), np.uint8)
+    for b in B.values():
+        for poly in b.get('collision', []):
+            cv2.fillPoly(bm, [(np.array(poly) / Q).astype(np.int32)], 1)
+    wm = np.zeros((qh, qw), np.uint8)
+    for c in L['chunks']:
+        if not c.get('wall'):
+            continue
+        a = np.array(Image.open(os.path.join(ROOT, 'art/game/walls/wall_%d_%d.png' % (c['x'], c['y']))).split()[-1])
+        a = cv2.resize((a > 0).astype(np.uint8), (max(1, a.shape[1] // Q), max(1, a.shape[0] // Q)), interpolation=cv2.INTER_NEAREST)
+        x, y = c['x'] // Q, c['y'] // Q; hh, ww = min(a.shape[0], qh - y), min(a.shape[1], qw - x)
+        wm[y:y + hh, x:x + ww] |= a[:hh, :ww]
+    dist = lambda m: cv2.distanceTransform((1 - (m > 0)).astype(np.uint8), cv2.DIST_L2, 5) * Q
+    dP, dB, dW = dist(pm), dist(bm), dist(wm)
+
+    def noise(cell, seed):
+        r = np.random.RandomState(seed); c = max(1, cell // Q)
+        a = r.rand(qh // c + 4, qw // c + 4).astype(np.float32)
+        return cv2.resize(a, (a.shape[1] * c, a.shape[0] * c), interpolation=cv2.INTER_CUBIC)[c:c + qh, c:c + qw]
+
+    def warped(cell, seed, amp):
+        n = noise(cell, seed)
+        wx = (noise(cell * 2, seed + 40) - 0.5) * amp / Q; wy = (noise(cell * 2, seed + 41) - 0.5) * amp / Q
+        gx, gy = np.meshgrid(np.arange(qw, dtype=np.float32), np.arange(qh, dtype=np.float32))
+        return cv2.remap(n, gx + wx, gy + wy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+
+    # ------------------------------------------------------------ 2. control maps (the rules)
+    near_w, near_b, near_p = np.exp(-dW / 160), np.exp(-dB / 90), np.exp(-dP / 40)
+    golden = smooth(warped(2600, 3, 3000) * 0.6 + warped(900, 4, 900) * 0.3 + warped(320, 5, 300) * 0.1, 0.36, 0.62) * (1 - 0.35 * near_w) * (1 - 0.25 * near_b)
+    deep = np.clip(smooth(warped(1800, 7, 2000) * 0.7 + warped(600, 8, 500) * 0.3, 0.58, 0.90) * 0.6 + near_w * 0.55 + near_b * 0.30, 0, 1)
+    moss = smooth(warped(260, 9, 240), 0.70, 0.78) * smooth(noise(1400, 10), 0.45, 0.6) * np.clip(0.3 + deep, 0, 1) * (1 - golden)
+    clover = smooth(warped(110, 13, 120) * 0.75 + noise(40, 15) * 0.25, 0.62, 0.84) * smooth(noise(1200, 14), 0.5, 0.65) * (1 - 0.7 * golden)
+    earth = np.clip(np.exp(-dP / 26) * 0.95 + np.exp(-dB / 14) * 0.55 * (noise(120, 17) > 0.45)
+                    + smooth(warped(140, 19, 140) * 0.8 + noise(40, 18) * 0.2, 0.68, 0.86) * smooth(noise(1500, 20), 0.55, 0.7) * 0.9, 0, 1)
+    dust = np.exp(-dP / 11) * 0.9
+    lit = smooth(noise(4200, 11) * 0.75 + noise(1500, 12) * 0.25, 0.25, 0.75)
+    shade = np.clip(np.exp(-dW / 70) * 0.55 + np.exp(-dB / 36) * 0.45, 0, 1)
+    solid = (bm > 0) | pm
+    to8 = lambda x: (np.clip(x, 0, 1) * 255 + 0.5).astype(np.uint8)
+    Image.fromarray(np.dstack([to8(golden), to8(deep), to8(moss), to8(clover)]), 'RGBA').save(os.path.join(OUT, 'ctrl_a.png'))
+    Image.fromarray(np.dstack([to8(earth), to8(dust), to8(lit), to8(shade)]), 'RGBA').save(os.path.join(OUT, 'ctrl_b.png'))
+
+    # ------------------------------------------------------------ 3. paving at 1x, alpha chunks only where paved
+    pave = []
+    soft = cv2.GaussianBlur(paved.astype(np.float32), (0, 0), 0.7)
+    for cy in range(0, WH, CH):
+        for cx in range(0, WW, CH):
+            a = soft[cy:cy + CH, cx:cx + CH]
+            if a.max() < 0.02:
+                continue
+            rgba = np.dstack([g8[cy:cy + CH, cx:cx + CH], (np.clip(a, 0, 1) * 255).astype(np.uint8)])
+            Image.fromarray(rgba, 'RGBA').save(os.path.join(OUT, 'pave_%d_%d.webp' % (cx, cy)), quality=90, method=6)
+            pave.append([cx, cy])
+
+    # ------------------------------------------------------------ 4. scatter atlas (all Group C items, tight crops)
+    items = []
+    for si, sn in enumerate(SHEETS):
+        im = Image.open(os.path.join(SRC, sn + '.png')).convert('RGBA')
+        for k in range(16):
+            r, c = divmod(k, 4)
+            cell = im.crop((c * 512, r * 512, c * 512 + 512, r * 512 + 512))
+            a = np.array(cell.split()[3]); a[a < 12] = 0
+            ys, xs = np.nonzero(a)
+            if len(xs) == 0:
+                continue
+            bb = (xs.min() - 1, ys.min() - 1, xs.max() + 2, ys.max() + 2)
+            items.append((si, cell.crop(bb)))
+    AW, x, y, rowh, rects = 1024, 1, 1, 0, []
+    for si, im in items:
+        if x + im.width + 1 > AW:
+            x, y, rowh = 1, y + rowh + 1, 0
+        rects.append([int(x), int(y), im.width, im.height]); x += im.width + 1; rowh = max(rowh, im.height)
+    AH = 1 << int(np.ceil(np.log2(y + rowh + 1)))
+    sa = Image.new('RGBA', (AW, AH))
+    for (si, im), r in zip(items, rects):
+        sa.paste(im, (r[0], r[1]))
+    sa.save(os.path.join(OUT, 'scatter.png'))
+    kind = [si for si, _ in items]
+    by_kind = {k: [i for i, s in enumerate(kind) if s == k] for k in range(len(SHEETS))}
+
+    # ------------------------------------------------------------ 5. patches (Group D), 4 per sheet
+    patches_img = []
+    for pi, pn in enumerate(['D01-earth-patches', 'D02-moss-clover-patches']):
+        im = Image.open(os.path.join(SRC, pn + '.png')).convert('RGBA')
+        for k in range(4):
+            r, c = divmod(k, 2)
+            cell = im.crop((c * 1024, r * 1024, c * 1024 + 1024, r * 1024 + 1024))
+            cell = cell.crop(cell.getbbox())
+            name = 'patch_%d_%d.png' % (pi, k)
+            cell.save(os.path.join(OUT, name)); patches_img.append((pi, name, cell.size))
+
+    def free(xq, yq, pad_q):
+        y0, y1, x0, x1 = max(0, yq - pad_q), min(qh, yq + pad_q + 1), max(0, xq - pad_q), min(qw, xq + pad_q + 1)
+        return not solid[y0:y1, x0:x1].any() and not wm[y0:y1, x0:x1].any()
+
+    patches = []
+    tries = 0
+    while len(patches) < 160 and tries < 20000:
+        tries += 1
+        wx, wy = rng.uniform(200, WW - 200), rng.uniform(200, WH - 200)
+        xq, yq = int(wx / Q), int(wy / Q)
+        earth_like = dP[yq, xq] < 260 or dB[yq, xq] < 200
+        pi = 0 if (earth_like and rng.rand() < 0.7) else 1
+        if pi == 1 and golden[yq, xq] > 0.6:
+            continue
+        if not free(xq, yq, 18):
+            continue
+        if any((p['pos'][0] - wx) ** 2 + (p['pos'][1] - wy) ** 2 < 420 ** 2 for p in patches):
+            continue
+        cand = [i for i, (pp, _, _) in enumerate(patches_img) if pp == pi]
+        k = cand[rng.randint(len(cand))]
+        patches.append({'tex': patches_img[k][1], 'pos': [int(round(wx)), int(round(wy))], 'rot': round(rng.uniform(0, 6.283), 3),
+                        'flip': int(rng.rand() < 0.5), 'scale': round(0.25 * rng.uniform(0.8, 1.2), 3)})
+
+    # ------------------------------------------------------------ 6. scatter placement: sparse in the open, dense at edges, clustered
+    cluster = smooth(noise(260, 23), 0.45, 0.85) ** 1.5
+    edge_mat = np.zeros((qh, qw), np.float32)
+    for m in (golden, deep, clover, earth):
+        gy_, gx_ = np.gradient(m); edge_mat = np.maximum(edge_mat, np.sqrt(gx_ ** 2 + gy_ ** 2) * 6)
+    edge = np.clip(np.maximum.reduce([np.exp(-dW / 70), np.exp(-dB / 45), np.exp(-dP / 26) * 0.8, np.clip(edge_mat, 0, 1) * 0.6]), 0, 1)
+    dens = 0.006 + 0.16 * edge * (0.35 + 0.65 * cluster) + 0.03 * cluster          # items per (8 px)^2 cell ... scaled below
+    dens *= 64 / 64.0
+    inst = []
+    # one candidate per control texel, accepted with probability dens * k
+    K = 0.55
+    ys, xs = np.nonzero(rng.rand(qh, qw) < dens * K)
+    for yq, xq in zip(ys, xs):
+        if solid[yq, xq] or wm[yq, xq]:
+            continue
+        # keep off the paving edge and building / wall footprints by a few px
+        if dP[yq, xq] < 6 or dB[yq, xq] < 4 or dW[yq, xq] < 4:
+            continue
+        wx = xq * Q + rng.uniform(0, Q); wy = yq * Q + rng.uniform(0, Q)
+        e_w, e_b, e_p = np.exp(-dW[yq, xq] / 70), np.exp(-dB[yq, xq] / 45), np.exp(-dP[yq, xq] / 26)
+        r = rng.rand()
+        if e_p > 0.4 and r < 0.45:
+            k = 2                                           # pebbles by paths
+        elif (e_w > 0.35 or e_b > 0.35) and r < 0.45:
+            k = 1                                           # tall grass at wall and building feet
+        elif (clover[yq, xq] > 0.4 or moss[yq, xq] > 0.4) and r < 0.6:
+            k = 4                                           # low plants in clover / moss
+        elif r < 0.07:
+            k = 2
+        elif r < 0.11:
+            k = 4
+        elif r < 0.125 and deep[yq, xq] > 0.5:
+            k = 3                                           # a few fallen leaves in the deep grass
+        else:
+            k = 0                                           # tufts
+        it = by_kind[k][rng.randint(len(by_kind[k]))]
+        g = golden[yq, xq]; dp = deep[yq, xq]
+        tint = [1.0 + 0.10 * g - 0.10 * dp, 1.0 - 0.02 * g - 0.08 * dp, 0.95 - 0.12 * g - 0.04 * dp]
+        inst.append([round(float(wx), 1), round(float(wy), 1), int(it), int(rng.rand() < 0.5)] + [round(float(v), 3) for v in tint])
+    inst.sort(key=lambda v: v[1])
+
+    json.dump({'world': [WW, WH], 'q': Q, 'tile_world': TILE_WORLD, 'pave_chunk': CH, 'pave': pave,
+               'atlas_size': [AW, AH], 'rects': rects, 'kind': kind, 'patches': patches, 'scatter': inst},
+              open(os.path.join(ROOT, 'data/ground3.json'), 'w'), separators=(',', ':'))
+    print('ground v3: pave chunks', len(pave), 'patches', len(patches), 'scatter', len(inst), 'items', len(items))
+
+
+if __name__ == '__main__':
+    main(sys.argv[1])

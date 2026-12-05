@@ -14,7 +14,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "art/source/ground")
 OUT = os.path.join(ROOT, "art/game/ground")
 os.makedirs(OUT, exist_ok=True)
-for f in glob.glob(os.path.join(OUT, "*")):
+DUMP = os.environ.get("GROUND_DUMP")    # write g8 + paved mask to this .npz for tools/ground_v3.py and stop (keeps the chunks)
+for f in ([] if DUMP else glob.glob(os.path.join(OUT, "*"))):
     os.remove(f)
 L = json.load(open(os.path.join(ROOT, "data/layout.json")))
 WW, WH = L["world"]
@@ -321,6 +322,12 @@ for d in range(1, 9):                                 # soft grass shadow along 
 
 g8 = np.clip(ground, 0, 255).astype(np.uint8)
 del ground
+if DUMP:
+    import sys
+    paved = (rmask if ROADS else np.zeros(g8.shape[:2], bool)).copy()
+    paved[y_top:y_bot, x0 - 8:x1 + 8] = True
+    np.savez_compressed(DUMP, g8=g8, paved=paved)
+    print("dumped", DUMP); sys.exit(0)
 if os.environ.get('GROUND_V2', '1') == '1':          # the user's Castle Ground Assets (tools/ground_v2.py), 2x chunks
     import importlib.util
     _sp = importlib.util.spec_from_file_location('ground_v2', os.path.join(ROOT, 'tools/ground_v2.py'))
