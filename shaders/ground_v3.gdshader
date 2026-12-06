@@ -13,11 +13,14 @@ uniform sampler2D ctrl_a : filter_linear;       // r golden, g deep, b moss, a e
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform vec2 world_size = vec2(11072.0, 6640.0);
 uniform float tile_world = 512.0;
-uniform float detail = 1.15;
+uniform float detail = 1.15;                   // strength of the tile marks
 uniform float bands = 16.0;                    // painted tone steps across the land's brightness
-uniform float sat = 0.82;
-uniform float contrast = 1.14;                 // around the land's mid tone
-uniform float hue_shift = 1.0;                 // lit areas lean warm yellow, shade leans cool blue-green                       // the game's colour grade adds saturation; this brings the land back to the example's                    // strength of the tile marks
+uniform float sat = 0.78;                      // the game's colour grade adds saturation; this brings the land back to the example's
+uniform float contrast = 1.0;                  // around the land's mid tone
+uniform float hue_shift = 0.0;                 // lit areas lean warm yellow, shade leans cool blue-green
+uniform float band_mix = 0.85;                 // how strongly the brightness snaps to painted steps
+uniform float rag_amp = 0.9;                   // how ragged the step borders are
+uniform float edge_marks = 0.9;                // extra grass marks along step borders
 
 // average colour of each ground type (measured from the tiles), so only the marks are kept
 const vec3 M_LUSH = vec3(110.0, 178.0, 46.0) / 255.0;
@@ -72,15 +75,15 @@ void fragment() {
 	vec2 wb = floor(w / 2.0) * 2.0 + 1.0;
 	float rb = texture(noise_tex, wb / 256.0).r * 0.7 + texture(noise_tex, wb / 256.0).b * 0.3;
 	float cl = dot(col, vec3(0.333));
-	float t = cl * bands + (rb - 0.5) * 0.9;
-	float lq = (floor(t) + 0.5 + (rb - 0.5) * 0.9 * 0.0) / bands;
-	col *= mix(1.0, lq / max(cl, 0.01), 0.85);
+	float t = cl * bands + (rb - 0.5) * rag_amp;
+	float lq = (floor(t) + 0.5) / bands;
+	col *= mix(1.0, lq / max(cl, 0.01), band_mix);
 	float fb = fract(t);
 	float edge = 1.0 - smoothstep(0.0, 0.28, min(fb, 1.0 - fb));
 
 	// marks follow the land's brightness: weaker in shade, stronger at tone borders, never coloured on their own
 	float lum = dot(d, vec3(0.333));
-	vec3 c = col + mix(vec3(lum), d, 0.35) * detail * (0.7 + 0.6 * cl) * (0.8 + 0.9 * edge);
+	vec3 c = col + mix(vec3(lum), d, 0.35) * detail * (0.7 + 0.6 * cl) * (1.0 + edge_marks * (edge - 0.2) * step(0.01, band_mix));
 
 	// colour ramp (pixel-art hue shifting): warm light, cool shade, a touch more contrast
 	float l = dot(c, vec3(0.299, 0.587, 0.114));

@@ -370,6 +370,9 @@ func _ground_v3() -> Node2D:
 	m.set_shader_parameter("colour_map", load("res://art/game/ground3/colour.png"))
 	m.set_shader_parameter("world_size", ws)
 	m.set_shader_parameter("tile_world", float(G["tile_world"]))
+	for k in args:                                   # --gp_<uniform>=<value>: try ground settings without editing
+		if String(k).begins_with("gp_"):
+			m.set_shader_parameter(String(k).substr(3), float(args[k]))
 	base.material = m
 	root.add_child(base)
 	base.visible = not args.has("nobase")
