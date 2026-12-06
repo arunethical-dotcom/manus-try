@@ -10,7 +10,7 @@ shader_type canvas_item;
 
 uniform sampler2D ctrl_a : filter_linear;       // r golden, g deep, b moss, a earth / dust by the paths (still)
 uniform sampler2D colour_map : filter_linear;   // a: which lawn variant shows (same pick as ground_v3)
-uniform sampler2DArray blades : filter_nearest, repeat_enable;   // refined lawn blade tufts (RGBA), 3 variants
+uniform sampler2DArray blades : filter_linear, repeat_enable;     // refined lawn blade tufts (RGBA), 3 variants
 uniform sampler2DArray bend : filter_linear, repeat_enable;      // how far each tuft can bend (0..1)
 uniform float tile_world = 512.0;
 uniform vec3 blade_ref = vec3(0.4052, 0.6289, 0.2214);           // lawn ground colour the blades were painted on
@@ -80,7 +80,7 @@ void fragment() {
 
 	// refined lawn blades: bent by the wind in proportion to each tuft's bend mask, tips lean downwind
 	if (wl > 0.05) {
-		vec2 tuv0 = (gp + 0.5) / tile_world + vi * vec2(0.37, 0.61);   // same placement as the ground tile
+		vec2 tuv0 = world / tile_world + vi * vec2(0.37, 0.61);        // same placement as the ground tile, full res
 		vec2 buv = tuv0;
 		for (int i = 0; i < 3; i++) {
 			float fl = texture(bend, vec3(buv, vi)).r;

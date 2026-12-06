@@ -8,6 +8,7 @@
 shader_type canvas_item;
 
 uniform sampler2DArray tiles : filter_linear_mipmap, repeat_enable;
+uniform sampler2DArray lawn : filter_linear_mipmap, repeat_enable;   // refined lawn ground, full 1024 px
 uniform sampler2D colour_map : filter_linear;   // rgb: the land's colour (light + contact shade baked in), a: version noise
 uniform sampler2D ctrl_a : filter_linear;       // r golden, g deep, b moss, a earth / dust by the paths (detail weights)
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
@@ -56,8 +57,18 @@ vec3 marks(float base, float count, vec3 mean, vec2 tuv, float sel) {
 	return a - mean;
 }
 
-vec3 grass_marks(float k, vec2 tuv, float sel) {
-	if (k < 0.5) return marks(0.0, 3.0, M_LUSH, tuv, sel);
+// the refined lawn is read at full resolution (fine = unsnapped tile coords)
+vec3 lawn_marks(float sel, vec2 g_tuv_fine) {
+	float s = sel * 2.0;
+	float i0 = min(floor(s), 2.0);
+	float f = smoothstep(0.40, 0.60, fract(s));
+	vec3 a = texture(lawn, vec3(g_tuv_fine + i0 * vec2(0.37, 0.61), i0)).rgb;
+	if (f > 0.02 && i0 + 1.0 < 3.0) a = mix(a, texture(lawn, vec3(g_tuv_fine + (i0 + 1.0) * vec2(0.37, 0.61), i0 + 1.0)).rgb, f);
+	return a - M_LUSH;
+}
+
+vec3 grass_marks(float k, vec2 tuv, float sel, vec2 fine) {
+	if (k < 0.5) return lawn_marks(sel, fine);
 	if (k < 1.5) return marks(3.0, 3.0, M_GOLD, tuv, 1.0 - sel);
 	if (k < 2.5) return marks(6.0, 3.0, M_DEEP, tuv, sel);
 	return marks(9.0, 2.0, M_MOSS, tuv, sel);
@@ -71,6 +82,7 @@ void vertex() {
 void fragment() {
 	highp vec2 w = wpos;
 	vec2 tuv = (floor(w) + 0.5) / tile_world;
+	vec2 fine = w / tile_world;
 	vec4 cm = texture(colour_map, UV);
 	vec3 col = cm.rgb;
 	float sel = cm.a;
@@ -90,9 +102,9 @@ void fragment() {
 		float wi = wv[i];
 		if (float(i) != k1 && wi > w2) { k2 = float(i); w2 = wi; }
 	}
-	vec3 d = grass_marks(k1, tuv, sel);
+	vec3 d = grass_marks(k1, tuv, sel, fine);
 	float t2 = w2 / max(w1 + w2, 1e-4);
-	if (t2 > 0.03) d = mix(d, grass_marks(k2, tuv, sel), t2);
+	if (t2 > 0.03) d = mix(d, grass_marks(k2, tuv, sel, fine), t2);
 	float we = clamp(A.a * 1.2, 0.0, 1.0), wu = smoothstep(0.7, 0.95, A.a);
 	if (we > 0.03) d = mix(d, marks(11.0, 3.0, M_EARTH, tuv, sel), we);
 	if (wu > 0.03) d = mix(d, marks(14.0, 2.0, M_DUST, tuv, sel), wu);

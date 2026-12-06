@@ -70,14 +70,18 @@ def main(dump):
         im = Image.open(lay if os.path.exists(lay) else os.path.join(SRC, n + '.png')).convert('RGB').resize((T, T), Image.LANCZOS)
         atlas.paste(im, ((i % 6) * T, (i // 6) * T))
         means[n] = [round(float(v), 4) for v in np.asarray(im, np.float32).reshape(-1, 3).mean(0) / 255.0]
-    # refined lawn blades (RGBA) and bend masks for the live wind, 3 variants side by side
-    if os.path.isdir(RF):
-        bl = Image.new('RGBA', (T * 3, T)); bd = Image.new('L', (T * 3, T))
+    # refined lawn at its full 1024 px (2 texels per world px = one per screen px): ground layer, blade tufts (RGBA)
+    # and bend masks, 3 variants side by side, never resized
+    RF2 = os.path.join(SRC, 'lawn_refined', 'wind-ready', '1024')
+    if os.path.isdir(RF2):
+        F = 1024
+        lg = Image.new('RGB', (F * 3, F)); bl = Image.new('RGBA', (F * 3, F)); bd = Image.new('L', (F * 3, F))
         for i, n in enumerate(LAYERS[:3]):
-            bl.paste(Image.open(os.path.join(RF, n, 'blades.png')).convert('RGBA').resize((T, T), Image.LANCZOS), (i * T, 0))
-            bd.paste(Image.open(os.path.join(RF, n, 'bend.png')).convert('L').resize((T, T), Image.LANCZOS), (i * T, 0))
-        bl.save(os.path.join(OUT, 'blades.png')); bd.save(os.path.join(OUT, 'bend.png'))
-        for nm in ('blades', 'bend'):
+            lg.paste(Image.open(os.path.join(RF2, n, 'ground.png')).convert('RGB'), (i * F, 0))
+            bl.paste(Image.open(os.path.join(RF2, n, 'blades.png')).convert('RGBA'), (i * F, 0))
+            bd.paste(Image.open(os.path.join(RF2, n, 'bend.png')).convert('L'), (i * F, 0))
+        lg.save(os.path.join(OUT, 'lawn.png')); bl.save(os.path.join(OUT, 'blades.png')); bd.save(os.path.join(OUT, 'bend.png'))
+        for nm in ('lawn', 'blades', 'bend'):
             open(os.path.join(OUT, nm + '.png.import'), 'w').write('[remap]\n\nimporter="2d_array_texture"\ntype="CompressedTexture2DArray"\n\n[params]\n\n'
                 'compress/mode=0\ncompress/high_quality=false\ncompress/lossy_quality=0.7\ncompress/hdr_compression=1\n'
                 'compress/channel_pack=0\nmipmaps/generate=true\nmipmaps/limit=-1\nslices/horizontal=3\nslices/vertical=1\n')

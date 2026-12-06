@@ -423,6 +423,8 @@ func _ground_v3() -> Node2D:
 	m.set_shader_parameter("ctrl_a", load("res://art/game/ground3/ctrl_a.png"))
 	m.set_shader_parameter("noise_tex", load("res://art/game/ground3/noise.png"))
 	m.set_shader_parameter("colour_map", load("res://art/game/ground3/colour.png"))
+	if ResourceLoader.exists("res://art/game/ground3/lawn.png"):
+		m.set_shader_parameter("lawn", load("res://art/game/ground3/lawn.png"))
 	m.set_shader_parameter("world_size", ws)
 	m.set_shader_parameter("tile_world", float(G["tile_world"]))
 	for k in args:                                   # --gp_<uniform>=<value>: try ground settings without editing
