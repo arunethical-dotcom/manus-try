@@ -18,7 +18,7 @@ uniform float bands = 16.0;                    // painted tone steps across the 
 uniform float sat = 0.90;                      // the game's colour grade adds saturation; this brings the land back to the example's
 uniform float contrast = 1.0;                  // around the land's mid tone
 uniform float hue_shift = 0.0;                 // lit areas lean warm yellow, shade leans cool blue-green
-uniform float band_mix = 0.45;                 // how strongly the brightness snaps to painted steps
+uniform float band_mix = 0.20;                 // how strongly the brightness snaps to painted steps
 uniform float rag_amp = 0.9;                   // how ragged the step borders are
 uniform float edge_marks = 0.9;                // extra grass marks along step borders
 uniform float rough_share = 0.4;               // share of the land that gets the painted, stepped look (rest stays smooth)
@@ -26,9 +26,9 @@ uniform float depth = 1.0;                     // how much of the tone-range mat
 uniform float tone_mid = 0.52;                 // land brightness that stays put ...
 uniform float tone_target = 0.565;             // ... and where it moves to
 uniform float dark_k = 3.0;                    // stretch below the mid tone (deeper darks)
-uniform float light_k = 1.5;                   // stretch above it (brighter lights)
+uniform float light_k = 1.3;                   // stretch above it (brighter lights)
 uniform float dark_sat = 1.25;                 // colour strength kept in the darks
-uniform float light_sat = 0.62;                // colour strength in the lights (paler, airier)
+uniform float light_sat = 0.70;                // colour strength in the lights (paler, airier)
 
 // average colour of each ground type (measured from the tiles), so only the marks are kept
 const vec3 M_LUSH = vec3(110.0, 178.0, 46.0) / 255.0;

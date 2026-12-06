@@ -132,23 +132,38 @@ def main(dump):
     # ------------------------------------------------------------ 2b. colour map: all the colour, airbrush-soft (from the example game:
     # half-saturated yellow-greens, light / shade / olive / dry drifting over 100-400 px, earth fading in near paths)
     hexc = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float32)
-    MEADOW, SUNNY, SHADE, DRY, OLIVE, EARTH, DUST = (hexc(h) for h in
-        ('#97AB46', '#BCCA62', '#6E8640', '#B09F5A', '#7E8840', '#A08A52', '#C2AD72'))
+    # a royal keep's grounds are tended: one healthy lawn green, mown, no dry or scorched places, no moss blotches;
+    # only soft light / shade drift, slightly richer green in sheltered spots, and tidy edges at paths and walls
+    KEPT = os.environ.get('GROUND_WILD', '0') != '1'
+    if KEPT:
+        MEADOW, SUNNY, SHADE, DRY, OLIVE, EARTH, DUST = (hexc(h) for h in
+            ('#88AE48', '#A2C25A', '#6C9440', '#9CB052', '#78A044', '#9A8A58', '#B8A878'))
+    else:
+        MEADOW, SUNNY, SHADE, DRY, OLIVE, EARTH, DUST = (hexc(h) for h in
+            ('#97AB46', '#BCCA62', '#6E8640', '#B09F5A', '#7E8840', '#A08A52', '#C2AD72'))
     light = smooth(warped(2200, 61, 2400) * 0.45 + warped(700, 62, 650) * 0.35 + warped(240, 63, 200) * 0.20, 0.32, 0.68)
-    blot = smooth(warped(380, 64, 360) * 0.7 + warped(140, 65, 120) * 0.3, 0.62, 0.70)     # darker olive blotches (defined edge)
-    dryp = smooth(warped(520, 66, 480) * 0.75 + warped(160, 67, 140) * 0.25, 0.70, 0.76) * (1 - near_w)   # dry tan places
-    lushp = smooth(warped(460, 68, 420) * 0.75 + warped(150, 69, 130) * 0.25, 0.70, 0.77) * (1 - dryp)   # rich dark-green places
+    blot = smooth(warped(380, 64, 360) * 0.7 + warped(140, 65, 120) * 0.3, 0.62, 0.70)
+    dryp = smooth(warped(520, 66, 480) * 0.75 + warped(160, 67, 140) * 0.25, 0.70, 0.76) * (1 - near_w)
+    lushp = smooth(warped(460, 68, 420) * 0.75 + warped(150, 69, 130) * 0.25, 0.70, 0.77) * (1 - dryp)
     col = MEADOW * (1 - np.abs(light - 0.5)[..., None] * 2) + np.where((light > 0.5)[..., None], SUNNY, SHADE) * (np.abs(light - 0.5)[..., None] * 2)
     lerp = lambda a, b, t: a * (1 - t[..., None]) + b * t[..., None]
-    col = lerp(col, DRY, smooth(golden, 0.25, 0.6) * 0.85)
-    col = lerp(col, hexc('#B8A162'), dryp * 0.8)
-    col = lerp(col, hexc('#5F8A3A'), lushp * 0.7)
-    col = lerp(col, hexc('#6F7C3C'), blot * 0.75)
-    col = lerp(col, SHADE * 0.92, np.clip(deep, 0, 1) * 0.75)
-    col = lerp(col, OLIVE, moss * 0.6)
-    earth_soft = np.clip(np.exp(-dP / 34) * 0.9 + np.exp(-dB / 22) * 0.35, 0, 1) * (~pm)
-    col = lerp(col, EARTH, earth_soft)
-    col = lerp(col, DUST, np.exp(-dP / 12) * 0.7 * (~pm))
+    if KEPT:
+        col = lerp(col, DRY, smooth(golden, 0.4, 0.8) * 0.35)                 # faint sun-warmed lawn, never dry
+        col = lerp(col, hexc('#62903C'), cv2.GaussianBlur(lushp, (0, 0), 6) * 0.45)   # sheltered richer green, soft
+        col = lerp(col, SHADE, np.clip(near_w * 0.55 + near_b * 0.35, 0, 1) * 0.6)    # cool shade at wall feet
+        earth_soft = np.clip(np.exp(-dP / 9) * 0.7 + np.exp(-dB / 6) * 0.25, 0, 1) * (~pm)   # tidy, narrow edges
+        col = lerp(col, EARTH, earth_soft)
+        golden = golden * 0.3; deep = np.clip(near_w * 0.55 + near_b * 0.35, 0, 1); moss = moss * 0.0
+    else:
+        col = lerp(col, DRY, smooth(golden, 0.25, 0.6) * 0.85)
+        col = lerp(col, hexc('#B8A162'), dryp * 0.8)
+        col = lerp(col, hexc('#5F8A3A'), lushp * 0.7)
+        col = lerp(col, hexc('#6F7C3C'), blot * 0.75)
+        col = lerp(col, SHADE * 0.92, np.clip(deep, 0, 1) * 0.75)
+        col = lerp(col, OLIVE, moss * 0.6)
+        earth_soft = np.clip(np.exp(-dP / 34) * 0.9 + np.exp(-dB / 22) * 0.35, 0, 1) * (~pm)
+        col = lerp(col, EARTH, earth_soft)
+    col = lerp(col, DUST, np.exp(-dP / (5 if KEPT else 12)) * (0.4 if KEPT else 0.7) * (~pm))
     col = cv2.GaussianBlur(col, (0, 0), 1.1)                       # ~9 world px: soft but defined edges
     # warm / cool light and contact shade baked in (one less map for the shader to read)
     col = col * (np.array([0.96, 0.98, 1.01], np.float32) * (1 - lit[..., None]) + np.array([1.03, 1.02, 0.97], np.float32) * lit[..., None])
@@ -157,7 +172,7 @@ def main(dump):
     sel_f = smooth(noise(1300, 71), 0.0, 1.0)
     Image.fromarray(np.dstack([np.clip(col, 0, 255).astype(np.uint8), to8(sel_f)]), 'RGBA').save(os.path.join(OUT, 'colour.png'))
     # detail weights for the shader (soft): which tile's marks show
-    Image.fromarray(np.dstack([to8(golden), to8(deep), to8(moss), to8(np.maximum(earth_soft, np.exp(-dP / 12) * (~pm)))]), 'RGBA').save(os.path.join(OUT, 'ctrl_a.png'))
+    Image.fromarray(np.dstack([to8(golden), to8(deep), to8(moss), to8(np.maximum(earth_soft, np.exp(-dP / (5 if KEPT else 12)) * (~pm)))]), 'RGBA').save(os.path.join(OUT, 'ctrl_a.png'))
 
     # ------------------------------------------------------------ 3. paving at 1x, alpha chunks only where paved
     pave = []
