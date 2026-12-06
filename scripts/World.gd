@@ -379,6 +379,7 @@ func _ground_cache_update() -> void:
 	gc_sprite.position = org
 	gc_sprite.scale = Vector2.ONE / sc
 	(gc_sprite.material as ShaderMaterial).set_shader_parameter("cache_world", size)
+	(gc_sprite.material as ShaderMaterial).set_shader_parameter("cache_org", org)
 var ground_v2_node: Node2D
 var ground_v3_node: Node2D
 

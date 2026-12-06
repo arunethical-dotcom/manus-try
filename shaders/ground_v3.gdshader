@@ -13,7 +13,7 @@ uniform sampler2D ctrl_a : filter_linear;       // r golden, g deep, b moss, a e
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform vec2 world_size = vec2(11072.0, 6640.0);
 uniform float tile_world = 512.0;
-uniform float detail = 0.8;                    // strength of the tile marks
+uniform float detail = 1.05;                   // strength of the tile marks
 uniform float bands = 16.0;                    // painted tone steps across the land's brightness
 uniform float sat = 0.90;                      // the game's colour grade adds saturation; this brings the land back to the example's
 uniform float contrast = 1.0;                  // around the land's mid tone
@@ -22,6 +22,7 @@ uniform float band_mix = 0.20;                 // how strongly the brightness sn
 uniform float rag_amp = 0.9;                   // how ragged the step borders are
 uniform float edge_marks = 0.9;                // extra grass marks along step borders
 uniform float rough_share = 0.4;               // share of the land that gets the painted, stepped look (rest stays smooth)
+uniform float relief = 1.6;                    // blade edges: lit tops, shaded undersides
 uniform float depth = 1.0;                     // how much of the tone-range match below applies (0 = off)
 uniform float tone_mid = 0.52;                 // land brightness that stays put ...
 uniform float tone_target = 0.565;             // ... and where it moves to
@@ -109,6 +110,11 @@ void fragment() {
 	float edge = 1.0 - smoothstep(0.0, 0.28, min(fb, 1.0 - fb));
 
 	// marks follow the land's brightness: weaker in shade, stronger at tone borders, never coloured on their own
+	// blade definition: compare with the game pixel just below - a mark brighter than its underside gets a lit
+	// edge, the pixel under it a dark one (one extra tile read, only when the cached picture is redrawn)
+	vec3 dn = grass_marks(k1, tuv + vec2(0.0, 1.0 / tile_world), sel);
+	float rel = dot(d - dn, vec3(0.333));
+	d += vec3(rel) * relief * (1.0 - clamp(A.a * 1.5, 0.0, 1.0));
 	float lum = dot(d, vec3(0.333));
 	vec3 c = col + mix(vec3(lum), d, 0.35) * detail * (0.7 + 0.6 * cl) * (1.0 + 0.25 * rough) * (1.0 + edge_marks * (edge - 0.2) * bm);
 
