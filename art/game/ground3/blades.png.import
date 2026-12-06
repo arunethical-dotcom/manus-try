@@ -1,0 +1,26 @@
+[remap]
+
+importer="2d_array_texture"
+type="CompressedTexture2DArray"
+uid="uid://bkxrl1odpsfqh"
+path="res://.godot/imported/blades.png-fdef75c0aaf40543a858098f93ec8692.ctexarray"
+metadata={
+"vram_texture": false
+}
+
+[deps]
+
+source_file="res://art/game/ground3/blades.png"
+dest_files=["res://.godot/imported/blades.png-fdef75c0aaf40543a858098f93ec8692.ctexarray"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+slices/horizontal=3
+slices/vertical=1

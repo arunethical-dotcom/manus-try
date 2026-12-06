@@ -455,6 +455,10 @@ func _ground_v3() -> Node2D:
 		var wm := ShaderMaterial.new()
 		wm.shader = load("res://shaders/ground_cache_wind.gdshader")
 		wm.set_shader_parameter("ctrl_a", load("res://art/game/ground3/ctrl_a.png"))
+		wm.set_shader_parameter("colour_map", load("res://art/game/ground3/colour.png"))
+		if ResourceLoader.exists("res://art/game/ground3/blades.png"):
+			wm.set_shader_parameter("blades", load("res://art/game/ground3/blades.png"))
+			wm.set_shader_parameter("bend", load("res://art/game/ground3/bend.png"))
 		wm.set_shader_parameter("world_size", ws)
 		gc_sprite.material = wm
 		gc_sprite.visible = false

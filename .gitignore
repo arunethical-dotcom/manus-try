@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 *.import
 !art/game/ground3/tiles.png.import
+!art/game/ground3/blades.png.import
+!art/game/ground3/bend.png.import

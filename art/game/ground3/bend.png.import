@@ -1,0 +1,26 @@
+[remap]
+
+importer="2d_array_texture"
+type="CompressedTexture2DArray"
+uid="uid://ux81ktrhinkn"
+path="res://.godot/imported/bend.png-260e9939a17ac74291372ba21188baad.ctexarray"
+metadata={
+"vram_texture": false
+}
+
+[deps]
+
+source_file="res://art/game/ground3/bend.png"
+dest_files=["res://.godot/imported/bend.png-260e9939a17ac74291372ba21188baad.ctexarray"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+slices/horizontal=3
+slices/vertical=1

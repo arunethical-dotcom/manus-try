@@ -31,7 +31,7 @@ uniform float dark_sat = 1.25;                 // colour strength kept in the da
 uniform float light_sat = 0.70;                // colour strength in the lights (paler, airier)
 
 // average colour of each ground type (measured from the tiles), so only the marks are kept
-const vec3 M_LUSH = vec3(110.0, 178.0, 46.0) / 255.0;
+const vec3 M_LUSH = vec3(0.4052, 0.6289, 0.2214);           // refined lawn ground layer (tile_means.json)
 const vec3 M_GOLD = vec3(169.0, 187.0, 61.0) / 255.0;
 const vec3 M_DEEP = vec3(62.0, 137.0, 43.0) / 255.0;
 const vec3 M_MOSS = vec3(110.0, 137.0, 47.0) / 255.0;

@@ -63,8 +63,25 @@ def main(dump):
     # no compression stripes, same memory as compressed 1024 px tiles
     T = 512
     atlas = Image.new('RGB', (T * 6, T * 3))
+    RF = os.path.join(SRC, 'lawn_refined', 'wind-ready', '512')
+    means = {}
     for i, n in enumerate(LAYERS):
-        atlas.paste(Image.open(os.path.join(SRC, n + '.png')).convert('RGB').resize((T, T), Image.LANCZOS), ((i % 6) * T, (i // 6) * T))
+        lay = os.path.join(RF, n, 'ground.png')          # refined lawn: ground layer only, blades drawn live on top
+        im = Image.open(lay if os.path.exists(lay) else os.path.join(SRC, n + '.png')).convert('RGB').resize((T, T), Image.LANCZOS)
+        atlas.paste(im, ((i % 6) * T, (i // 6) * T))
+        means[n] = [round(float(v), 4) for v in np.asarray(im, np.float32).reshape(-1, 3).mean(0) / 255.0]
+    # refined lawn blades (RGBA) and bend masks for the live wind, 3 variants side by side
+    if os.path.isdir(RF):
+        bl = Image.new('RGBA', (T * 3, T)); bd = Image.new('L', (T * 3, T))
+        for i, n in enumerate(LAYERS[:3]):
+            bl.paste(Image.open(os.path.join(RF, n, 'blades.png')).convert('RGBA').resize((T, T), Image.LANCZOS), (i * T, 0))
+            bd.paste(Image.open(os.path.join(RF, n, 'bend.png')).convert('L').resize((T, T), Image.LANCZOS), (i * T, 0))
+        bl.save(os.path.join(OUT, 'blades.png')); bd.save(os.path.join(OUT, 'bend.png'))
+        for nm in ('blades', 'bend'):
+            open(os.path.join(OUT, nm + '.png.import'), 'w').write('[remap]\n\nimporter="2d_array_texture"\ntype="CompressedTexture2DArray"\n\n[params]\n\n'
+                'compress/mode=0\ncompress/high_quality=false\ncompress/lossy_quality=0.7\ncompress/hdr_compression=1\n'
+                'compress/channel_pack=0\nmipmaps/generate=true\nmipmaps/limit=-1\nslices/horizontal=3\nslices/vertical=1\n')
+    json.dump(means, open(os.path.join(OUT, 'tile_means.json'), 'w'))
     atlas.save(os.path.join(OUT, 'tiles.png'))
     imp = os.path.join(OUT, 'tiles.png.import')
     if True:
