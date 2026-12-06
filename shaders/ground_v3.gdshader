@@ -13,16 +13,22 @@ uniform sampler2D ctrl_a : filter_linear;       // r golden, g deep, b moss, a e
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform vec2 world_size = vec2(11072.0, 6640.0);
 uniform float tile_world = 512.0;
-uniform float detail = 1.0;                    // strength of the tile marks
+uniform float detail = 0.8;                    // strength of the tile marks
 uniform float bands = 16.0;                    // painted tone steps across the land's brightness
-uniform float sat = 0.84;                      // the game's colour grade adds saturation; this brings the land back to the example's
+uniform float sat = 0.90;                      // the game's colour grade adds saturation; this brings the land back to the example's
 uniform float contrast = 1.0;                  // around the land's mid tone
 uniform float hue_shift = 0.0;                 // lit areas lean warm yellow, shade leans cool blue-green
 uniform float band_mix = 0.80;                 // how strongly the brightness snaps to painted steps
 uniform float rag_amp = 0.9;                   // how ragged the step borders are
 uniform float edge_marks = 0.9;                // extra grass marks along step borders
 uniform float rough_share = 0.4;               // share of the land that gets the painted, stepped look (rest stays smooth)
-uniform float depth = 1.0;                     // colour depth: deeper darks and richer greens (0 = flat)
+uniform float depth = 1.0;                     // how much of the tone-range match below applies (0 = off)
+uniform float tone_mid = 0.52;                 // land brightness that stays put ...
+uniform float tone_target = 0.565;             // ... and where it moves to
+uniform float dark_k = 3.0;                    // stretch below the mid tone (deeper darks)
+uniform float light_k = 1.5;                   // stretch above it (brighter lights)
+uniform float dark_sat = 1.25;                 // colour strength kept in the darks
+uniform float light_sat = 0.62;                // colour strength in the lights (paler, airier)
 
 // average colour of each ground type (measured from the tiles), so only the marks are kept
 const vec3 M_LUSH = vec3(110.0, 178.0, 46.0) / 255.0;
@@ -90,11 +96,14 @@ void fragment() {
 	float lum = dot(d, vec3(0.333));
 	vec3 c = col + mix(vec3(lum), d, 0.35) * detail * (0.7 + 0.6 * cl) * (1.0 + 0.25 * rough) * (1.0 + edge_marks * (edge - 0.2) * bm);
 
-	// colour depth: darks pulled down and richer, lights held, so the greens gain body (no hue change)
+	// tone range matched to the example game: darks stretched deeper (rich dark green kept saturated),
+	// lights lifted brighter and paler / airier; mid tone slightly up
 	float dl = dot(c, vec3(0.299, 0.587, 0.114));
-	float dk = 1.0 - smoothstep(0.25, 0.62, dl);
-	c = mix(c, c * c / max(dl, 0.05) * 0.62 + c * 0.38, depth * dk * 0.55);
-	c = mix(c, (c - 0.5) * 1.12 + 0.5, depth);
+	float k = dl < tone_mid ? dark_k : light_k;
+	float tl = clamp(tone_target + (dl - tone_mid) * mix(1.0, k, depth), 0.04, 0.95);
+	c *= tl / max(dl, 0.02);
+	float sl = mix(dark_sat, light_sat, smoothstep(0.38, 0.80, tl));
+	c = mix(vec3(tl), c, mix(1.0, sl, depth));
 
 	// colour ramp (pixel-art hue shifting): warm light, cool shade, a touch more contrast
 	float l = dot(c, vec3(0.299, 0.587, 0.114));
