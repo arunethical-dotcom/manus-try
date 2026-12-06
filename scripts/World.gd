@@ -387,7 +387,7 @@ func _ground() -> void:
 	ground_root = Node2D.new()
 	ground_root.name = "Ground"
 	add_child(ground_root)
-	var tiles_ok := FileAccess.file_exists("res://data/ground3.json") and load("res://art/game/ground3/tiles.png") is Texture2DArray
+	var tiles_ok := FileAccess.file_exists("res://data/ground3.json") and load("res://art/game/ground3/tiles.png") is TextureLayered
 	if not tiles_ok and FileAccess.file_exists("res://data/ground3.json"):
 		push_error("ground v3: tiles.png is not imported as a texture array (missing tiles.png.import?) - using the old ground")
 	if tiles_ok and not args.has("oldground"):
