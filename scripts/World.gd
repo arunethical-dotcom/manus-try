@@ -85,6 +85,7 @@ func _bench(dt: float) -> void:
 func _process(dt: float) -> void:
 	if player == null:
 		return
+	_ground_cache_update()
 	if args.has("bench"):
 		_bench(dt)
 	_flicker()
@@ -326,6 +327,40 @@ func _atlas(ts: TileSet, name: String, cells: int) -> int:
 	return ts.add_source(src)
 
 var ground_root: Node2D
+# ground v3 cache: the tile ground is drawn into gc_vp around the camera only when the camera nears its edge
+var gc_vp: SubViewport
+var gc_cam: Camera2D
+var gc_sprite: Sprite2D
+var gc_world := Vector2.ZERO
+var gc_rect := Rect2()          # world rect currently cached
+var gc_scale := 0.0             # cache pixels per world px
+const GC_MARGIN := 256.0        # world px of ground kept ready beyond the screen on each side
+
+func _ground_cache_update() -> void:
+	if gc_vp == null or not gc_sprite.is_visible_in_tree():
+		return
+	var cam := get_viewport().get_camera_2d()
+	if cam == null:
+		return
+	var vis := get_viewport().get_visible_rect().size / cam.zoom          # world px on screen
+	var c := cam.get_screen_center_position()
+	var need := Rect2(c - vis * 0.5, vis)
+	if gc_rect.has_area() and gc_rect.grow(-GC_MARGIN * 0.35).encloses(need):
+		return
+	var size := vis + Vector2(GC_MARGIN, GC_MARGIN) * 2.0
+	var sc: float = clamp(cam.zoom.x * float(get_window().size.x) / get_viewport().get_visible_rect().size.x, 0.5, 2.0)
+	sc = min(sc, 4096.0 / size.x, 4096.0 / size.y)
+	var org := ((c - size * 0.5) / 2.0).floor() * 2.0                    # whole game pixels, so the marks never shimmer
+	org = org.clamp(Vector2.ZERO, (gc_world - size).max(Vector2.ZERO))
+	gc_rect = Rect2(org, size)
+	gc_scale = sc
+	gc_vp.size = Vector2i(ceil(size.x * sc), ceil(size.y * sc))
+	gc_cam.position = org
+	gc_cam.zoom = Vector2(sc, sc)
+	gc_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	gc_sprite.position = org
+	gc_sprite.scale = Vector2.ONE / sc
+	(gc_sprite.material as ShaderMaterial).set_shader_parameter("cache_world", size)
 var ground_v2_node: Node2D
 var ground_v3_node: Node2D
 
@@ -358,10 +393,8 @@ func _ground_v3() -> Node2D:
 	var root := Node2D.new(); root.name = "GroundV3"
 	ground_root.add_child(root)
 	var ws := Vector2(G["world"][0], G["world"][1])
-	# 1+2: tiles mixed live
-	var base := ColorRect.new()
-	base.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	base.size = ws
+	# 1+2: tiles mixed live - drawn once into a cached picture around the camera, then shown with the wind on it
+	# (--nocache draws it live every frame, for comparison)
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/ground_v3.gdshader")
 	m.set_shader_parameter("tiles", load("res://art/game/ground3/tiles.png"))
@@ -373,9 +406,35 @@ func _ground_v3() -> Node2D:
 	for k in args:                                   # --gp_<uniform>=<value>: try ground settings without editing
 		if String(k).begins_with("gp_"):
 			m.set_shader_parameter(String(k).substr(3), float(args[k]))
+	var base := ColorRect.new()
+	base.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	base.size = ws
 	base.material = m
-	root.add_child(base)
-	base.visible = not args.has("nobase")
+	if args.has("nocache"):
+		root.add_child(base)
+		base.visible = not args.has("nobase")
+	else:
+		gc_vp = SubViewport.new()
+		gc_vp.disable_3d = true
+		gc_vp.transparent_bg = false
+		gc_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		root.add_child(gc_vp)
+		gc_vp.add_child(base)
+		gc_cam = Camera2D.new()
+		gc_cam.anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT
+		gc_vp.add_child(gc_cam)
+		gc_sprite = Sprite2D.new()
+		gc_sprite.centered = false
+		gc_sprite.texture = gc_vp.get_texture()
+		gc_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		var wm := ShaderMaterial.new()
+		wm.shader = load("res://shaders/ground_cache_wind.gdshader")
+		wm.set_shader_parameter("ctrl_a", load("res://art/game/ground3/ctrl_a.png"))
+		wm.set_shader_parameter("world_size", ws)
+		gc_sprite.material = wm
+		sway_mats.append(wm)
+		root.add_child(gc_sprite)
+		gc_world = ws
 	# 3: hand-painted patches
 	for p in G["patches"]:
 		var sp := Sprite2D.new()
