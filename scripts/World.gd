@@ -451,7 +451,7 @@ func _ground_v3() -> Node2D:
 		gc_sprite = Sprite2D.new()
 		gc_sprite.centered = false
 		gc_sprite.texture = gc_vp.get_texture()
-		gc_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		gc_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST     # crisp game pixels
 		var wm := ShaderMaterial.new()
 		wm.shader = load("res://shaders/ground_cache_wind.gdshader")
 		wm.set_shader_parameter("ctrl_a", load("res://art/game/ground3/ctrl_a.png"))
