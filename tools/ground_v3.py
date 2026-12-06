@@ -59,14 +59,17 @@ def main(dump):
     rng = np.random.RandomState(31)
 
     # ------------------------------------------------------------ 1. tiles -> one 6 x 3 atlas, imported as a texture array
-    atlas = Image.new('RGB', (1024 * 6, 1024 * 3))
+    # tiles stored at the game's own pixel size (512 px = 512 world px) and uncompressed: every GPU can read them,
+    # no compression stripes, same memory as compressed 1024 px tiles
+    T = 512
+    atlas = Image.new('RGB', (T * 6, T * 3))
     for i, n in enumerate(LAYERS):
-        atlas.paste(Image.open(os.path.join(SRC, n + '.png')).convert('RGB'), ((i % 6) * 1024, (i // 6) * 1024))
+        atlas.paste(Image.open(os.path.join(SRC, n + '.png')).convert('RGB').resize((T, T), Image.LANCZOS), ((i % 6) * T, (i // 6) * T))
     atlas.save(os.path.join(OUT, 'tiles.png'))
     imp = os.path.join(OUT, 'tiles.png.import')
-    if not os.path.exists(imp):
+    if True:
         open(imp, 'w').write('[remap]\n\nimporter="2d_array_texture"\ntype="CompressedTexture2DArray"\n\n[params]\n\n'
-                             'compress/mode=2\ncompress/high_quality=false\ncompress/lossy_quality=0.7\n'
+                             'compress/mode=0\ncompress/high_quality=false\ncompress/lossy_quality=0.7\n'
                              'compress/hdr_compression=1\ncompress/channel_pack=0\nmipmaps/generate=true\n'
                              'mipmaps/limit=-1\nslices/horizontal=6\nslices/vertical=3\n')
 

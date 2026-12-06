@@ -331,13 +331,15 @@ var ground_root: Node2D
 var gc_vp: SubViewport
 var gc_cam: Camera2D
 var gc_sprite: Sprite2D
+var gc_live: ColorRect
 var gc_world := Vector2.ZERO
 var gc_rect := Rect2()          # world rect currently cached
 var gc_scale := 0.0             # cache pixels per world px
+var gc_frames := 0              # frames left to keep redrawing after a move (some GPUs drop a single-frame update)
 const GC_MARGIN := 256.0        # world px of ground kept ready beyond the screen on each side
 
 func _ground_cache_update() -> void:
-	if gc_vp == null or not gc_sprite.is_visible_in_tree():
+	if gc_vp == null or not ground_v3_node or not ground_v3_node.visible:
 		return
 	var cam := get_viewport().get_camera_2d()
 	if cam == null:
@@ -345,7 +347,15 @@ func _ground_cache_update() -> void:
 	var vis := get_viewport().get_visible_rect().size / cam.zoom          # world px on screen
 	var c := cam.get_screen_center_position()
 	var need := Rect2(c - vis * 0.5, vis)
+	if gc_frames > 0:
+		gc_frames -= 1
+		if gc_frames == 0:
+			gc_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	if gc_rect.has_area() and gc_rect.grow(-GC_MARGIN * 0.35).encloses(need):
+		if not gc_sprite.visible and gc_frames == 0:
+			gc_sprite.visible = true
+		if gc_live:
+			gc_live.visible = not gc_sprite.visible
 		return
 	var size := vis + Vector2(GC_MARGIN, GC_MARGIN) * 2.0
 	var sc: float = clamp(cam.zoom.x * float(get_window().size.x) / get_viewport().get_visible_rect().size.x, 0.5, 2.0)
@@ -354,10 +364,18 @@ func _ground_cache_update() -> void:
 	org = org.clamp(Vector2.ZERO, (gc_world - size).max(Vector2.ZERO))
 	gc_rect = Rect2(org, size)
 	gc_scale = sc
-	gc_vp.size = Vector2i(ceil(size.x * sc), ceil(size.y * sc))
+	var px := Vector2i(ceil(size.x * sc), ceil(size.y * sc))
+	var resized := gc_vp.size != px
+	if resized:
+		gc_vp.size = px
+		gc_sprite.visible = false
+		if gc_live:
+			gc_live.visible = true          # a new picture is blank until drawn: hide it (the frame shows the
+		                                    # drawing underneath) instead of showing GPU garbage
 	gc_cam.position = org
 	gc_cam.zoom = Vector2(sc, sc)
-	gc_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	gc_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	gc_frames = 3
 	gc_sprite.position = org
 	gc_sprite.scale = Vector2.ONE / sc
 	(gc_sprite.material as ShaderMaterial).set_shader_parameter("cache_world", size)
@@ -414,6 +432,9 @@ func _ground_v3() -> Node2D:
 		root.add_child(base)
 		base.visible = not args.has("nobase")
 	else:
+		gc_live = base.duplicate()        # drawn only while the cached picture is being made
+		gc_live.material = m
+		root.add_child(gc_live)
 		gc_vp = SubViewport.new()
 		gc_vp.disable_3d = true
 		gc_vp.transparent_bg = false
@@ -432,6 +453,7 @@ func _ground_v3() -> Node2D:
 		wm.set_shader_parameter("ctrl_a", load("res://art/game/ground3/ctrl_a.png"))
 		wm.set_shader_parameter("world_size", ws)
 		gc_sprite.material = wm
+		gc_sprite.visible = false
 		sway_mats.append(wm)
 		root.add_child(gc_sprite)
 		gc_world = ws

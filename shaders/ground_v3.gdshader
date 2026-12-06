@@ -40,10 +40,10 @@ const vec3 M_DUST = vec3(214.0, 189.0, 133.0) / 255.0;
 
 // tile pixels are snapped to their centres (1 tile px = 1 screen px, so an in-between camera position would
 // otherwise blur every other row); mip level still follows the real footprint
-// tile marks are read at the game's own pixel size (1 world px = 2 screen px): mip 1 of the 1024 px tile has one
+// tile marks are read at the game's own pixel size (1 world px = 2 screen px): the 512 px tiles have one
 // texel per world px, sampled at world-pixel centres, so marks are crisp game pixels with no row beating
 vec3 tex(float layer, vec2 tuv) {
-	return textureLod(tiles, vec3(tuv + layer * vec2(0.37, 0.61), layer), 1.0).rgb;
+	return textureLod(tiles, vec3(tuv + layer * vec2(0.37, 0.61), layer), 0.0).rgb;
 }
 
 // marks of one ground type: its versions crossfade smoothly (a second read only inside the narrow crossfade band)
