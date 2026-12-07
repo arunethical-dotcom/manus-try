@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Storehouse: the user's three-bay cobalt storehouse (art/source/keep/storehouse/storehouse_joined.png, 1705 x 744),
-three separate stores under one roof with stone firebreak ribs between them.
+two of its three stores (art/source/keep/storehouse/storehouse_2bay.png, joined at a stone firebreak rib), so the
+storehouse fits beside the kitchens, between them and the Small Council Chamber.
 
-Placed where the master plan has the larder: north-centre, east of the service court and above the kitchens, facing
-south onto the ward paths.
+Placed right of the kitchens (beside the kitchens and the Great Hall), facing south onto the kitchen serving path;
+its old spot north of the street became the Hand's garden.
 Scale: 680 px wide -> each door is ~92 px tall, the same as the Barracks and Armory's single doors, so the two
 cobalt-roofed stone buildings read at one scale. Slate already matches the keep (no recolour).
 Collision: the ground footprint (the plinth, bottom 48 px of the sprite); z_line: its middle.
@@ -15,10 +16,10 @@ import numpy as np
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, 'art/source/keep/storehouse/storehouse_joined.png')
-W_GAME = 1090                            # x1.6
-BASE_X, BASE_Y = 6819, 2318            # larder spot (master plan), bottom-left of the sprite
-FOOT = 77
+SRC = os.path.join(ROOT, 'art/source/keep/storehouse/storehouse_2bay.png')   # two of the three bays, joined at a roof rib
+W_GAME = 604                             # 85% of the three-bay scale (two bays) so it fits beside the kitchens
+BASE_X, BASE_Y = 7193, 3300            # right of the kitchens, doors south onto the kitchen serving path
+FOOT = 65
 
 
 def build(OUT, scaled, polys, bake_shadow):

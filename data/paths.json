@@ -346,20 +346,6 @@
   ]
  },
  {
-  "name": "storehouse door",
-  "width": 64,
-  "points": [
-   [
-    7364,
-    2620
-   ],
-   [
-    7364,
-    2313
-   ]
-  ]
- },
- {
   "name": "kennels",
   "width": 64,
   "points": [
@@ -400,6 +386,20 @@
    [
     7420,
     4310
+   ]
+  ]
+ },
+ {
+  "name": "storehouse door",
+  "width": 64,
+  "points": [
+   [
+    7381,
+    3370
+   ],
+   [
+    7381,
+    3290
    ]
   ]
  },

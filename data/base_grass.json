@@ -73,15 +73,15 @@
 "image": "res://art/game/grass/storehouse_grass.png",
 "root": "res://art/game/grass/storehouse_root.png",
 "pos": [
-6819,
-2036.35
+7193,
+3059.89
 ],
 "size": [
-1090,
-281.93
+604,
+239.86
 ],
 "parent": "storehouse",
-"z_line": 2280
+"z_line": 3268
 },
 {
 "image": "res://art/game/grass/washhouse_grass.png",

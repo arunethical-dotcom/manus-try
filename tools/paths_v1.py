@@ -36,10 +36,10 @@ P = [
     ('steward door', STEP, [(4497, 2620), (4497, 2490)]),
     ('servants door', STEP, [(5407, 2620), (5407, 2490)]),
     ('washhouse door', STEP, [(6358, 2620), (6358, 2565)]),
-    ('storehouse door', STEP, [(7364, 2620), (7364, 2313)]),
     ('kennels', STEP, [(4110, 1957), (4110, 1540), (4680, 1540), (4680, 1492)]),
     # kitchens serving door round the Great Hall to the main street
     ('kitchen serving', LANE, [(6799, 3195), (6799, 3370), (7420, 3370), (7420, 4310)]),
+    ('storehouse door', STEP, [(7381, 3370), (7381, 3290)]),        # storehouse, right of the kitchens
     # Court of the Hand: north-south from the Hand's steps to the archive door, cross walk council - spymaster
     ('hand steps', LANE, [(8815, 2620), (8815, 2325)]),
     ('court north-south', LANE, [(8815, 2620), (8815, 3638)]),   # to the archive's iron door (north face)

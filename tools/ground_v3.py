@@ -82,13 +82,16 @@ def main(dump):
             bd.paste(Image.open(os.path.join(RF2, n, 'bend.png')).convert('L'), (i * F, 0))
         lg.save(os.path.join(OUT, 'lawn.png')); bl.save(os.path.join(OUT, 'blades.png')); bd.save(os.path.join(OUT, 'bend.png'))
         for nm in ('lawn', 'blades', 'bend'):
-            open(os.path.join(OUT, nm + '.png.import'), 'w').write('[remap]\n\nimporter="2d_array_texture"\ntype="CompressedTexture2DArray"\n\n[params]\n\n'
+            ip = os.path.join(OUT, nm + '.png.import')
+            if os.path.exists(ip) and '2d_array_texture' in open(ip).read():
+                continue
+            open(ip, 'w').write('[remap]\n\nimporter="2d_array_texture"\ntype="CompressedTexture2DArray"\n\n[params]\n\n'
                 'compress/mode=0\ncompress/high_quality=false\ncompress/lossy_quality=0.7\ncompress/hdr_compression=1\n'
                 'compress/channel_pack=0\nmipmaps/generate=true\nmipmaps/limit=-1\nslices/horizontal=3\nslices/vertical=1\n')
     json.dump(means, open(os.path.join(OUT, 'tile_means.json'), 'w'))
     atlas.save(os.path.join(OUT, 'tiles.png'))
     imp = os.path.join(OUT, 'tiles.png.import')
-    if True:
+    if not os.path.exists(imp) or '2d_array_texture' not in open(imp).read():
         open(imp, 'w').write('[remap]\n\nimporter="2d_array_texture"\ntype="CompressedTexture2DArray"\n\n[params]\n\n'
                              'compress/mode=0\ncompress/high_quality=false\ncompress/lossy_quality=0.7\n'
                              'compress/hdr_compression=1\ncompress/channel_pack=0\nmipmaps/generate=true\n'

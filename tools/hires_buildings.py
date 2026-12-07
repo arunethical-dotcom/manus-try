@@ -24,7 +24,7 @@ SRC = {
     'royal_stable': K + 'royal_stable/royal_stable_joined.png',
     'alarm_bell_tower': K + 'alarm_bell_tower/alarm_bell_tower_joined.png',
     'service_court': K + 'service_court/service_court_final.png',
-    'storehouse': K + 'storehouse/storehouse_joined.png',
+    'storehouse': K + 'storehouse/storehouse_2bay.png',
     'washhouse': K + 'washhouse/washhouse_joined.png',
     'servants_hall': K + 'servants_hall/servants_hall_joined.png',
     'stewards_house': K + 'stewards_house/stewards_house_joined.png',
