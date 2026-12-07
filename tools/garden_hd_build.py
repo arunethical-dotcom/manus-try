@@ -27,17 +27,20 @@ STRUCT = {'pavilion', 'wall_straight', 'wall_side', 'pier_plain', 'pier_shield',
           'fountain', 'arbor_red_roses', 'arbor_wisteria', 'arbor_white_roses', 'bench', 'table_with_cloth',
           'topiary_cone', 'gate_left_leaf', 'chair_blue', 'boxwood_ball'}
 FRINGE = STRUCT - {'chair_blue', 'boxwood_ball', 'bench'}   # the pavilion benches stand on stone, no grass
-MOVE = {'bench': 38}                     # HD px south: the pavilion benches sit forward on the floor        # the approved fringe set
+PAV_X0 = 1749                            # left edge of the terrace pavilion (1610 x 975, bottom at y 849)
+SPRITE_FILE = {'pavilion': 'pavilion_terrace'}
 SOLID = {'wall_straight': 7, 'wall_side': 0, 'pier_plain': 8, 'pier_shield': 14, 'pier_shield_small': 8,
          'urn_flowers': 9, 'table_with_cloth': 20, 'topiary_cone': 7, 'boxwood_ball': 8}
 
 
 def render():
     L = json.load(open(os.path.join(SRC, 'layout.json'))); W, H = L['source_image_size']; G = L['ground']
+    L['placements'] = [q for q in L['placements'] if not (q['sprite'] == 'urn_flowers' and q['y'] == 596)]   # no urns by the pavilion
     for q in L['placements']:
-        q['y'] += MOVE.get(q['sprite'], 0)
-        if q['sprite'] == 'bench':
-            q['x'] += -24 if q['x'] < 2552 else 24       # spread out: left one west, right one east
+        if q['sprite'] == 'pavilion':                   # the user's restored three-bay pavilion on its stone terrace
+            q['x'], q['y'] = PAV_X0 + 805, 850
+        if q['sprite'] == 'bench':                      # on the terrace, between the corner and the big front columns
+            q['x'], q['y'] = (PAV_X0 + 430, -125 + 685) if q['x'] < 2552 else (PAV_X0 + 1180, -125 + 685)
     lawn = np.asarray(Image.open(os.path.join(SRC, G['lawn'])).convert('RGBA'))
     pav = np.asarray(Image.open(os.path.join(SRC, G['paving'])).convert('RGBA'))
     g = np.tile(lawn, (H // 512 + 1, W // 512 + 1, 1))[:H, :W].copy()
@@ -51,8 +54,9 @@ def render():
         if k == 'bed':
             out.alpha_composite(Image.open(os.path.join(SRC, q['image'])).convert('RGBA'), (int(q['x']), int(q['y'])))
             continue
-        im = sprite(q)
-        out.alpha_composite(im, (int(round(q['x'] - im.width / 2)), int(round(q['y'] - im.height))))
+        im = sprite(q); px, py = int(round(q['x'] - im.width / 2)), int(round(q['y'] - im.height))
+        if py < 0: im = im.crop((0, -py, im.width, im.height)); py = 0       # the pavilion roof rises above the garden
+        out.alpha_composite(im, (px, py))
     return L, out
 
 
@@ -60,7 +64,7 @@ _cache = {}
 def sprite(q):
     key = (q['sprite'], bool(q.get('flip')), tuple(q.get('clip_rect') or ()))
     if key not in _cache:
-        im = Image.open(os.path.join(SRC, 'sprites', q['sprite'] + '.png')).convert('RGBA')
+        im = Image.open(os.path.join(SRC, 'sprites', SPRITE_FILE.get(q['sprite'], q['sprite']) + '.png')).convert('RGBA')
         if q.get('flip'):
             im = im.transpose(Image.FLIP_LEFT_RIGHT)
         if q.get('clip_rect'):
@@ -178,30 +182,28 @@ def build():
                    [[w2(1741), h2(600)], [w2(2010), h2(600)], [w2(2010), h2(820)], [w2(1741), h2(820)]],     # balustrades
                    [[w2(3100), h2(600)], [w2(3366), h2(600)], [w2(3366), h2(820)], [w2(3100), h2(820)]]]
         if p['sprite'] == 'pavilion':
-            # steps and floor are in the floor layer (Kael walks on them); the rest is cut in parts that sort on their own
-            A = np.asarray(im).copy(); parts = []
-            fronts = [(575, 665), (970, 1060)]                       # the two big front columns, to the floor's front edge
-            for k, (l, r) in enumerate(fronts):
-                parts.append(('front%d' % k, (l, 380, r, 642), 642))
-            parts += [('balL', (0, 555, 340, 850), 850), ('balR', (1293, 555, 1633, 850), 850)]
-            top = A.copy(); top[600:] = 0
-            for _, (l, t, r, bb), _z in parts[:2]: top[t:bb, l:r] = 0
-            pieces = [('top', top, (0, 0), 600)]
-            for nm, (l, t, r, bb), z in parts:
-                c = A[t:bb, l:r].copy()
-                if nm.startswith('bal'):                                    # only the balustrade, not the steps between
-                    c[:, :] *= 1
-                pieces.append((nm, c, (l, t), z))
+            # terrace floor and steps are in the floor layer (Kael walks on them); the rest is cut in parts that sort on their own
+            A = np.asarray(im).copy()
+            cols = [('outerL', (155, 400, 260, 694), 694), ('frontL', (548, 380, 652, 704), 704),
+                    ('frontR', (958, 380, 1068, 704), 704), ('outerR', (1350, 400, 1455, 694), 694)]
+            top = A.copy(); top[612:] = 0
+            for _, (l, t, r, bb), _z in cols: top[t:bb, l:r] = 0
+            pieces = [('top', top, (0, 0), 612)] + [(nm, A[t:bb, l:r].copy(), (l, t), z) for nm, (l, t, r, bb), z in cols]
+            for nm, (l, r, posts) in (('balL', (0, 335, [(10, 105), (262, 335)])), ('balR', (1275, 1610, [(1275, 1348), (1505, 1600)]))):
+                c = A[640:965, l:r].copy(); keep = np.zeros(c.shape[:2], bool); keep[60:] = True
+                for a0, a1 in posts: keep[:60, a0 - l:a1 - l] = True
+                c[~keep] = 0; pieces.append((nm, c, (l, 640), 955))
             for nm, c, (l, t), z in pieces:
                 fn = 'pavilion_%s.png' % nm; Image.fromarray(c).save(os.path.join(OUT, fn))
                 E['hg_%d_%s' % (j, nm)] = dict(name="Hand's Garden", image='res://art/game/keep/garden/' + fn,
                                                pos=[w2(x0 + l), h2(y0 + t)], size=[c.shape[1] * K, c.shape[0] * K],
                                                z_line=h2(y0 + z), collision=[])
-            col = [[[w2(x0 + 200), h2(300)], [w2(x0 + 1430), h2(300)], [w2(x0 + 1430), h2(598)], [w2(x0 + 200), h2(598)]],
-                   [[w2(x0 + l), h2(615)], [w2(x0 + r), h2(615)], [w2(x0 + r), h2(640)], [w2(x0 + l), h2(640)]] if False else None]
-            col = [col[0]] + [[[w2(x0 + l + 8), h2(612)], [w2(x0 + r - 8), h2(612)], [w2(x0 + r - 8), h2(640)], [w2(x0 + l + 8), h2(640)]] for l, r in fronts]
-            col += [[[w2(x0 + 5), h2(600)], [w2(x0 + 335), h2(600)], [w2(x0 + 335), h2(845)], [w2(x0 + 5), h2(845)]],
-                    [[w2(x0 + 1298), h2(600)], [w2(x0 + 1628), h2(600)], [w2(x0 + 1628), h2(845)], [w2(x0 + 1298), h2(845)]]]
+            R = lambda l, t, r, b: [[w2(x0 + l), h2(y0 + t)], [w2(x0 + r), h2(y0 + t)], [w2(x0 + r), h2(y0 + b)], [w2(x0 + l), h2(y0 + b)]]
+            P = lambda pts: [[w2(x0 + u), h2(y0 + v)] for u, v in pts]
+            col = [R(140, 0, 1470, 608),                                                   # behind the terrace
+                   R(165, 665, 250, 692), R(555, 672, 645, 702), R(968, 672, 1062, 702), R(1360, 665, 1445, 692),   # columns
+                   R(5, 690, 335, 950), R(1275, 690, 1605, 950),                                # balustrades
+                   P([(0, 560), (150, 560), (20, 700), (0, 700)]), P([(1610, 560), (1460, 560), (1590, 700), (1610, 700)])]  # terrace sides
             E['hg_%d_top' % j]['collision'] = col
             continue
         E['hg_%d' % j] = dict(name="Hand's Garden", image='res://art/game/keep/garden/' + n,
