@@ -873,7 +873,7 @@ func _keep_exterior() -> void:
 		sp.position = Vector2(b["pos"][0], b["pos"][1])
 		sp.z_index = 2
 		add_child(sp)
-		keep_sprites.append([sp, float(b["z_line"])])
+		keep_sprites.append([sp, float(b["z_line"]), String(id).begins_with("hg_")])   # garden pieces: sorted by row, see _update_keep
 		if b.has("flames"):                          # animated fire in the braziers / glow in lanterns
 			for fl in b["flames"]:
 				_add_flame(sp, Vector2(fl[0], fl[1]) - sp.position, float(fl[2]), String(fl[3]))
@@ -900,7 +900,9 @@ func _update_keep(foot: Vector2) -> void:
 		hint.text = "E: enter the Holdfast (ground floor)"
 	for e in keep_sprites:
 		var sp: Sprite2D = e[0]
-		var inside_x := foot.x >= sp.position.x and foot.x <= sp.position.x + sp.texture.get_width() * sp.scale.x
+		# garden pieces overlap each other and are listed back to front, so they flip by row alone (keeps their order);
+		# a building flips only when Kael is within its width
+		var inside_x: bool = (e.size() > 2 and e[2]) or (foot.x >= sp.position.x and foot.x <= sp.position.x + sp.texture.get_width() * sp.scale.x)
 		sp.z_index = 4 if (inside_x and foot.y < float(e[1])) else 2
 	near_keep = keep_sprite != null and level == 0 and foot.distance_to(keep_door) < 40.0
 	if near_keep and hint:

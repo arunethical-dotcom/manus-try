@@ -267,6 +267,8 @@ def build():
         n = 'fringe_%d.png' % k; c.save(os.path.join(OUT, n))
         E['hg_fringe_%d' % k] = dict(name="Hand's Garden", image='res://art/game/keep/garden/' + n,
                                      pos=[w2(x0 - 30), h2(yb - 46)], size=[c.width * K, c.height * K], z_line=h2(yb) + 1, collision=[])
+    # the game draws keep pieces in list order (z only flips for Kael), so list the garden's pieces back to front
+    E = {k: E[k] for k in sorted(E, key=lambda k: (E[k]['z_line'], k))}
     used = {os.path.basename(v['image']) for v in E.values()}
     for f in os.listdir(OUT):
         if f.endswith('.png') and f not in used: os.remove(os.path.join(OUT, f))
