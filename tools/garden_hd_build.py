@@ -7,7 +7,7 @@ Entries ('hg_*') in data/keep_buildings.json:
                  contact shade where pieces meet the lawn - 4 chunks (<= 2160 px, phone-safe), always under Kael
   hg_<n>         every standing piece again, y-sorted, so Kael walks behind / in front correctly; repeated pieces share
                  one texture (art/game/keep/garden/<sprite>.png), mirrored ones a flipped copy
-  hg_tall_<i>    the tall plants of each bed (beds_tall), y-sorted
+  hg_tall_<i>    collision of each bed (its plants are y-sorted one by one as hg_<n>)
   hg_fringe_<i>  grass tufts over the foot of pieces standing on the lawn, drawn just in front of their piece
 Collision: walls, piers, fountain, pavilion back and balustrades, tables, urns, beds; the gate and walks are open.
 
@@ -200,7 +200,7 @@ def build():
     # standing pieces, y-sorted (one texture per sprite / flip)
     saved = set()
     for j, p in enumerate(L['placements']):
-        if p['sprite'] not in STRUCT: continue
+        if p['sprite'] not in STRUCT and not ('bed' in p and p['sprite'] != 'groundcover_leaves'): continue   # bed plants sort one by one
         im = sprite(p); fl = bool(p.get('flip')); n = p['sprite'] + ('_flip' if fl else '') + ('_clip%d' % j if p.get('clip_rect') else '') + '.png'
         if n not in saved: im.save(os.path.join(OUT, n)); saved.add(n)
         x0 = p['x'] - im.width / 2; y0 = p['y'] - im.height
@@ -250,7 +250,7 @@ def build():
                               pos=[w2(x0), h2(y0)], size=[im.width * K, im.height * K], z_line=h2(p['y']), collision=col)
     # tall plants of each bed + bed collision
     for b in L['beds']:
-        t = Image.open(os.path.join(SRC, b['tall_image'])).convert('RGBA'); n = 'bed_%d_tall.png' % b['index']
+        t = Image.new('RGBA', (2, 2)); n = 'blank.png'          # the bed only blocks; its plants are y-sorted one by one above
         t.save(os.path.join(OUT, n))
         a = np.asarray(Image.open(os.path.join(SRC, b['image'])))[..., 3] > 128
         ys, xs = np.nonzero(a); x0, y0 = b['x'], b['y']

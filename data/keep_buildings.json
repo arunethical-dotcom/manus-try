@@ -6225,6 +6225,132 @@
    ]
   ]
  },
+ "hg_86": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/lavender_flip.png",
+  "pos": [
+   7116.5,
+   1515.0
+  ],
+  "size": [
+   108.0,
+   82.5
+  ],
+  "z_line": 1597.5,
+  "collision": []
+ },
+ "hg_87": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/hosta_leaves_flip.png",
+  "pos": [
+   7029.5,
+   1540.5
+  ],
+  "size": [
+   104.0,
+   76.0
+  ],
+  "z_line": 1616.5,
+  "collision": []
+ },
+ "hg_88": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/hydrangea_blue_flip.png",
+  "pos": [
+   6901.0,
+   1542.0
+  ],
+  "size": [
+   131.5,
+   99.0
+  ],
+  "z_line": 1641.0,
+  "collision": []
+ },
+ "hg_89": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/rose_bush_pink.png",
+  "pos": [
+   7109.0,
+   1600.5
+  ],
+  "size": [
+   112.5,
+   79.5
+  ],
+  "z_line": 1680.0,
+  "collision": []
+ },
+ "hg_90": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/yellow_lily_flip.png",
+  "pos": [
+   7011.5,
+   1615.5
+  ],
+  "size": [
+   95.0,
+   72.0
+  ],
+  "z_line": 1687.5,
+  "collision": []
+ },
+ "hg_91": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/hosta_leaves.png",
+  "pos": [
+   6897.5,
+   1619.5
+  ],
+  "size": [
+   104.0,
+   76.0
+  ],
+  "z_line": 1695.5,
+  "collision": []
+ },
+ "hg_92": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/daisy_white_flip.png",
+  "pos": [
+   7030.5,
+   1668.0
+  ],
+  "size": [
+   95.0,
+   52.5
+  ],
+  "z_line": 1720.5,
+  "collision": []
+ },
+ "hg_93": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/flower_mix_low_2_flip.png",
+  "pos": [
+   7127.0,
+   1676.5
+  ],
+  "size": [
+   87.5,
+   50.0
+  ],
+  "z_line": 1726.5,
+  "collision": []
+ },
+ "hg_94": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/flower_mix_low_flip.png",
+  "pos": [
+   6932.0,
+   1678.5
+  ],
+  "size": [
+   100.5,
+   51.0
+  ],
+  "z_line": 1729.5,
+  "collision": []
+ },
  "hg_102": {
   "name": "Hand's Garden",
   "image": "res://art/game/keep/garden/boxwood_ball.png",
@@ -6621,6 +6747,118 @@
    ]
   ]
  },
+ "hg_155": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/hydrangea_cream.png",
+  "pos": [
+   8252.0,
+   1517.5
+  ],
+  "size": [
+   124.0,
+   86.5
+  ],
+  "z_line": 1604.0,
+  "collision": []
+ },
+ "hg_156": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/foxglove_flip.png",
+  "pos": [
+   8005.0,
+   1520.0
+  ],
+  "size": [
+   96.5,
+   108.5
+  ],
+  "z_line": 1628.5,
+  "collision": []
+ },
+ "hg_157": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/hydrangea_blue_flip.png",
+  "pos": [
+   8168.0,
+   1542.0
+  ],
+  "size": [
+   131.5,
+   99.0
+  ],
+  "z_line": 1641.0,
+  "collision": []
+ },
+ "hg_158": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/hosta_leaves_flip.png",
+  "pos": [
+   8274.0,
+   1598.0
+  ],
+  "size": [
+   104.0,
+   76.0
+  ],
+  "z_line": 1674.0,
+  "collision": []
+ },
+ "hg_159": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/yellow_lily.png",
+  "pos": [
+   8074.5,
+   1603.5
+  ],
+  "size": [
+   95.0,
+   72.0
+  ],
+  "z_line": 1675.5,
+  "collision": []
+ },
+ "hg_160": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/lavender_flip.png",
+  "pos": [
+   8198.5,
+   1608.5
+  ],
+  "size": [
+   108.0,
+   82.5
+  ],
+  "z_line": 1691.0,
+  "collision": []
+ },
+ "hg_161": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/daisy_white_flip.png",
+  "pos": [
+   8059.0,
+   1675.5
+  ],
+  "size": [
+   95.0,
+   52.5
+  ],
+  "z_line": 1728.0,
+  "collision": []
+ },
+ "hg_162": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/flower_mix_low_2.png",
+  "pos": [
+   8210.0,
+   1678.0
+  ],
+  "size": [
+   87.5,
+   50.0
+  ],
+  "z_line": 1728.0,
+  "collision": []
+ },
  "hg_171": {
   "name": "Hand's Garden",
   "image": "res://art/game/keep/garden/boxwood_ball.png",
@@ -6851,6 +7089,104 @@
     ]
    ]
   ]
+ },
+ "hg_207": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/lavender.png",
+  "pos": [
+   7099.5,
+   1841.0
+  ],
+  "size": [
+   108.0,
+   82.5
+  ],
+  "z_line": 1923.5,
+  "collision": []
+ },
+ "hg_208": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/hydrangea_cream_flip.png",
+  "pos": [
+   6901.0,
+   1842.0
+  ],
+  "size": [
+   124.0,
+   86.5
+  ],
+  "z_line": 1928.5,
+  "collision": []
+ },
+ "hg_209": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/coneflower_pink_flip.png",
+  "pos": [
+   7020.5,
+   1877.0
+  ],
+  "size": [
+   112.0,
+   81.0
+  ],
+  "z_line": 1958.0,
+  "collision": []
+ },
+ "hg_210": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/daisy_white_flip.png",
+  "pos": [
+   7071.5,
+   1947.5
+  ],
+  "size": [
+   95.0,
+   52.5
+  ],
+  "z_line": 2000.0,
+  "collision": []
+ },
+ "hg_211": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/hosta_leaves_flip.png",
+  "pos": [
+   6892.5,
+   1931.5
+  ],
+  "size": [
+   104.0,
+   76.0
+  ],
+  "z_line": 2007.5,
+  "collision": []
+ },
+ "hg_212": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/flower_mix_low_flip.png",
+  "pos": [
+   6993.0,
+   1962.5
+  ],
+  "size": [
+   100.5,
+   51.0
+  ],
+  "z_line": 2013.5,
+  "collision": []
+ },
+ "hg_213": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/flower_mix_low_2.png",
+  "pos": [
+   6906.0,
+   2007.0
+  ],
+  "size": [
+   87.5,
+   50.0
+  ],
+  "z_line": 2057.0,
+  "collision": []
  },
  "hg_216": {
   "name": "Hand's Garden",
@@ -7545,6 +7881,132 @@
    ]
   ]
  },
+ "hg_277": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/hydrangea_blue_flip.png",
+  "pos": [
+   8187.0,
+   1798.5
+  ],
+  "size": [
+   131.5,
+   99.0
+  ],
+  "z_line": 1897.5,
+  "collision": []
+ },
+ "hg_278": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/lavender.png",
+  "pos": [
+   8047.5,
+   1849.0
+  ],
+  "size": [
+   108.0,
+   82.5
+  ],
+  "z_line": 1931.5,
+  "collision": []
+ },
+ "hg_279": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/yellow_lily.png",
+  "pos": [
+   8157.0,
+   1892.0
+  ],
+  "size": [
+   95.0,
+   72.0
+  ],
+  "z_line": 1964.0,
+  "collision": []
+ },
+ "hg_280": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/rose_bush_pink_flip.png",
+  "pos": [
+   8304.0,
+   1884.5
+  ],
+  "size": [
+   112.5,
+   79.5
+  ],
+  "z_line": 1964.0,
+  "collision": []
+ },
+ "hg_281": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/hosta_leaves_flip.png",
+  "pos": [
+   8054.5,
+   1910.0
+  ],
+  "size": [
+   104.0,
+   76.0
+  ],
+  "z_line": 1986.0,
+  "collision": []
+ },
+ "hg_282": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/daisy_white_flip.png",
+  "pos": [
+   8122.5,
+   1966.0
+  ],
+  "size": [
+   95.0,
+   52.5
+  ],
+  "z_line": 2018.5,
+  "collision": []
+ },
+ "hg_283": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/flower_mix_low_flip.png",
+  "pos": [
+   8221.0,
+   1978.5
+  ],
+  "size": [
+   100.5,
+   51.0
+  ],
+  "z_line": 2029.5,
+  "collision": []
+ },
+ "hg_284": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/hosta_leaves_flip.png",
+  "pos": [
+   8323.5,
+   1956.5
+  ],
+  "size": [
+   104.0,
+   76.0
+  ],
+  "z_line": 2032.5,
+  "collision": []
+ },
+ "hg_285": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/flower_mix_low_2_flip.png",
+  "pos": [
+   8327.0,
+   2032.0
+  ],
+  "size": [
+   87.5,
+   50.0
+  ],
+  "z_line": 2082.0,
+  "collision": []
+ },
  "hg_294": {
   "name": "Hand's Garden",
   "image": "res://art/game/keep/garden/boxwood_ball_flip.png",
@@ -7743,6 +8205,20 @@
    ]
   ]
  },
+ "hg_323": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/hydrangea_cream.png",
+  "pos": [
+   7122.5,
+   2054.5
+  ],
+  "size": [
+   124.0,
+   86.5
+  ],
+  "z_line": 2141.0,
+  "collision": []
+ },
  "hg_324": {
   "name": "Hand's Garden",
   "image": "res://art/game/keep/garden/boxwood_ball_flip.png",
@@ -7775,6 +8251,62 @@
     ]
    ]
   ]
+ },
+ "hg_325": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/hosta_leaves.png",
+  "pos": [
+   7043.0,
+   2083.5
+  ],
+  "size": [
+   104.0,
+   76.0
+  ],
+  "z_line": 2159.5,
+  "collision": []
+ },
+ "hg_326": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/lavender.png",
+  "pos": [
+   7209.0,
+   2105.0
+  ],
+  "size": [
+   108.0,
+   82.5
+  ],
+  "z_line": 2187.5,
+  "collision": []
+ },
+ "hg_327": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/daisy_white.png",
+  "pos": [
+   6931.0,
+   2153.5
+  ],
+  "size": [
+   95.0,
+   52.5
+  ],
+  "z_line": 2206.0,
+  "collision": []
+ },
+ "hg_328": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/flower_mix_low.png",
+  "pos": [
+   7158.0,
+   2166.0
+  ],
+  "size": [
+   100.5,
+   51.0
+  ],
+  "z_line": 2217.0,
+  "collision": []
  },
  "hg_331": {
   "name": "Hand's Garden",
@@ -8205,6 +8737,76 @@
    ]
   ]
  },
+ "hg_370": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/hydrangea_cream_flip.png",
+  "pos": [
+   8051.5,
+   2064.0
+  ],
+  "size": [
+   124.0,
+   86.5
+  ],
+  "z_line": 2150.5,
+  "collision": []
+ },
+ "hg_371": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/lavender_flip.png",
+  "pos": [
+   7956.5,
+   2096.0
+  ],
+  "size": [
+   108.0,
+   82.5
+  ],
+  "z_line": 2178.5,
+  "collision": []
+ },
+ "hg_372": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/daisy_white.png",
+  "pos": [
+   8151.5,
+   2126.0
+  ],
+  "size": [
+   95.0,
+   52.5
+  ],
+  "z_line": 2178.5,
+  "collision": []
+ },
+ "hg_373": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/flower_mix_low_flip.png",
+  "pos": [
+   8241.0,
+   2153.5
+  ],
+  "size": [
+   100.5,
+   51.0
+  ],
+  "z_line": 2204.5,
+  "collision": []
+ },
+ "hg_374": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/hosta_leaves_flip.png",
+  "pos": [
+   8003.0,
+   2149.0
+  ],
+  "size": [
+   104.0,
+   76.0
+  ],
+  "z_line": 2225.0,
+  "collision": []
+ },
  "hg_380": {
   "name": "Hand's Garden",
   "image": "res://art/game/keep/garden/boxwood_ball_flip.png",
@@ -8270,6 +8872,62 @@
     ]
    ]
   ]
+ },
+ "hg_384": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/hydrangea_cream_flip.png",
+  "pos": [
+   7271.5,
+   2140.0
+  ],
+  "size": [
+   124.0,
+   86.5
+  ],
+  "z_line": 2226.5,
+  "collision": []
+ },
+ "hg_385": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/yellow_lily_flip.png",
+  "pos": [
+   7349.5,
+   2196.5
+  ],
+  "size": [
+   95.0,
+   72.0
+  ],
+  "z_line": 2268.5,
+  "collision": []
+ },
+ "hg_386": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/lavender.png",
+  "pos": [
+   7334.5,
+   2231.0
+  ],
+  "size": [
+   108.0,
+   82.5
+  ],
+  "z_line": 2313.5,
+  "collision": []
+ },
+ "hg_387": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/daisy_white_flip.png",
+  "pos": [
+   7313.5,
+   2295.0
+  ],
+  "size": [
+   95.0,
+   52.5
+  ],
+  "z_line": 2347.5,
+  "collision": []
  },
  "hg_389": {
   "name": "Hand's Garden",
@@ -8534,6 +9192,90 @@
     ]
    ]
   ]
+ },
+ "hg_413": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/hosta_leaves.png",
+  "pos": [
+   7900.5,
+   2167.5
+  ],
+  "size": [
+   104.0,
+   76.0
+  ],
+  "z_line": 2243.5,
+  "collision": []
+ },
+ "hg_414": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/rose_bush_pink_flip.png",
+  "pos": [
+   7815.0,
+   2199.5
+  ],
+  "size": [
+   112.5,
+   79.5
+  ],
+  "z_line": 2279.0,
+  "collision": []
+ },
+ "hg_415": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/yellow_lily_flip.png",
+  "pos": [
+   7822.5,
+   2264.5
+  ],
+  "size": [
+   95.0,
+   72.0
+  ],
+  "z_line": 2336.5,
+  "collision": []
+ },
+ "hg_416": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/lavender.png",
+  "pos": [
+   7872.5,
+   2279.0
+  ],
+  "size": [
+   108.0,
+   82.5
+  ],
+  "z_line": 2361.5,
+  "collision": []
+ },
+ "hg_417": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/hydrangea_blue_flip.png",
+  "pos": [
+   7837.0,
+   2310.5
+  ],
+  "size": [
+   131.5,
+   99.0
+  ],
+  "z_line": 2409.5,
+  "collision": []
+ },
+ "hg_418": {
+  "name": "Hand's Garden",
+  "image": "res://art/game/keep/garden/flower_mix_low_2_flip.png",
+  "pos": [
+   7861.0,
+   2400.0
+  ],
+  "size": [
+   87.5,
+   50.0
+  ],
+  "z_line": 2450.0,
+  "collision": []
  },
  "hg_419": {
   "name": "Hand's Garden",
@@ -11192,14 +11934,14 @@
  },
  "hg_tall_1": {
   "name": "Hand's Garden",
-  "image": "res://art/game/keep/garden/bed_1_tall.png",
+  "image": "res://art/game/keep/garden/blank.png",
   "pos": [
    6840.0,
    1467.0
   ],
   "size": [
-   406.0,
-   262.5
+   1.0,
+   1.0
   ],
   "z_line": 1707.62,
   "collision": [
@@ -11225,14 +11967,14 @@
  },
  "hg_tall_2": {
   "name": "Hand's Garden",
-  "image": "res://art/game/keep/garden/bed_2_tall.png",
+  "image": "res://art/game/keep/garden/blank.png",
   "pos": [
    7980.0,
    1470.5
   ],
   "size": [
-   423.0,
-   257.5
+   1.0,
+   1.0
   ],
   "z_line": 1706.52,
   "collision": [
@@ -11258,14 +12000,14 @@
  },
  "hg_tall_3": {
   "name": "Hand's Garden",
-  "image": "res://art/game/keep/garden/bed_3_tall.png",
+  "image": "res://art/game/keep/garden/blank.png",
   "pos": [
    6860.5,
    1779.0
   ],
   "size": [
-   361.5,
-   278.0
+   1.0,
+   1.0
   ],
   "z_line": 2033.88,
   "collision": [
@@ -11291,14 +12033,14 @@
  },
  "hg_tall_4": {
   "name": "Hand's Garden",
-  "image": "res://art/game/keep/garden/bed_4_tall.png",
+  "image": "res://art/game/keep/garden/blank.png",
   "pos": [
    7995.5,
    1771.0
   ],
   "size": [
-   474.5,
-   311.0
+   1.0,
+   1.0
   ],
   "z_line": 2056.24,
   "collision": [
@@ -11324,14 +12066,14 @@
  },
  "hg_tall_5": {
   "name": "Hand's Garden",
-  "image": "res://art/game/keep/garden/bed_5_tall.png",
+  "image": "res://art/game/keep/garden/blank.png",
   "pos": [
    6905.0,
    2030.0
   ],
   "size": [
-   419.5,
-   247.5
+   1.0,
+   1.0
   ],
   "z_line": 2256.82,
   "collision": [
@@ -11357,14 +12099,14 @@
  },
  "hg_tall_6": {
   "name": "Hand's Garden",
-  "image": "res://art/game/keep/garden/bed_6_tall.png",
+  "image": "res://art/game/keep/garden/blank.png",
   "pos": [
    7925.0,
    2039.5
   ],
   "size": [
-   416.5,
-   236.5
+   1.0,
+   1.0
   ],
   "z_line": 2256.66,
   "collision": [
@@ -11390,14 +12132,14 @@
  },
  "hg_tall_7": {
   "name": "Hand's Garden",
-  "image": "res://art/game/keep/garden/bed_7_tall.png",
+  "image": "res://art/game/keep/garden/blank.png",
   "pos": [
    7263.5,
    2140.0
   ],
   "size": [
-   190.0,
-   207.5
+   1.0,
+   1.0
   ],
   "z_line": 2330.02,
   "collision": [
@@ -11423,14 +12165,14 @@
  },
  "hg_tall_8": {
   "name": "Hand's Garden",
-  "image": "res://art/game/keep/garden/bed_8_tall.png",
+  "image": "res://art/game/keep/garden/blank.png",
   "pos": [
    7772.0,
    2159.0
   ],
   "size": [
-   242.0,
-   291.0
+   1.0,
+   1.0
   ],
   "z_line": 2425.84,
   "collision": [
