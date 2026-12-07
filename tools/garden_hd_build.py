@@ -36,6 +36,7 @@ SOLID = {'wall_straight': 7, 'wall_side': 0, 'pier_plain': 8, 'pier_shield': 14,
 def render():
     L = json.load(open(os.path.join(SRC, 'layout.json'))); W, H = L['source_image_size']; G = L['ground']
     L['placements'] = [q for q in L['placements'] if not (q['sprite'] == 'urn_flowers' and q['y'] == 596)]   # no urns by the pavilion
+    L['placements'] = walls(L['placements'])
     for q in L['placements']:
         if q['sprite'] == 'pavilion':                   # the user's restored three-bay pavilion on its stone terrace
             q['x'], q['y'] = PAV_X0 + 805, 850
@@ -58,6 +59,45 @@ def render():
         if py < 0: im = im.crop((0, -py, im.width, im.height)); py = 0       # the pavilion roof rises above the garden
         out.alpha_composite(im, (px, py))
     return L, out
+
+
+WALL_W, SIDE_H = 177, 160
+
+
+def walls(P):
+    """the garden wall again, built run by run so every run starts and ends on a pier and the piers are evenly spaced"""
+    keep = [q for q in P if q['sprite'] not in ('wall_straight', 'wall_side', 'pier_plain', 'pier_shield_small')]
+    out = []
+    def hrun(x0, x1, y, order, shield_mid=False, ends=(True, True)):
+        n = max(1, round((x1 - x0) / 400)); xs = [x0 + (x1 - x0) * k / n for k in range(n + 1)]
+        x = x0
+        while x < x1 - 1:
+            w = min(WALL_W, x1 - x)
+            q = dict(sprite='wall_straight', x=x + WALL_W / 2, y=y, flip=False, scale=1.0, order=order)
+            if w < WALL_W: q['clip_rect'] = [0, 0, int(round(w)), 100]
+            out.append(q); x += WALL_W
+        for k, px in enumerate(xs):
+            if (k == 0 and not ends[0]) or (k == n and not ends[1]): continue
+            sp = 'pier_shield_small' if shield_mid and k == n // 2 and 0 < k < n else 'pier_plain'
+            out.append(dict(sprite=sp, x=round(px * 2) / 2, y=y + 3, flip=False, scale=1.0, order=order + 1 + (0.5 if sp != 'pier_plain' else 0)))
+    def vrun(x, y0, y1, order):
+        n = max(1, round((y1 - y0) / 400)); ys = [y0 + (y1 - y0) * k / n for k in range(1, n)]
+        y = y0 - 9
+        while y < y1 - 1:
+            h = min(SIDE_H, y1 - y)
+            q = dict(sprite='wall_side', x=x - 0.5, y=y + SIDE_H, flip=False, scale=1.0, order=order)
+            if h < SIDE_H: q['clip_rect'] = [0, 0, 55, int(round(h))]
+            out.append(q); y += SIDE_H
+        for py in ys:
+            out.append(dict(sprite='pier_plain', x=x, y=round(py), flip=False, scale=1.0, order=order + 8))
+    TOP, MID, BOT = 289, 1143, 2344
+    L_, M_, R_ = 36, 1041, 4284
+    PL, PR = 1890, 3218                                   # where the top wall runs into the pavilion
+    hrun(L_, PL, TOP, 10, shield_mid=True); hrun(PR, R_, TOP, 10, shield_mid=True)
+    vrun(L_, TOP + 3, MID, 70); hrun(L_, M_, MID, 70, ends=(True, True))
+    vrun(M_, MID + 6, BOT, 70); vrun(R_, TOP + 3, BOT, 70)
+    hrun(M_, 2282.5, BOT, 75, ends=(True, False)); hrun(2826.5, R_, BOT, 75, ends=(False, True))
+    return keep + out
 
 
 _cache = {}
