@@ -36,6 +36,8 @@ def render():
     L = json.load(open(os.path.join(SRC, 'layout.json'))); W, H = L['source_image_size']; G = L['ground']
     for q in L['placements']:
         q['y'] += MOVE.get(q['sprite'], 0)
+        if q['sprite'] == 'bench':
+            q['x'] += -24 if q['x'] < 2552 else 24       # spread out: left one west, right one east
     lawn = np.asarray(Image.open(os.path.join(SRC, G['lawn'])).convert('RGBA'))
     pav = np.asarray(Image.open(os.path.join(SRC, G['paving'])).convert('RGBA'))
     g = np.tile(lawn, (H // 512 + 1, W // 512 + 1, 1))[:H, :W].copy()
