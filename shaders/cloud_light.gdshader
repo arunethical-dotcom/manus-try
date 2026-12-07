@@ -15,7 +15,7 @@ uniform vec2 view_size = vec2(960.0, 540.0);
 uniform vec2 drift = vec2(0.0);
 uniform float shadow_strength = 0.50;
 uniform float enhancement = 0.10;
-uniform float cover_bias = 0.53;
+uniform float cover_bias = 0.53;               // lower = more cloud (0.47: fair-weather cumulus, a shadow passes every minute or so)
 
 float h(vec2 p, float s) { return fract(sin(dot(p, vec2(127.1, 311.7)) + s * 74.7) * 43758.5453); }
 float vn(vec2 p, float s) {
@@ -29,7 +29,7 @@ float fbm(vec2 p, float s, int oct) {
 }
 float cover(vec2 w) {
 	vec2 x = w - drift;
-	float k = 1.0 / 5200.0;
+	float k = 1.0 / 650.0;                        // game scale: several shadows on screen, edges visibly drifting
 	vec2 q = x * k;
 	vec2 warp = vec2(fbm(q * 0.7, 9.0, 3), fbm(q * 0.7 + vec2(5.0, 0.0), 19.0, 3)) - 0.5;
 	vec2 p = q + warp * 1.6;
@@ -42,8 +42,8 @@ float cover(vec2 w) {
 void fragment() {
 	vec2 w = view_origin + UV * view_size;
 	float c = cover(w) * 0.4;
-	c += (cover(w + vec2(45.0, 0.0)) + cover(w - vec2(45.0, 0.0)) + cover(w + vec2(0.0, 45.0)) + cover(w - vec2(0.0, 45.0))) * 0.15;
-	float ring = (cover(w + vec2(180.0, 60.0)) + cover(w - vec2(180.0, 60.0)) + cover(w + vec2(-60.0, 180.0)) + cover(w + vec2(60.0, -180.0))) * 0.25;
+	c += (cover(w + vec2(15.0, 0.0)) + cover(w - vec2(15.0, 0.0)) + cover(w + vec2(0.0, 15.0)) + cover(w - vec2(0.0, 15.0))) * 0.15;
+	float ring = (cover(w + vec2(60.0, 20.0)) + cover(w - vec2(60.0, 20.0)) + cover(w + vec2(-20.0, 60.0)) + cover(w + vec2(20.0, -60.0))) * 0.25;
 	float L = 1.0 - shadow_strength * c + enhancement * clamp(ring * 2.2, 0.0, 1.0) * (1.0 - c);
 	COLOR = vec4(L / 1.2, 0.0, 0.0, 1.0);          // light level, stored /1.2 so it fits 0..1
 }

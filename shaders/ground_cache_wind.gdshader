@@ -24,7 +24,8 @@ uniform float sway_hz = 0.6;
 uniform float calm_px = 1.6;                    // stirring between gusts (game px)
 uniform float gust_px = 3.2;                    // bend inside a gust front
 uniform float veer = 0.6;                       // radians the local wind can swing (~35 deg)
-uniform float sheen = 0.11;                     // blades lying over in a gust show their lighter side
+uniform float sheen = 0.11; 
+uniform float gust_sheen = 0.09;               // whole-lawn brightening inside a gust front
 uniform vec2 player_pos = vec2(-9999.0);
 uniform vec2 player_vel = vec2(0.0);
 uniform float player_radius = 20.0;
@@ -71,8 +72,8 @@ void fragment() {
 		flow += normalize(d + vec2(0.001)) * player_push * press - player_vel * 0.01 * press;
 	}
 
-	// ground under the blades: still, except the tiny stir of other grass types (they have no blade layer)
-	vec2 off = round(flow * 0.35 * m * (1.0 - wl));
+	// the lawn's own painted grass moves too (whole game pixels), so the whole field visibly answers the wind
+	vec2 off = round(flow * 0.7 * m);
 	vec2 lp = gp - cache_org;
 	float edge = min(min(lp.x, cache_world.x - lp.x), min(lp.y, cache_world.y - lp.y));
 	if (edge < 6.0) off = vec2(0.0);
@@ -92,6 +93,7 @@ void fragment() {
 		vec3 brgb = bl.rgb * tint * (1.0 + sheen * gust * step(0.5, length(flow)));
 		col.rgb = mix(col.rgb, brgb, bl.a * smoothstep(0.05, 0.4, wl));
 	}
-	col.rgb *= 1.0 - 0.10 * press * m;
+	// gust fronts show as lighter bands sweeping across the lawn (blades laid over show their pale side)
+	col.rgb *= 1.0 + gust_sheen * gust * m - 0.10 * press * m;
 	COLOR = col;
 }
