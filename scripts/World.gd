@@ -240,7 +240,7 @@ func _clouds() -> void:
 	# the clouds are worked out on a tiny picture (1/16 of the screen) and stretched: they are soft, so it looks
 	# the same, at a small fraction of the cost
 	cloud_vp = SubViewport.new()
-	cloud_vp.size = Vector2i(120, 68)
+	cloud_vp.size = Vector2i(240, 136)
 	cloud_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	cloud_vp.disable_3d = true
 	add_child(cloud_vp)

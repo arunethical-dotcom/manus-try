@@ -1,13 +1,12 @@
 // Light map for the cloud shadows (rendered into a tiny SubViewport, ~1/16 of the screen, then stretched
-// smoothly over the screen by cloud_shadows.gdshader; the shadows are soft, so the low resolution does not show).
-// Sunlight with drifting cumulus cloud shadows, in world space over everything outdoors (ground, walls, buildings).
-// Real fair-weather cumulus, at the game's ~15 px/m (Kael 26 px ~ 1.75 m):
-//  * clouds ~100-1000 m across -> shadows 1.5k-15k px (most are bigger than a screen), ~30% sky cover
-//  * drift with the wind at cloud level (~6.5 m/s, ~1 km up); one shared wind with the grass (see World.gd _wind)
-//  * shadow ~50% of clear-sky sunlight (measured: ~500 vs ~1000 W/m2), cool tint
-//  * sunlit gaps beside clouds read brighter than clear sky (cloud enhancement, ~+10%)
-//  * edges softened by the sun's 0.53 deg disc at ~1 km cloud base (~9 m) plus the cloud's fuzzy edge
-//  * clouds form and dissolve slowly (~15 min)
+// smoothly over the screen by cloud_shadows.gdshader).
+// Defined cumulus shadows at game scale: each cloud is a separate cluster of round puffs (a big central dome with
+// smaller lobes around it, flatter underneath) joined smoothly into one outline, with open sky between clouds -
+// the classic fair-weather cumulus shape, not random noise. A faint fluffy wobble softens the outline.
+//  * drift with the wind at cloud level; one shared wind with the grass (see World.gd _wind)
+//  * shadow ~50% of clear-sky sunlight, cool tint (cloud_shadows.gdshader)
+//  * sunlit ground right beside a cloud reads a touch brighter (cloud enhancement)
+//  * puffs swell and shrink slowly, clouds form and fade over a few minutes
 shader_type canvas_item;
 
 uniform vec2 view_origin = vec2(0.0);
@@ -15,35 +14,77 @@ uniform vec2 view_size = vec2(960.0, 540.0);
 uniform vec2 drift = vec2(0.0);
 uniform float shadow_strength = 0.50;
 uniform float enhancement = 0.10;
-uniform float cover_bias = 0.53;               // lower = more cloud (0.47: fair-weather cumulus, a shadow passes every minute or so)
+uniform float cell = 1150.0;                    // one cloud per cell at most (world px)
+uniform float presence = 0.55;                  // share of cells that hold a cloud
+uniform float size = 1.0;                       // cloud size multiplier
+uniform float edge_px = 70.0;                   // softness of the shadow outline (world px)
 
-float h(vec2 p, float s) { return fract(sin(dot(p, vec2(127.1, 311.7)) + s * 74.7) * 43758.5453); }
-float vn(vec2 p, float s) {
+float h1(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+vec2 h2(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
+float vn(vec2 p) {
 	vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
-	return mix(mix(h(i, s), h(i + vec2(1, 0), s), u.x), mix(h(i + vec2(0, 1), s), h(i + vec2(1, 1), s), u.x), u.y);
+	return mix(mix(h1(i), h1(i + vec2(1, 0)), u.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), u.x), u.y);
 }
-float fbm(vec2 p, float s, int oct) {
-	float v = 0.0, a = 1.0, t = 0.0, f = 1.0;
-	for (int o = 0; o < oct; o++) { v += vn(p * f, s + float(o)) * a; t += a; a *= 0.5; f *= 2.03; }
-	return v / t;
+float smin(float a, float b, float k) {
+	float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+	return mix(b, a, h) - k * h * (1.0 - h);
+}
+
+// signed distance to the nearest cloud outline (negative inside)
+float cloud_dist(vec2 x) {
+	vec2 c0 = floor(x / cell);
+	float d = 1e5;
+	for (int j = -1; j <= 1; j++) {
+		for (int i = -1; i <= 1; i++) {
+			vec2 id = c0 + vec2(float(i), float(j));
+			// clouds form and fade: each cell's cloud lives through a slow cycle of its own
+			float life = sin(TIME / 160.0 + h1(id + 7.1) * 6.2832) * 0.5 + 0.5;
+			if (h1(id) > presence) continue;
+			float grow = smoothstep(0.0, 0.35, life);
+			vec2 ctr = (id + 0.25 + 0.5 * h2(id + 3.3)) * cell;
+			float s = size * (0.65 + 0.55 * h1(id + 11.0)) * grow;
+			if (s < 0.05) continue;
+			// central dome
+			float dc = length((x - ctr) / vec2(1.0, 0.8)) - 190.0 * s;
+			// 7 lobes around it, larger along the wind-spread long axis, flatter at the base
+			for (int k = 0; k < 7; k++) {
+				vec2 r = h2(id + float(k) * 1.7 + 5.0);
+				float ang = r.x * 6.2832;
+				vec2 o = vec2(cos(ang) * 1.3, sin(ang) * 0.8) * (150.0 + 70.0 * r.y) * s;
+				float pr = (110.0 + 70.0 * h1(id + float(k) * 2.9)) * s
+					* (0.9 + 0.1 * sin(TIME / 40.0 + float(k) * 1.3 + h1(id) * 6.0));
+				dc = smin(dc, length(x - ctr - o) - pr, 45.0 * s);
+			}
+			d = min(d, dc);
+		}
+	}
+	return d;
+}
+
+// real cloud shadow: the puff cluster gives the overall cumulus shape; its edge is eaten into by fractal billows
+// (bigger bites, smaller bites) so it frays into wisps, and the sun's disc blurs the result into a wide, soft
+// penumbra (~0.5 deg at ~1 km up -> several metres). Never a hard or stepped outline.
+float fbm(vec2 p) {
+	float v = 0.0, a = 0.5;
+	for (int o = 0; o < 4; o++) { v += vn(p) * a; p = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p * 2.07 + 3.1; a *= 0.5; }
+	return v;
 }
 float cover(vec2 w) {
 	vec2 x = w - drift;
-	float k = 1.0 / 650.0;                        // game scale: several shadows on screen, edges visibly drifting
-	vec2 q = x * k;
-	vec2 warp = vec2(fbm(q * 0.7, 9.0, 3), fbm(q * 0.7 + vec2(5.0, 0.0), 19.0, 3)) - 0.5;
-	vec2 p = q + warp * 1.6;
-	float e = TIME / 900.0, i = floor(e), fr = smoothstep(0.0, 1.0, fract(e));
-	float n = mix(fbm(p + vec2(i * 31.7, -i * 12.3), 3.0, 5), fbm(p + vec2((i + 1.0) * 31.7, -(i + 1.0) * 12.3), 3.0, 5), fr);
-	float lob = fbm(q * 4.0, 41.0, 4);
-	return clamp((n + (lob - 0.5) * 0.14 - cover_bias) / 0.06, 0.0, 1.0);
+	float d = cloud_dist(x);
+	if (d > 260.0) return 0.0;
+	float billow = (fbm(x / 120.0 + vec2(TIME * 0.004, 0.0)) - 0.47) * 190.0;      // ragged, slowly changing edge
+	float dens = 1.0 - smoothstep(-edge_px, edge_px, d + billow);
+	// thinner towards the rim: wisps let some sun through
+	float thick = smoothstep(0.0, 1.0, (-(d + billow)) / 160.0 + 0.5);
+	return clamp(dens * (0.55 + 0.45 * thick), 0.0, 1.0);
 }
 
 void fragment() {
 	vec2 w = view_origin + UV * view_size;
-	float c = cover(w) * 0.4;
-	c += (cover(w + vec2(15.0, 0.0)) + cover(w - vec2(15.0, 0.0)) + cover(w + vec2(0.0, 15.0)) + cover(w - vec2(0.0, 15.0))) * 0.15;
-	float ring = (cover(w + vec2(60.0, 20.0)) + cover(w - vec2(60.0, 20.0)) + cover(w + vec2(-20.0, 60.0)) + cover(w + vec2(20.0, -60.0))) * 0.25;
-	float L = 1.0 - shadow_strength * c + enhancement * clamp(ring * 2.2, 0.0, 1.0) * (1.0 - c);
+	float c = cover(w);
+	vec2 x = w - drift;
+	float near = 1.0 - smoothstep(0.0, 160.0, cloud_dist(x));          // sunlit ground just beside a cloud
+	float L = 1.0 - shadow_strength * c + enhancement * near * (1.0 - c);
 	COLOR = vec4(L / 1.2, 0.0, 0.0, 1.0);          // light level, stored /1.2 so it fits 0..1
 }

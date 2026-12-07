@@ -14,7 +14,7 @@ uniform sampler2DArray blades : filter_linear, repeat_enable;     // refined law
 uniform sampler2DArray bend : filter_linear, repeat_enable;      // how far each tuft can bend (0..1)
 uniform float tile_world = 512.0;
 uniform vec3 blade_ref = vec3(0.4052, 0.6289, 0.2214);           // lawn ground colour the blades were painted on
-uniform float blade_px = 4.5;                                    // tip travel in a full gust (game px)
+uniform float blade_px = 6.0;                                    // tip travel in a full gust (game px)
 uniform vec2 world_size = vec2(11072.0, 6640.0);
 uniform vec2 cache_world = vec2(1536.0, 1024.0);   // world px covered by the cached picture
 uniform vec2 cache_org = vec2(0.0);                // world position of its top-left corner
@@ -25,7 +25,7 @@ uniform float calm_px = 1.6;                    // stirring between gusts (game 
 uniform float gust_px = 3.2;                    // bend inside a gust front
 uniform float veer = 0.6;                       // radians the local wind can swing (~35 deg)
 uniform float sheen = 0.11; 
-uniform float gust_sheen = 0.09;               // whole-lawn brightening inside a gust front
+uniform float gust_sheen = 0.13;               // whole-lawn brightening inside a gust front
 uniform vec2 player_pos = vec2(-9999.0);
 uniform vec2 player_vel = vec2(0.0);
 uniform float player_radius = 20.0;
@@ -58,7 +58,12 @@ void fragment() {
 	vec2 adv = gp - drift;
 	float a = wind_angle + veer * (vnoise(adv / 700.0 + vec2(TIME * 0.05, 0.0)) * 2.0 - 1.0);
 	vec2 dir = vec2(cos(a), sin(a));
-	float front = smoothstep(0.55, 0.80, vnoise(adv / 230.0));
+	// gust bands ("cat's paws"): stretched across the wind, short along it, in the wind's own frame so they never
+	// line up with the screen; two rotated octaves keep the shapes organic
+	vec2 wa = vec2(cos(wind_angle), sin(wind_angle));
+	vec2 wf = vec2(dot(adv, wa), dot(adv, vec2(-wa.y, wa.x)));
+	float gn = vnoise(wf / vec2(70.0, 300.0)) * 0.7 + vnoise(mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * wf / vec2(35.0, 110.0) + 7.0) * 0.3;
+	float front = smoothstep(0.58, 0.78, gn);
 	float gust = front * (0.6 + 0.4 * vnoise(adv / 60.0));
 	float beat = sin(TIME * 6.2832 * sway_hz + dot(gp, vec2(0.071, 0.113)) + vnoise(gp / 9.0) * 6.2832);
 	float push = calm_px * (0.5 + 0.5 * beat) + blade_px * gust * (0.75 + 0.25 * beat);
@@ -73,7 +78,7 @@ void fragment() {
 	}
 
 	// the lawn's own painted grass moves too (whole game pixels), so the whole field visibly answers the wind
-	vec2 off = round(flow * 0.7 * m);
+	vec2 off = round(flow * 1.0 * m);
 	vec2 lp = gp - cache_org;
 	float edge = min(min(lp.x, cache_world.x - lp.x), min(lp.y, cache_world.y - lp.y));
 	if (edge < 6.0) off = vec2(0.0);
@@ -94,6 +99,9 @@ void fragment() {
 		col.rgb = mix(col.rgb, brgb, bl.a * smoothstep(0.05, 0.4, wl));
 	}
 	// gust fronts show as lighter bands sweeping across the lawn (blades laid over show their pale side)
-	col.rgb *= 1.0 + gust_sheen * gust * m - 0.10 * press * m;
+	// laid-over grass shows its pale, sun-catching side; the band edges are crisp so each gust can be followed
+	float band = smoothstep(0.15, 0.45, gust) * m;
+	col.rgb = mix(col.rgb, col.rgb * vec3(1.0 + gust_sheen, 1.0 + gust_sheen * 0.95, 1.0 + gust_sheen * 0.35), band);
+	col.rgb *= 1.0 - 0.10 * press * m;
 	COLOR = col;
 }
