@@ -398,6 +398,8 @@ func _ground() -> void:
 		_ground_v2(ground_v2_node)
 
 func _toggle_ground() -> void:
+	if not DirAccess.dir_exists_absolute("res://art/game/ground"):     # phone build carries only the new ground
+		return
 	if ground_v3_node == null and FileAccess.file_exists("res://data/ground3.json"):
 		ground_v3_node = _ground_v3()
 	if ground_v2_node == null:
