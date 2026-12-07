@@ -1,0 +1,7794 @@
+{
+  "source_image_size": [
+    4320,
+    2400
+  ],
+  "sprite_scale": 1,
+  "placements": [
+    {
+      "sprite": "wall_straight",
+      "x": 124.5,
+      "y": 289,
+      "flip": false,
+      "scale": 1.0,
+      "order": 10,
+      "id": 1
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 301.5,
+      "y": 289,
+      "flip": false,
+      "scale": 1.0,
+      "order": 10,
+      "id": 2
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 478.5,
+      "y": 289,
+      "flip": false,
+      "scale": 1.0,
+      "order": 10,
+      "id": 3
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 655.5,
+      "y": 289,
+      "flip": false,
+      "scale": 1.0,
+      "order": 10,
+      "id": 4
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 832.5,
+      "y": 289,
+      "flip": false,
+      "scale": 1.0,
+      "order": 10,
+      "id": 5
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 1009.5,
+      "y": 289,
+      "flip": false,
+      "scale": 1.0,
+      "order": 10,
+      "id": 6
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 1186.5,
+      "y": 289,
+      "flip": false,
+      "scale": 1.0,
+      "order": 10,
+      "id": 7
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 1363.5,
+      "y": 289,
+      "flip": false,
+      "scale": 1.0,
+      "order": 10,
+      "id": 8
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 1540.5,
+      "y": 289,
+      "flip": false,
+      "scale": 1.0,
+      "order": 10,
+      "id": 9
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 1717.5,
+      "y": 289,
+      "flip": false,
+      "scale": 1.0,
+      "order": 10,
+      "id": 10
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 1894.5,
+      "y": 289,
+      "flip": false,
+      "scale": 1.0,
+      "order": 10,
+      "id": 11
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 2071.5,
+      "y": 289,
+      "flip": false,
+      "scale": 1.0,
+      "order": 10,
+      "id": 12
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 2248.5,
+      "y": 289,
+      "flip": false,
+      "scale": 1.0,
+      "order": 10,
+      "id": 13
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 2425.5,
+      "y": 289,
+      "flip": false,
+      "scale": 1.0,
+      "order": 10,
+      "id": 14
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 2602.5,
+      "y": 289,
+      "flip": false,
+      "scale": 1.0,
+      "order": 10,
+      "id": 15
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 2779.5,
+      "y": 289,
+      "flip": false,
+      "scale": 1.0,
+      "order": 10,
+      "id": 16
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 2956.5,
+      "y": 289,
+      "flip": false,
+      "scale": 1.0,
+      "order": 10,
+      "id": 17
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 3133.5,
+      "y": 289,
+      "flip": false,
+      "scale": 1.0,
+      "order": 10,
+      "id": 18
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 3310.5,
+      "y": 289,
+      "flip": false,
+      "scale": 1.0,
+      "order": 10,
+      "id": 19
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 3487.5,
+      "y": 289,
+      "flip": false,
+      "scale": 1.0,
+      "order": 10,
+      "id": 20
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 3664.5,
+      "y": 289,
+      "flip": false,
+      "scale": 1.0,
+      "order": 10,
+      "id": 21
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 3841.5,
+      "y": 289,
+      "flip": false,
+      "scale": 1.0,
+      "order": 10,
+      "id": 22
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 4018.5,
+      "y": 289,
+      "flip": false,
+      "scale": 1.0,
+      "order": 10,
+      "id": 23
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 4195.5,
+      "y": 289,
+      "flip": false,
+      "scale": 1.0,
+      "order": 10,
+      "id": 24
+    },
+    {
+      "sprite": "pier_plain",
+      "x": 36.0,
+      "y": 292,
+      "flip": false,
+      "scale": 1.0,
+      "order": 11,
+      "id": 25
+    },
+    {
+      "sprite": "pier_plain",
+      "x": 447.0,
+      "y": 292,
+      "flip": false,
+      "scale": 1.0,
+      "order": 11,
+      "id": 26
+    },
+    {
+      "sprite": "pier_plain",
+      "x": 787.0,
+      "y": 292,
+      "flip": false,
+      "scale": 1.0,
+      "order": 11,
+      "id": 27
+    },
+    {
+      "sprite": "pier_shield_small",
+      "x": 1161.5,
+      "y": 292,
+      "flip": false,
+      "scale": 1.0,
+      "order": 11,
+      "id": 28
+    },
+    {
+      "sprite": "pier_plain",
+      "x": 1524.0,
+      "y": 292,
+      "flip": false,
+      "scale": 1.0,
+      "order": 11,
+      "id": 29
+    },
+    {
+      "sprite": "pier_plain",
+      "x": 1942.0,
+      "y": 292,
+      "flip": false,
+      "scale": 1.0,
+      "order": 11,
+      "id": 30
+    },
+    {
+      "sprite": "pier_plain",
+      "x": 3159.0,
+      "y": 292,
+      "flip": false,
+      "scale": 1.0,
+      "order": 11,
+      "id": 31
+    },
+    {
+      "sprite": "pier_plain",
+      "x": 3489.0,
+      "y": 292,
+      "flip": false,
+      "scale": 1.0,
+      "order": 11,
+      "id": 32
+    },
+    {
+      "sprite": "pier_shield_small",
+      "x": 3849.5,
+      "y": 292,
+      "flip": false,
+      "scale": 1.0,
+      "order": 11,
+      "id": 33
+    },
+    {
+      "sprite": "pier_plain",
+      "x": 4284.0,
+      "y": 292,
+      "flip": false,
+      "scale": 1.0,
+      "order": 11,
+      "id": 34
+    },
+    {
+      "sprite": "wall_side",
+      "x": 35.5,
+      "y": 443,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 35
+    },
+    {
+      "sprite": "wall_side",
+      "x": 35.5,
+      "y": 603,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 36
+    },
+    {
+      "sprite": "wall_side",
+      "x": 35.5,
+      "y": 763,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 37
+    },
+    {
+      "sprite": "wall_side",
+      "x": 35.5,
+      "y": 923,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 38
+    },
+    {
+      "sprite": "wall_side",
+      "x": 35.5,
+      "y": 1083,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 39
+    },
+    {
+      "sprite": "wall_side",
+      "x": 35.5,
+      "y": 1243,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "clip_rect": [
+        0,
+        0,
+        55,
+        60
+      ],
+      "id": 40
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 124.5,
+      "y": 1143,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 41
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 301.5,
+      "y": 1143,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 42
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 478.5,
+      "y": 1143,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 43
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 655.5,
+      "y": 1143,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 44
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 832.5,
+      "y": 1143,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 45
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 1009.5,
+      "y": 1143,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "clip_rect": [
+        0,
+        0,
+        120,
+        100
+      ],
+      "id": 46
+    },
+    {
+      "sprite": "wall_side",
+      "x": 1041.5,
+      "y": 1296,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 47
+    },
+    {
+      "sprite": "wall_side",
+      "x": 1041.5,
+      "y": 1456,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 48
+    },
+    {
+      "sprite": "wall_side",
+      "x": 1041.5,
+      "y": 1616,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 49
+    },
+    {
+      "sprite": "wall_side",
+      "x": 1041.5,
+      "y": 1776,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 50
+    },
+    {
+      "sprite": "wall_side",
+      "x": 1041.5,
+      "y": 1936,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 51
+    },
+    {
+      "sprite": "wall_side",
+      "x": 1041.5,
+      "y": 2096,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 52
+    },
+    {
+      "sprite": "wall_side",
+      "x": 1041.5,
+      "y": 2256,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 53
+    },
+    {
+      "sprite": "wall_side",
+      "x": 1041.5,
+      "y": 2416,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "clip_rect": [
+        0,
+        0,
+        55,
+        88
+      ],
+      "id": 54
+    },
+    {
+      "sprite": "wall_side",
+      "x": 4283.5,
+      "y": 443,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 55
+    },
+    {
+      "sprite": "wall_side",
+      "x": 4283.5,
+      "y": 603,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 56
+    },
+    {
+      "sprite": "wall_side",
+      "x": 4283.5,
+      "y": 763,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 57
+    },
+    {
+      "sprite": "wall_side",
+      "x": 4283.5,
+      "y": 923,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 58
+    },
+    {
+      "sprite": "wall_side",
+      "x": 4283.5,
+      "y": 1083,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 59
+    },
+    {
+      "sprite": "wall_side",
+      "x": 4283.5,
+      "y": 1243,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 60
+    },
+    {
+      "sprite": "wall_side",
+      "x": 4283.5,
+      "y": 1403,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 61
+    },
+    {
+      "sprite": "wall_side",
+      "x": 4283.5,
+      "y": 1563,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 62
+    },
+    {
+      "sprite": "wall_side",
+      "x": 4283.5,
+      "y": 1723,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 63
+    },
+    {
+      "sprite": "wall_side",
+      "x": 4283.5,
+      "y": 1883,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 64
+    },
+    {
+      "sprite": "wall_side",
+      "x": 4283.5,
+      "y": 2043,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 65
+    },
+    {
+      "sprite": "wall_side",
+      "x": 4283.5,
+      "y": 2203,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "id": 66
+    },
+    {
+      "sprite": "wall_side",
+      "x": 4283.5,
+      "y": 2363,
+      "flip": false,
+      "scale": 1.0,
+      "order": 70,
+      "clip_rect": [
+        0,
+        0,
+        55,
+        141
+      ],
+      "id": 67
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 1129.5,
+      "y": 2344,
+      "flip": false,
+      "scale": 1.0,
+      "order": 75,
+      "id": 68
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 1306.5,
+      "y": 2344,
+      "flip": false,
+      "scale": 1.0,
+      "order": 75,
+      "id": 69
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 1483.5,
+      "y": 2344,
+      "flip": false,
+      "scale": 1.0,
+      "order": 75,
+      "id": 70
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 1660.5,
+      "y": 2344,
+      "flip": false,
+      "scale": 1.0,
+      "order": 75,
+      "id": 71
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 1837.5,
+      "y": 2344,
+      "flip": false,
+      "scale": 1.0,
+      "order": 75,
+      "id": 72
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 2014.5,
+      "y": 2344,
+      "flip": false,
+      "scale": 1.0,
+      "order": 75,
+      "id": 73
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 2191.5,
+      "y": 2344,
+      "flip": false,
+      "scale": 1.0,
+      "order": 75,
+      "clip_rect": [
+        0,
+        0,
+        124,
+        100
+      ],
+      "id": 74
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 2973.5,
+      "y": 2344,
+      "flip": false,
+      "scale": 1.0,
+      "order": 75,
+      "id": 75
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 3150.5,
+      "y": 2344,
+      "flip": false,
+      "scale": 1.0,
+      "order": 75,
+      "id": 76
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 3327.5,
+      "y": 2344,
+      "flip": false,
+      "scale": 1.0,
+      "order": 75,
+      "id": 77
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 3504.5,
+      "y": 2344,
+      "flip": false,
+      "scale": 1.0,
+      "order": 75,
+      "id": 78
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 3681.5,
+      "y": 2344,
+      "flip": false,
+      "scale": 1.0,
+      "order": 75,
+      "id": 79
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 3858.5,
+      "y": 2344,
+      "flip": false,
+      "scale": 1.0,
+      "order": 75,
+      "id": 80
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 4035.5,
+      "y": 2344,
+      "flip": false,
+      "scale": 1.0,
+      "order": 75,
+      "id": 81
+    },
+    {
+      "sprite": "wall_straight",
+      "x": 4212.5,
+      "y": 2344,
+      "flip": false,
+      "scale": 1.0,
+      "order": 75,
+      "clip_rect": [
+        0,
+        0,
+        160,
+        100
+      ],
+      "id": 82
+    },
+    {
+      "sprite": "pier_plain",
+      "x": 36.0,
+      "y": 683,
+      "flip": false,
+      "scale": 1.0,
+      "order": 78,
+      "id": 83
+    },
+    {
+      "sprite": "pier_plain",
+      "x": 36.0,
+      "y": 1146,
+      "flip": false,
+      "scale": 1.0,
+      "order": 78,
+      "id": 84
+    },
+    {
+      "sprite": "pier_plain",
+      "x": 399.0,
+      "y": 1149,
+      "flip": false,
+      "scale": 1.0,
+      "order": 78,
+      "id": 85
+    },
+    {
+      "sprite": "pier_plain",
+      "x": 650.0,
+      "y": 1149,
+      "flip": false,
+      "scale": 1.0,
+      "order": 78,
+      "id": 86
+    },
+    {
+      "sprite": "pier_plain",
+      "x": 1041.0,
+      "y": 1149,
+      "flip": false,
+      "scale": 1.0,
+      "order": 78,
+      "id": 87
+    },
+    {
+      "sprite": "pier_plain",
+      "x": 1041.0,
+      "y": 1630,
+      "flip": false,
+      "scale": 1.0,
+      "order": 78,
+      "id": 88
+    },
+    {
+      "sprite": "pier_plain",
+      "x": 1041.0,
+      "y": 2347,
+      "flip": false,
+      "scale": 1.0,
+      "order": 78,
+      "id": 89
+    },
+    {
+      "sprite": "pier_plain",
+      "x": 1493.0,
+      "y": 2347,
+      "flip": false,
+      "scale": 1.0,
+      "order": 78,
+      "id": 90
+    },
+    {
+      "sprite": "pier_plain",
+      "x": 1562.0,
+      "y": 2347,
+      "flip": false,
+      "scale": 1.0,
+      "order": 78,
+      "id": 91
+    },
+    {
+      "sprite": "pier_plain",
+      "x": 2086.0,
+      "y": 2347,
+      "flip": false,
+      "scale": 1.0,
+      "order": 78,
+      "id": 92
+    },
+    {
+      "sprite": "pier_plain",
+      "x": 3009.0,
+      "y": 2347,
+      "flip": false,
+      "scale": 1.0,
+      "order": 78,
+      "id": 93
+    },
+    {
+      "sprite": "pier_plain",
+      "x": 3444.0,
+      "y": 2347,
+      "flip": false,
+      "scale": 1.0,
+      "order": 78,
+      "id": 94
+    },
+    {
+      "sprite": "pier_plain",
+      "x": 3849.0,
+      "y": 2347,
+      "flip": false,
+      "scale": 1.0,
+      "order": 78,
+      "id": 95
+    },
+    {
+      "sprite": "pier_plain",
+      "x": 4284.0,
+      "y": 2347,
+      "flip": false,
+      "scale": 1.0,
+      "order": 78,
+      "id": 96
+    },
+    {
+      "sprite": "pier_plain",
+      "x": 4284.0,
+      "y": 1580,
+      "flip": false,
+      "scale": 1.0,
+      "order": 78,
+      "id": 97
+    },
+    {
+      "sprite": "pier_plain",
+      "x": 4284.0,
+      "y": 941,
+      "flip": false,
+      "scale": 1.0,
+      "order": 78,
+      "id": 98
+    },
+    {
+      "sprite": "pier_shield",
+      "x": 2282.5,
+      "y": 2400,
+      "flip": false,
+      "scale": 1.0,
+      "order": 82,
+      "id": 99
+    },
+    {
+      "sprite": "pier_shield",
+      "x": 2826.5,
+      "y": 2400,
+      "flip": true,
+      "scale": 1.0,
+      "order": 82,
+      "id": 100
+    },
+    {
+      "sprite": "gate_left_leaf",
+      "x": 2378.0,
+      "y": 2397,
+      "flip": false,
+      "scale": 1.0,
+      "order": 81,
+      "id": 101
+    },
+    {
+      "sprite": "gate_left_leaf",
+      "x": 2727.0,
+      "y": 2397,
+      "flip": true,
+      "scale": 1.0,
+      "order": 81,
+      "id": 102
+    },
+    {
+      "sprite": "pavilion",
+      "x": 2552.5,
+      "y": 850,
+      "flip": false,
+      "scale": 1.0,
+      "order": 40,
+      "id": 103
+    },
+    {
+      "sprite": "fountain",
+      "x": 2553.0,
+      "y": 1655,
+      "flip": false,
+      "scale": 1.0,
+      "order": 56,
+      "id": 104
+    },
+    {
+      "sprite": "hand_mosaic",
+      "x": 2553.0,
+      "y": 2204,
+      "flip": false,
+      "scale": 1.0,
+      "order": 15,
+      "id": 105
+    },
+    {
+      "sprite": "arbor_red_roses",
+      "x": 540.0,
+      "y": 1003,
+      "flip": false,
+      "scale": 1.0,
+      "order": 50,
+      "id": 106
+    },
+    {
+      "sprite": "arbor_wisteria",
+      "x": 1569.0,
+      "y": 2226,
+      "flip": false,
+      "scale": 1.0,
+      "order": 50,
+      "id": 107
+    },
+    {
+      "sprite": "arbor_white_roses",
+      "x": 3732.5,
+      "y": 2226,
+      "flip": false,
+      "scale": 1.0,
+      "order": 50,
+      "id": 108
+    },
+    {
+      "sprite": "table_with_cloth",
+      "x": 539.5,
+      "y": 1015,
+      "flip": false,
+      "scale": 1.0,
+      "order": 55,
+      "id": 109
+    },
+    {
+      "sprite": "chair_blue",
+      "x": 310.5,
+      "y": 863,
+      "flip": false,
+      "scale": 1.0,
+      "order": 55,
+      "id": 110
+    },
+    {
+      "sprite": "chair_blue",
+      "x": 310.5,
+      "y": 1015,
+      "flip": false,
+      "scale": 1.0,
+      "order": 55,
+      "id": 111
+    },
+    {
+      "sprite": "chair_blue",
+      "x": 770.5,
+      "y": 863,
+      "flip": true,
+      "scale": 1.0,
+      "order": 55,
+      "id": 112
+    },
+    {
+      "sprite": "chair_blue",
+      "x": 770.5,
+      "y": 1015,
+      "flip": true,
+      "scale": 1.0,
+      "order": 55,
+      "id": 113
+    },
+    {
+      "sprite": "table_with_cloth",
+      "x": 1569.5,
+      "y": 2211,
+      "flip": false,
+      "scale": 1.0,
+      "order": 55,
+      "id": 114
+    },
+    {
+      "sprite": "chair_blue",
+      "x": 1338.5,
+      "y": 2058,
+      "flip": false,
+      "scale": 1.0,
+      "order": 55,
+      "id": 115
+    },
+    {
+      "sprite": "chair_blue",
+      "x": 1338.5,
+      "y": 2211,
+      "flip": false,
+      "scale": 1.0,
+      "order": 55,
+      "id": 116
+    },
+    {
+      "sprite": "chair_blue",
+      "x": 1798.5,
+      "y": 2058,
+      "flip": true,
+      "scale": 1.0,
+      "order": 55,
+      "id": 117
+    },
+    {
+      "sprite": "chair_blue",
+      "x": 1798.5,
+      "y": 2211,
+      "flip": true,
+      "scale": 1.0,
+      "order": 55,
+      "id": 118
+    },
+    {
+      "sprite": "table_with_cloth",
+      "x": 3731.5,
+      "y": 2211,
+      "flip": false,
+      "scale": 1.0,
+      "order": 55,
+      "id": 119
+    },
+    {
+      "sprite": "chair_blue",
+      "x": 3502.5,
+      "y": 2058,
+      "flip": false,
+      "scale": 1.0,
+      "order": 55,
+      "id": 120
+    },
+    {
+      "sprite": "chair_blue",
+      "x": 3502.5,
+      "y": 2211,
+      "flip": false,
+      "scale": 1.0,
+      "order": 55,
+      "id": 121
+    },
+    {
+      "sprite": "chair_blue",
+      "x": 3962.5,
+      "y": 2058,
+      "flip": true,
+      "scale": 1.0,
+      "order": 55,
+      "id": 122
+    },
+    {
+      "sprite": "chair_blue",
+      "x": 3962.5,
+      "y": 2211,
+      "flip": true,
+      "scale": 1.0,
+      "order": 55,
+      "id": 123
+    },
+    {
+      "sprite": "bench",
+      "x": 2223.0,
+      "y": 593,
+      "flip": false,
+      "scale": 1.0,
+      "order": 42,
+      "id": 124
+    },
+    {
+      "sprite": "bench",
+      "x": 2885.0,
+      "y": 593,
+      "flip": false,
+      "scale": 1.0,
+      "order": 42,
+      "id": 125
+    },
+    {
+      "sprite": "urn_flowers",
+      "x": 1874.0,
+      "y": 596,
+      "flip": false,
+      "scale": 1.0,
+      "order": 43,
+      "id": 126
+    },
+    {
+      "sprite": "urn_flowers",
+      "x": 3228.0,
+      "y": 596,
+      "flip": false,
+      "scale": 1.0,
+      "order": 43,
+      "id": 127
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1514.0,
+      "y": 366,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.0,
+      "bed": 1,
+      "id": 128
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1229.0,
+      "y": 369,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.001,
+      "bed": 1,
+      "id": 129
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1322.0,
+      "y": 373,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.002,
+      "bed": 1,
+      "id": 130
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1606.0,
+      "y": 373,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.003,
+      "bed": 1,
+      "id": 131
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1365.5,
+      "y": 410,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.004,
+      "bed": 1,
+      "id": 132
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1209.5,
+      "y": 413,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.005,
+      "bed": 1,
+      "id": 133
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1479.0,
+      "y": 419,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.006,
+      "bed": 1,
+      "id": 134
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1545.5,
+      "y": 419,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.007,
+      "bed": 1,
+      "id": 135
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1085.5,
+      "y": 425,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.008,
+      "bed": 1,
+      "id": 136
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1301.0,
+      "y": 425,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.009,
+      "bed": 1,
+      "id": 137
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1654.0,
+      "y": 435,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.01,
+      "bed": 1,
+      "id": 138
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1335.0,
+      "y": 463,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.011,
+      "bed": 1,
+      "id": 139
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1425.0,
+      "y": 469,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.012,
+      "bed": 1,
+      "id": 140
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1139.5,
+      "y": 478,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.013,
+      "bed": 1,
+      "id": 141
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1605.5,
+      "y": 478,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.014,
+      "bed": 1,
+      "id": 142
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1713.0,
+      "y": 478,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.015,
+      "bed": 1,
+      "id": 143
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1246.0,
+      "y": 487,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.016,
+      "bed": 1,
+      "id": 144
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1507.0,
+      "y": 487,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.017,
+      "bed": 1,
+      "id": 145
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1181.0,
+      "y": 515,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.018,
+      "bed": 1,
+      "id": 146
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1267.0,
+      "y": 515,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.019,
+      "bed": 1,
+      "id": 147
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1551.5,
+      "y": 528,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.02,
+      "bed": 1,
+      "id": 148
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1452.0,
+      "y": 531,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.021,
+      "bed": 1,
+      "id": 149
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1387.0,
+      "y": 534,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.022,
+      "bed": 1,
+      "id": 150
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1668.0,
+      "y": 537,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.023,
+      "bed": 1,
+      "id": 151
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1085.0,
+      "y": 540,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.024,
+      "bed": 1,
+      "id": 152
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1507.5,
+      "y": 568,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.025,
+      "bed": 1,
+      "id": 153
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1245.5,
+      "y": 571,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.026,
+      "bed": 1,
+      "id": 154
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1719.5,
+      "y": 574,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.027,
+      "bed": 1,
+      "id": 155
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1161.0,
+      "y": 577,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.028,
+      "bed": 1,
+      "id": 156
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1407.0,
+      "y": 581,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.029,
+      "bed": 1,
+      "id": 157
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1315.0,
+      "y": 587,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.03,
+      "bed": 1,
+      "id": 158
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1613.0,
+      "y": 593,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.031,
+      "bed": 1,
+      "id": 159
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1270.0,
+      "y": 621,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.032,
+      "bed": 1,
+      "id": 160
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1485.5,
+      "y": 624,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.033,
+      "bed": 1,
+      "id": 161
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1101.5,
+      "y": 627,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.034,
+      "bed": 1,
+      "id": 162
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1637.0,
+      "y": 627,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.035,
+      "bed": 1,
+      "id": 163
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1191.0,
+      "y": 630,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.036,
+      "bed": 1,
+      "id": 164
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1370.0,
+      "y": 640,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.037,
+      "bed": 1,
+      "id": 165
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1579.0,
+      "y": 640,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.038,
+      "bed": 1,
+      "id": 166
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1243.5,
+      "y": 674,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.039,
+      "bed": 1,
+      "id": 167
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1335.0,
+      "y": 689,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.04,
+      "bed": 1,
+      "id": 168
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1418.0,
+      "y": 689,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.041,
+      "bed": 1,
+      "id": 169
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1627.0,
+      "y": 689,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.042,
+      "bed": 1,
+      "id": 170
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1534.0,
+      "y": 695,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.043,
+      "bed": 1,
+      "id": 171
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1713.0,
+      "y": 695,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.044,
+      "bed": 1,
+      "id": 172
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1133.0,
+      "y": 699,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.045,
+      "bed": 1,
+      "id": 173
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1209.0,
+      "y": 736,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.046,
+      "bed": 1,
+      "id": 174
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1461.5,
+      "y": 736,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.047,
+      "bed": 1,
+      "id": 175
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1373.0,
+      "y": 739,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.048,
+      "bed": 1,
+      "id": 176
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1561.5,
+      "y": 739,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.049,
+      "bed": 1,
+      "id": 177
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1281.0,
+      "y": 742,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.05,
+      "bed": 1,
+      "id": 178
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1730.0,
+      "y": 742,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.051,
+      "bed": 1,
+      "id": 179
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1654.0,
+      "y": 751,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.052,
+      "bed": 1,
+      "id": 180
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1318.0,
+      "y": 779,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.053,
+      "bed": 1,
+      "id": 181
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1507.5,
+      "y": 407,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.0,
+      "bed": 1,
+      "id": 182
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1253.5,
+      "y": 410,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.001,
+      "bed": 1,
+      "id": 183
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1401.5,
+      "y": 419,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.002,
+      "bed": 1,
+      "id": 184
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1653.5,
+      "y": 422,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.003,
+      "bed": 1,
+      "id": 185
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1105.5,
+      "y": 463,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.004,
+      "bed": 1,
+      "id": 186
+    },
+    {
+      "sprite": "lavender",
+      "x": 1661.0,
+      "y": 515,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.005,
+      "bed": 1,
+      "id": 187
+    },
+    {
+      "sprite": "hosta_leaves",
+      "x": 1483.0,
+      "y": 553,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.006,
+      "bed": 1,
+      "id": 188
+    },
+    {
+      "sprite": "hydrangea_blue",
+      "x": 1253.5,
+      "y": 602,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.007,
+      "bed": 1,
+      "id": 189
+    },
+    {
+      "sprite": "rose_bush_pink",
+      "x": 1650.5,
+      "y": 680,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.008,
+      "bed": 1,
+      "id": 190
+    },
+    {
+      "sprite": "yellow_lily",
+      "x": 1438.0,
+      "y": 695,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.009,
+      "bed": 1,
+      "id": 191
+    },
+    {
+      "sprite": "hosta_leaves",
+      "x": 1219.0,
+      "y": 711,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.01,
+      "bed": 1,
+      "id": 192
+    },
+    {
+      "sprite": "daisy_white",
+      "x": 1476.0,
+      "y": 761,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.011,
+      "bed": 1,
+      "id": 193
+    },
+    {
+      "sprite": "flower_mix_low_2",
+      "x": 1661.5,
+      "y": 773,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.012,
+      "bed": 1,
+      "id": 194
+    },
+    {
+      "sprite": "flower_mix_low",
+      "x": 1284.5,
+      "y": 779,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.013,
+      "bed": 1,
+      "id": 195
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3732.0,
+      "y": 373,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.0,
+      "bed": 2,
+      "id": 196
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3825.0,
+      "y": 376,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.001,
+      "bed": 2,
+      "id": 197
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3403.0,
+      "y": 410,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.002,
+      "bed": 2,
+      "id": 198
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3852.0,
+      "y": 410,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.003,
+      "bed": 2,
+      "id": 199
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 4027.0,
+      "y": 410,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.004,
+      "bed": 2,
+      "id": 200
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3763.0,
+      "y": 416,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.005,
+      "bed": 2,
+      "id": 201
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3471.0,
+      "y": 419,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.006,
+      "bed": 2,
+      "id": 202
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3659.5,
+      "y": 422,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.007,
+      "bed": 2,
+      "id": 203
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3931.5,
+      "y": 428,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.008,
+      "bed": 2,
+      "id": 204
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3573.5,
+      "y": 432,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.009,
+      "bed": 2,
+      "id": 205
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3903.0,
+      "y": 463,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.01,
+      "bed": 2,
+      "id": 206
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3790.0,
+      "y": 466,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.011,
+      "bed": 2,
+      "id": 207
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3619.0,
+      "y": 472,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.012,
+      "bed": 2,
+      "id": 208
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3451.0,
+      "y": 481,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.013,
+      "bed": 2,
+      "id": 209
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3519.0,
+      "y": 484,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.014,
+      "bed": 2,
+      "id": 210
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3705.0,
+      "y": 484,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.015,
+      "bed": 2,
+      "id": 211
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3986.0,
+      "y": 484,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.016,
+      "bed": 2,
+      "id": 212
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3495.0,
+      "y": 518,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.017,
+      "bed": 2,
+      "id": 213
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3945.0,
+      "y": 518,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.018,
+      "bed": 2,
+      "id": 214
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3670.0,
+      "y": 522,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.019,
+      "bed": 2,
+      "id": 215
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3396.0,
+      "y": 531,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.02,
+      "bed": 2,
+      "id": 216
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3591.0,
+      "y": 531,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.021,
+      "bed": 2,
+      "id": 217
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3859.0,
+      "y": 531,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.022,
+      "bed": 2,
+      "id": 218
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 4044.0,
+      "y": 534,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.023,
+      "bed": 2,
+      "id": 219
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3770.0,
+      "y": 540,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.024,
+      "bed": 2,
+      "id": 220
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3447.5,
+      "y": 571,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.025,
+      "bed": 2,
+      "id": 221
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3636.0,
+      "y": 571,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.026,
+      "bed": 2,
+      "id": 222
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3718.0,
+      "y": 577,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.027,
+      "bed": 2,
+      "id": 223
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 4003.0,
+      "y": 577,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.028,
+      "bed": 2,
+      "id": 224
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3362.0,
+      "y": 581,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.029,
+      "bed": 2,
+      "id": 225
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3547.0,
+      "y": 587,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.03,
+      "bed": 2,
+      "id": 226
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3893.0,
+      "y": 587,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.031,
+      "bed": 2,
+      "id": 227
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3814.0,
+      "y": 590,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.032,
+      "bed": 2,
+      "id": 228
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 4019.5,
+      "y": 624,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.033,
+      "bed": 2,
+      "id": 229
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3465.0,
+      "y": 630,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.034,
+      "bed": 2,
+      "id": 230
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3855.0,
+      "y": 630,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.035,
+      "bed": 2,
+      "id": 231
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3951.0,
+      "y": 630,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.036,
+      "bed": 2,
+      "id": 232
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3663.5,
+      "y": 633,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.037,
+      "bed": 2,
+      "id": 233
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3763.0,
+      "y": 633,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.038,
+      "bed": 2,
+      "id": 234
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3571.5,
+      "y": 643,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.039,
+      "bed": 2,
+      "id": 235
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3386.0,
+      "y": 646,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.04,
+      "bed": 2,
+      "id": 236
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3423.0,
+      "y": 677,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.041,
+      "bed": 2,
+      "id": 237
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3814.0,
+      "y": 680,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.042,
+      "bed": 2,
+      "id": 238
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3533.0,
+      "y": 683,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.043,
+      "bed": 2,
+      "id": 239
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3622.0,
+      "y": 683,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.044,
+      "bed": 2,
+      "id": 240
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3718.0,
+      "y": 683,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.045,
+      "bed": 2,
+      "id": 241
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 4010.0,
+      "y": 689,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.046,
+      "bed": 2,
+      "id": 242
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3914.0,
+      "y": 692,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.047,
+      "bed": 2,
+      "id": 243
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3677.0,
+      "y": 727,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.048,
+      "bed": 2,
+      "id": 244
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3852.0,
+      "y": 730,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.049,
+      "bed": 2,
+      "id": 245
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3588.0,
+      "y": 736,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.05,
+      "bed": 2,
+      "id": 246
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3777.0,
+      "y": 736,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.051,
+      "bed": 2,
+      "id": 247
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3934.0,
+      "y": 736,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.052,
+      "bed": 2,
+      "id": 248
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3389.0,
+      "y": 739,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.053,
+      "bed": 2,
+      "id": 249
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3478.0,
+      "y": 751,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.054,
+      "bed": 2,
+      "id": 250
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3825.5,
+      "y": 407,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.0,
+      "bed": 2,
+      "id": 251
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3659.5,
+      "y": 410,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.001,
+      "bed": 2,
+      "id": 252
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3543.5,
+      "y": 419,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.002,
+      "bed": 2,
+      "id": 253
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3379.5,
+      "y": 438,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.003,
+      "bed": 2,
+      "id": 254
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3981.5,
+      "y": 438,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.004,
+      "bed": 2,
+      "id": 255
+    },
+    {
+      "sprite": "hydrangea_cream",
+      "x": 3948.0,
+      "y": 528,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.005,
+      "bed": 2,
+      "id": 256
+    },
+    {
+      "sprite": "foxglove",
+      "x": 3426.5,
+      "y": 577,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.006,
+      "bed": 2,
+      "id": 257
+    },
+    {
+      "sprite": "hydrangea_blue",
+      "x": 3787.5,
+      "y": 602,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.007,
+      "bed": 2,
+      "id": 258
+    },
+    {
+      "sprite": "hosta_leaves",
+      "x": 3972.0,
+      "y": 668,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.008,
+      "bed": 2,
+      "id": 259
+    },
+    {
+      "sprite": "yellow_lily",
+      "x": 3564.0,
+      "y": 671,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.009,
+      "bed": 2,
+      "id": 260
+    },
+    {
+      "sprite": "lavender",
+      "x": 3825.0,
+      "y": 702,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.01,
+      "bed": 2,
+      "id": 261
+    },
+    {
+      "sprite": "daisy_white",
+      "x": 3533.0,
+      "y": 776,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.011,
+      "bed": 2,
+      "id": 262
+    },
+    {
+      "sprite": "flower_mix_low_2",
+      "x": 3827.5,
+      "y": 776,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.012,
+      "bed": 2,
+      "id": 263
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1315.0,
+      "y": 990,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.0,
+      "bed": 3,
+      "id": 264
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1411.0,
+      "y": 994,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.001,
+      "bed": 3,
+      "id": 265
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1359.0,
+      "y": 1031,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.002,
+      "bed": 3,
+      "id": 266
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1164.0,
+      "y": 1049,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.003,
+      "bed": 3,
+      "id": 267
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1250.0,
+      "y": 1049,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.004,
+      "bed": 3,
+      "id": 268
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1445.0,
+      "y": 1049,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.005,
+      "bed": 3,
+      "id": 269
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1623.0,
+      "y": 1053,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.006,
+      "bed": 3,
+      "id": 270
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1527.0,
+      "y": 1056,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.007,
+      "bed": 3,
+      "id": 271
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1421.5,
+      "y": 1087,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.008,
+      "bed": 3,
+      "id": 272
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1219.0,
+      "y": 1090,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.009,
+      "bed": 3,
+      "id": 273
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1308.0,
+      "y": 1090,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.01,
+      "bed": 3,
+      "id": 274
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1490.0,
+      "y": 1096,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.011,
+      "bed": 3,
+      "id": 275
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1682.0,
+      "y": 1096,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.012,
+      "bed": 3,
+      "id": 276
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1593.0,
+      "y": 1105,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.013,
+      "bed": 3,
+      "id": 277
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1126.0,
+      "y": 1108,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.014,
+      "bed": 3,
+      "id": 278
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1157.0,
+      "y": 1139,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.015,
+      "bed": 3,
+      "id": 279
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1366.0,
+      "y": 1143,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.016,
+      "bed": 3,
+      "id": 280
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1449.0,
+      "y": 1149,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.017,
+      "bed": 3,
+      "id": 281
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1260.0,
+      "y": 1155,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.018,
+      "bed": 3,
+      "id": 282
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1558.0,
+      "y": 1158,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.019,
+      "bed": 3,
+      "id": 283
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1647.0,
+      "y": 1158,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.02,
+      "bed": 3,
+      "id": 284
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1212.0,
+      "y": 1189,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.021,
+      "bed": 3,
+      "id": 285
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1593.5,
+      "y": 1189,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.022,
+      "bed": 3,
+      "id": 286
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1294.0,
+      "y": 1205,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.023,
+      "bed": 3,
+      "id": 287
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1123.0,
+      "y": 1214,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.024,
+      "bed": 3,
+      "id": 288
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1390.0,
+      "y": 1214,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.025,
+      "bed": 3,
+      "id": 289
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1514.0,
+      "y": 1214,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.026,
+      "bed": 3,
+      "id": 290
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1349.0,
+      "y": 1251,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.027,
+      "bed": 3,
+      "id": 291
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1185.0,
+      "y": 1254,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.028,
+      "bed": 3,
+      "id": 292
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1455.0,
+      "y": 1254,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.029,
+      "bed": 3,
+      "id": 293
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1541.0,
+      "y": 1257,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.03,
+      "bed": 3,
+      "id": 294
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1253.0,
+      "y": 1267,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.031,
+      "bed": 3,
+      "id": 295
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1411.0,
+      "y": 1301,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.032,
+      "bed": 3,
+      "id": 296
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1126.0,
+      "y": 1313,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.033,
+      "bed": 3,
+      "id": 297
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1219.0,
+      "y": 1320,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.034,
+      "bed": 3,
+      "id": 298
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1307.5,
+      "y": 1320,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.035,
+      "bed": 3,
+      "id": 299
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1281.0,
+      "y": 1354,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.036,
+      "bed": 3,
+      "id": 300
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1171.0,
+      "y": 1357,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.037,
+      "bed": 3,
+      "id": 301
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1133.0,
+      "y": 1406,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.038,
+      "bed": 3,
+      "id": 302
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1205.0,
+      "y": 1406,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.039,
+      "bed": 3,
+      "id": 303
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1317.5,
+      "y": 1028,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.0,
+      "bed": 3,
+      "id": 304
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1173.5,
+      "y": 1059,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.001,
+      "bed": 3,
+      "id": 305
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1547.5,
+      "y": 1062,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.002,
+      "bed": 3,
+      "id": 306
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1451.5,
+      "y": 1065,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.003,
+      "bed": 3,
+      "id": 307
+    },
+    {
+      "sprite": "lavender",
+      "x": 1627.0,
+      "y": 1167,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.004,
+      "bed": 3,
+      "id": 308
+    },
+    {
+      "sprite": "hydrangea_cream",
+      "x": 1246.0,
+      "y": 1177,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.005,
+      "bed": 3,
+      "id": 309
+    },
+    {
+      "sprite": "coneflower_pink",
+      "x": 1473.0,
+      "y": 1236,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.006,
+      "bed": 3,
+      "id": 310
+    },
+    {
+      "sprite": "daisy_white",
+      "x": 1558.0,
+      "y": 1320,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.007,
+      "bed": 3,
+      "id": 311
+    },
+    {
+      "sprite": "hosta_leaves",
+      "x": 1209.0,
+      "y": 1335,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.008,
+      "bed": 3,
+      "id": 312
+    },
+    {
+      "sprite": "flower_mix_low",
+      "x": 1406.5,
+      "y": 1347,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.009,
+      "bed": 3,
+      "id": 313
+    },
+    {
+      "sprite": "flower_mix_low_2",
+      "x": 1219.5,
+      "y": 1434,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.01,
+      "bed": 3,
+      "id": 314
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3715.0,
+      "y": 987,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.0,
+      "bed": 4,
+      "id": 315
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3879.0,
+      "y": 997,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.001,
+      "bed": 4,
+      "id": 316
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3793.5,
+      "y": 1000,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.002,
+      "bed": 4,
+      "id": 317
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3770.0,
+      "y": 1028,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.003,
+      "bed": 4,
+      "id": 318
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3677.0,
+      "y": 1031,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.004,
+      "bed": 4,
+      "id": 319
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3941.0,
+      "y": 1043,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.005,
+      "bed": 4,
+      "id": 320
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 4047.5,
+      "y": 1043,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.006,
+      "bed": 4,
+      "id": 321
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3561.0,
+      "y": 1049,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.007,
+      "bed": 4,
+      "id": 322
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3838.0,
+      "y": 1053,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.008,
+      "bed": 4,
+      "id": 323
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3971.5,
+      "y": 1080,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.009,
+      "bed": 4,
+      "id": 324
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3529.5,
+      "y": 1084,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.01,
+      "bed": 4,
+      "id": 325
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3698.0,
+      "y": 1084,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.011,
+      "bed": 4,
+      "id": 326
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3883.0,
+      "y": 1087,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.012,
+      "bed": 4,
+      "id": 327
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3804.0,
+      "y": 1090,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.013,
+      "bed": 4,
+      "id": 328
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 4092.0,
+      "y": 1090,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.014,
+      "bed": 4,
+      "id": 329
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3622.0,
+      "y": 1093,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.015,
+      "bed": 4,
+      "id": 330
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3393.0,
+      "y": 1136,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.016,
+      "bed": 4,
+      "id": 331
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3465.0,
+      "y": 1136,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.017,
+      "bed": 4,
+      "id": 332
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3588.0,
+      "y": 1143,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.018,
+      "bed": 4,
+      "id": 333
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3753.0,
+      "y": 1146,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.019,
+      "bed": 4,
+      "id": 334
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3947.5,
+      "y": 1146,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.02,
+      "bed": 4,
+      "id": 335
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 4027.0,
+      "y": 1146,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.021,
+      "bed": 4,
+      "id": 336
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 4119.0,
+      "y": 1152,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.022,
+      "bed": 4,
+      "id": 337
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3657.0,
+      "y": 1155,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.023,
+      "bed": 4,
+      "id": 338
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3855.5,
+      "y": 1155,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.024,
+      "bed": 4,
+      "id": 339
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 4174.0,
+      "y": 1189,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.025,
+      "bed": 4,
+      "id": 340
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3430.0,
+      "y": 1192,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.026,
+      "bed": 4,
+      "id": 341
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3985.5,
+      "y": 1192,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.027,
+      "bed": 4,
+      "id": 342
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3900.0,
+      "y": 1195,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.028,
+      "bed": 4,
+      "id": 343
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3533.5,
+      "y": 1202,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.029,
+      "bed": 4,
+      "id": 344
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3619.5,
+      "y": 1202,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.03,
+      "bed": 4,
+      "id": 345
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3715.5,
+      "y": 1202,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.031,
+      "bed": 4,
+      "id": 346
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3790.0,
+      "y": 1208,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.032,
+      "bed": 4,
+      "id": 347
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 4075.0,
+      "y": 1211,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.033,
+      "bed": 4,
+      "id": 348
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 4119.0,
+      "y": 1245,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.034,
+      "bed": 4,
+      "id": 349
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 4051.0,
+      "y": 1251,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.035,
+      "bed": 4,
+      "id": 350
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3585.5,
+      "y": 1254,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.036,
+      "bed": 4,
+      "id": 351
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3770.0,
+      "y": 1254,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.037,
+      "bed": 4,
+      "id": 352
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3835.0,
+      "y": 1254,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.038,
+      "bed": 4,
+      "id": 353
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3931.0,
+      "y": 1254,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.039,
+      "bed": 4,
+      "id": 354
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3492.0,
+      "y": 1257,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.04,
+      "bed": 4,
+      "id": 355
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3657.0,
+      "y": 1261,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.041,
+      "bed": 4,
+      "id": 356
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 4095.0,
+      "y": 1292,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.042,
+      "bed": 4,
+      "id": 357
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3509.0,
+      "y": 1298,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.043,
+      "bed": 4,
+      "id": 358
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 4178.0,
+      "y": 1298,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.044,
+      "bed": 4,
+      "id": 359
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3698.0,
+      "y": 1310,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.045,
+      "bed": 4,
+      "id": 360
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3897.0,
+      "y": 1310,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.046,
+      "bed": 4,
+      "id": 361
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3622.0,
+      "y": 1313,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.047,
+      "bed": 4,
+      "id": 362
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3787.0,
+      "y": 1313,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.048,
+      "bed": 4,
+      "id": 363
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3986.0,
+      "y": 1316,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.049,
+      "bed": 4,
+      "id": 364
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 4109.0,
+      "y": 1351,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.05,
+      "bed": 4,
+      "id": 365
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3763.5,
+      "y": 1354,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.051,
+      "bed": 4,
+      "id": 366
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3851.5,
+      "y": 1354,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.052,
+      "bed": 4,
+      "id": 367
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 4051.5,
+      "y": 1354,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.053,
+      "bed": 4,
+      "id": 368
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3957.5,
+      "y": 1369,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.054,
+      "bed": 4,
+      "id": 369
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3883.0,
+      "y": 1397,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.055,
+      "bed": 4,
+      "id": 370
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 4003.0,
+      "y": 1410,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.056,
+      "bed": 4,
+      "id": 371
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 4065.5,
+      "y": 1419,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.057,
+      "bed": 4,
+      "id": 372
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 4133.5,
+      "y": 1456,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.058,
+      "bed": 4,
+      "id": 373
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3859.5,
+      "y": 1031,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.0,
+      "bed": 4,
+      "id": 374
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3673.5,
+      "y": 1034,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.001,
+      "bed": 4,
+      "id": 375
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3543.5,
+      "y": 1071,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.002,
+      "bed": 4,
+      "id": 376
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 4029.5,
+      "y": 1084,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.003,
+      "bed": 4,
+      "id": 377
+    },
+    {
+      "sprite": "hydrangea_blue",
+      "x": 3825.5,
+      "y": 1115,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.004,
+      "bed": 4,
+      "id": 378
+    },
+    {
+      "sprite": "lavender",
+      "x": 3523.0,
+      "y": 1183,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.005,
+      "bed": 4,
+      "id": 379
+    },
+    {
+      "sprite": "yellow_lily",
+      "x": 3729.0,
+      "y": 1248,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.006,
+      "bed": 4,
+      "id": 380
+    },
+    {
+      "sprite": "rose_bush_pink",
+      "x": 4040.5,
+      "y": 1248,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.007,
+      "bed": 4,
+      "id": 381
+    },
+    {
+      "sprite": "hosta_leaves",
+      "x": 3533.0,
+      "y": 1292,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.008,
+      "bed": 4,
+      "id": 382
+    },
+    {
+      "sprite": "daisy_white",
+      "x": 3660.0,
+      "y": 1357,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.009,
+      "bed": 4,
+      "id": 383
+    },
+    {
+      "sprite": "flower_mix_low",
+      "x": 3862.5,
+      "y": 1379,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.01,
+      "bed": 4,
+      "id": 384
+    },
+    {
+      "sprite": "hosta_leaves",
+      "x": 4071.0,
+      "y": 1385,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.011,
+      "bed": 4,
+      "id": 385
+    },
+    {
+      "sprite": "flower_mix_low_2",
+      "x": 4061.5,
+      "y": 1484,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.012,
+      "bed": 4,
+      "id": 386
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1524.0,
+      "y": 1546,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.0,
+      "bed": 5,
+      "id": 387
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1438.0,
+      "y": 1559,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.001,
+      "bed": 5,
+      "id": 388
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1596.0,
+      "y": 1559,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.002,
+      "bed": 5,
+      "id": 389
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1689.0,
+      "y": 1568,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.003,
+      "bed": 5,
+      "id": 390
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1582.0,
+      "y": 1608,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.004,
+      "bed": 5,
+      "id": 391
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1743.0,
+      "y": 1608,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.005,
+      "bed": 5,
+      "id": 392
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1473.0,
+      "y": 1611,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.006,
+      "bed": 5,
+      "id": 393
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1665.0,
+      "y": 1614,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.007,
+      "bed": 5,
+      "id": 394
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1363.5,
+      "y": 1621,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.008,
+      "bed": 5,
+      "id": 395
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1317.5,
+      "y": 1652,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.009,
+      "bed": 5,
+      "id": 396
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1689.0,
+      "y": 1652,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.01,
+      "bed": 5,
+      "id": 397
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1593.0,
+      "y": 1658,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.011,
+      "bed": 5,
+      "id": 398
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1428.0,
+      "y": 1661,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.012,
+      "bed": 5,
+      "id": 399
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1527.0,
+      "y": 1667,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.013,
+      "bed": 5,
+      "id": 400
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1797.5,
+      "y": 1667,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.014,
+      "bed": 5,
+      "id": 401
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1270.0,
+      "y": 1705,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.015,
+      "bed": 5,
+      "id": 402
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1740.0,
+      "y": 1711,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.016,
+      "bed": 5,
+      "id": 403
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1829.0,
+      "y": 1717,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.017,
+      "bed": 5,
+      "id": 404
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1455.0,
+      "y": 1720,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.018,
+      "bed": 5,
+      "id": 405
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1579.0,
+      "y": 1720,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.019,
+      "bed": 5,
+      "id": 406
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1387.0,
+      "y": 1723,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.02,
+      "bed": 5,
+      "id": 407
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1644.0,
+      "y": 1723,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.021,
+      "bed": 5,
+      "id": 408
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1233.0,
+      "y": 1757,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.022,
+      "bed": 5,
+      "id": 409
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1339.0,
+      "y": 1764,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.023,
+      "bed": 5,
+      "id": 410
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1411.0,
+      "y": 1767,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.024,
+      "bed": 5,
+      "id": 411
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1509.5,
+      "y": 1773,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.025,
+      "bed": 5,
+      "id": 412
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1887.0,
+      "y": 1776,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.026,
+      "bed": 5,
+      "id": 413
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1699.0,
+      "y": 1779,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.027,
+      "bed": 5,
+      "id": 414
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1781.0,
+      "y": 1779,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.028,
+      "bed": 5,
+      "id": 415
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1613.0,
+      "y": 1782,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.029,
+      "bed": 5,
+      "id": 416
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1764.0,
+      "y": 1810,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.03,
+      "bed": 5,
+      "id": 417
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1270.0,
+      "y": 1813,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.031,
+      "bed": 5,
+      "id": 418
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1212.0,
+      "y": 1832,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.032,
+      "bed": 5,
+      "id": 419
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1829.0,
+      "y": 1835,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.033,
+      "bed": 5,
+      "id": 420
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1229.0,
+      "y": 1875,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.034,
+      "bed": 5,
+      "id": 421
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1589.5,
+      "y": 1518,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.0,
+      "bed": 5,
+      "id": 422
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1451.5,
+      "y": 1555,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.001,
+      "bed": 5,
+      "id": 423
+    },
+    {
+      "sprite": "hydrangea_cream",
+      "x": 1689.0,
+      "y": 1602,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.002,
+      "bed": 5,
+      "id": 424
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 1355.5,
+      "y": 1618,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.003,
+      "bed": 5,
+      "id": 425
+    },
+    {
+      "sprite": "hosta_leaves",
+      "x": 1510.0,
+      "y": 1639,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.004,
+      "bed": 5,
+      "id": 426
+    },
+    {
+      "sprite": "lavender",
+      "x": 1846.0,
+      "y": 1695,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.005,
+      "bed": 5,
+      "id": 427
+    },
+    {
+      "sprite": "daisy_white",
+      "x": 1277.0,
+      "y": 1732,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.006,
+      "bed": 5,
+      "id": 428
+    },
+    {
+      "sprite": "flower_mix_low",
+      "x": 1736.5,
+      "y": 1754,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.007,
+      "bed": 5,
+      "id": 429
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3420.0,
+      "y": 1521,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.0,
+      "bed": 6,
+      "id": 430
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3475.0,
+      "y": 1549,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.001,
+      "bed": 6,
+      "id": 431
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3389.5,
+      "y": 1552,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.002,
+      "bed": 6,
+      "id": 432
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3646.0,
+      "y": 1559,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.003,
+      "bed": 6,
+      "id": 433
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3571.0,
+      "y": 1562,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.004,
+      "bed": 6,
+      "id": 434
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3509.0,
+      "y": 1602,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.005,
+      "bed": 6,
+      "id": 435
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3612.0,
+      "y": 1602,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.006,
+      "bed": 6,
+      "id": 436
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3314.0,
+      "y": 1608,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.007,
+      "bed": 6,
+      "id": 437
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3691.5,
+      "y": 1611,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.008,
+      "bed": 6,
+      "id": 438
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3777.0,
+      "y": 1611,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.009,
+      "bed": 6,
+      "id": 439
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3437.0,
+      "y": 1627,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.01,
+      "bed": 6,
+      "id": 440
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3461.0,
+      "y": 1658,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.011,
+      "bed": 6,
+      "id": 441
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3554.0,
+      "y": 1658,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.012,
+      "bed": 6,
+      "id": 442
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3753.0,
+      "y": 1661,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.013,
+      "bed": 6,
+      "id": 443
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3279.0,
+      "y": 1667,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.014,
+      "bed": 6,
+      "id": 444
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3362.0,
+      "y": 1667,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.015,
+      "bed": 6,
+      "id": 445
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3657.0,
+      "y": 1670,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.016,
+      "bed": 6,
+      "id": 446
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3825.5,
+      "y": 1673,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.017,
+      "bed": 6,
+      "id": 447
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3338.0,
+      "y": 1708,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.018,
+      "bed": 6,
+      "id": 448
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3529.5,
+      "y": 1711,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.019,
+      "bed": 6,
+      "id": 449
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3615.5,
+      "y": 1714,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.02,
+      "bed": 6,
+      "id": 450
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3879.0,
+      "y": 1717,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.021,
+      "bed": 6,
+      "id": 451
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3773.5,
+      "y": 1723,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.022,
+      "bed": 6,
+      "id": 452
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3252.0,
+      "y": 1732,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.023,
+      "bed": 6,
+      "id": 453
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3423.0,
+      "y": 1732,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.024,
+      "bed": 6,
+      "id": 454
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3705.0,
+      "y": 1732,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.025,
+      "bed": 6,
+      "id": 455
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3913.5,
+      "y": 1767,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.026,
+      "bed": 6,
+      "id": 456
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3293.0,
+      "y": 1770,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.027,
+      "bed": 6,
+      "id": 457
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3567.0,
+      "y": 1770,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.028,
+      "bed": 6,
+      "id": 458
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3639.0,
+      "y": 1773,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.029,
+      "bed": 6,
+      "id": 459
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3849.0,
+      "y": 1773,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.03,
+      "bed": 6,
+      "id": 460
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3365.0,
+      "y": 1779,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.031,
+      "bed": 6,
+      "id": 461
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3742.0,
+      "y": 1779,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.032,
+      "bed": 6,
+      "id": 462
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3471.5,
+      "y": 1782,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.033,
+      "bed": 6,
+      "id": 463
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3509.0,
+      "y": 1813,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.034,
+      "bed": 6,
+      "id": 464
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3427.5,
+      "y": 1816,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.035,
+      "bed": 6,
+      "id": 465
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3338.0,
+      "y": 1835,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.036,
+      "bed": 6,
+      "id": 466
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3389.5,
+      "y": 1872,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.037,
+      "bed": 6,
+      "id": 467
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3495.5,
+      "y": 1537,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.0,
+      "bed": 6,
+      "id": 468
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3639.5,
+      "y": 1565,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.001,
+      "bed": 6,
+      "id": 469
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3347.5,
+      "y": 1587,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.002,
+      "bed": 6,
+      "id": 470
+    },
+    {
+      "sprite": "hydrangea_cream",
+      "x": 3547.0,
+      "y": 1621,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.003,
+      "bed": 6,
+      "id": 471
+    },
+    {
+      "sprite": "lavender",
+      "x": 3341.0,
+      "y": 1677,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.004,
+      "bed": 6,
+      "id": 472
+    },
+    {
+      "sprite": "daisy_white",
+      "x": 3718.0,
+      "y": 1677,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.005,
+      "bed": 6,
+      "id": 473
+    },
+    {
+      "sprite": "flower_mix_low",
+      "x": 3902.5,
+      "y": 1729,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.006,
+      "bed": 6,
+      "id": 474
+    },
+    {
+      "sprite": "hosta_leaves",
+      "x": 3430.0,
+      "y": 1770,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.007,
+      "bed": 6,
+      "id": 475
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1983.0,
+      "y": 1813,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.0,
+      "bed": 7,
+      "id": 476
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 2076.0,
+      "y": 1826,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.001,
+      "bed": 7,
+      "id": 477
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 2145.0,
+      "y": 1826,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.002,
+      "bed": 7,
+      "id": 478
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1929.0,
+      "y": 1863,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.003,
+      "bed": 7,
+      "id": 479
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 2035.0,
+      "y": 1875,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.004,
+      "bed": 7,
+      "id": 480
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 2109.5,
+      "y": 1875,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.005,
+      "bed": 7,
+      "id": 481
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 2073.5,
+      "y": 1916,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.006,
+      "bed": 7,
+      "id": 482
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 1973.0,
+      "y": 1934,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.007,
+      "bed": 7,
+      "id": 483
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 2025.0,
+      "y": 1978,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.008,
+      "bed": 7,
+      "id": 484
+    },
+    {
+      "sprite": "hydrangea_cream",
+      "x": 1987.0,
+      "y": 1773,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.0,
+      "bed": 7,
+      "id": 485
+    },
+    {
+      "sprite": "yellow_lily",
+      "x": 2114.0,
+      "y": 1857,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.001,
+      "bed": 7,
+      "id": 486
+    },
+    {
+      "sprite": "lavender",
+      "x": 2097.0,
+      "y": 1947,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.002,
+      "bed": 7,
+      "id": 487
+    },
+    {
+      "sprite": "daisy_white",
+      "x": 2042.0,
+      "y": 2015,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.003,
+      "bed": 7,
+      "id": 488
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3122.0,
+      "y": 1767,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.0,
+      "bed": 8,
+      "id": 489
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3225.5,
+      "y": 1776,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.001,
+      "bed": 8,
+      "id": 490
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 2998.0,
+      "y": 1832,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.002,
+      "bed": 8,
+      "id": 491
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3170.0,
+      "y": 1832,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.003,
+      "bed": 8,
+      "id": 492
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3255.0,
+      "y": 1832,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.004,
+      "bed": 8,
+      "id": 493
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3101.0,
+      "y": 1838,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.005,
+      "bed": 8,
+      "id": 494
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 2949.5,
+      "y": 1866,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.006,
+      "bed": 8,
+      "id": 495
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3214.0,
+      "y": 1866,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.007,
+      "bed": 8,
+      "id": 496
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3039.0,
+      "y": 1872,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.008,
+      "bed": 8,
+      "id": 497
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3132.0,
+      "y": 1875,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.009,
+      "bed": 8,
+      "id": 498
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3197.5,
+      "y": 1919,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.01,
+      "bed": 8,
+      "id": 499
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 2997.5,
+      "y": 1925,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.011,
+      "bed": 8,
+      "id": 500
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3105.0,
+      "y": 1931,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.012,
+      "bed": 8,
+      "id": 501
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3266.0,
+      "y": 1931,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.013,
+      "bed": 8,
+      "id": 502
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3035.5,
+      "y": 1975,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.014,
+      "bed": 8,
+      "id": 503
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3218.0,
+      "y": 1975,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.015,
+      "bed": 8,
+      "id": 504
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3122.0,
+      "y": 1984,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.016,
+      "bed": 8,
+      "id": 505
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3165.5,
+      "y": 2031,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.017,
+      "bed": 8,
+      "id": 506
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3074.0,
+      "y": 2034,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.018,
+      "bed": 8,
+      "id": 507
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3211.5,
+      "y": 2083,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.019,
+      "bed": 8,
+      "id": 508
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3122.0,
+      "y": 2090,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.02,
+      "bed": 8,
+      "id": 509
+    },
+    {
+      "sprite": "boxwood_ball",
+      "x": 3045.5,
+      "y": 2093,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.021,
+      "bed": 8,
+      "id": 510
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3074.0,
+      "y": 2139,
+      "flip": false,
+      "scale": 1.0,
+      "order": 21.022,
+      "bed": 8,
+      "id": 511
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3163.0,
+      "y": 2139,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.023,
+      "bed": 8,
+      "id": 512
+    },
+    {
+      "sprite": "groundcover_leaves",
+      "x": 3125.0,
+      "y": 2189,
+      "flip": true,
+      "scale": 1.0,
+      "order": 21.024,
+      "bed": 8,
+      "id": 513
+    },
+    {
+      "sprite": "hosta_leaves",
+      "x": 3225.0,
+      "y": 1807,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.0,
+      "bed": 8,
+      "id": 514
+    },
+    {
+      "sprite": "rose_bush_pink",
+      "x": 3062.5,
+      "y": 1878,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.001,
+      "bed": 8,
+      "id": 515
+    },
+    {
+      "sprite": "yellow_lily",
+      "x": 3060.0,
+      "y": 1993,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.002,
+      "bed": 8,
+      "id": 516
+    },
+    {
+      "sprite": "lavender",
+      "x": 3173.0,
+      "y": 2043,
+      "flip": false,
+      "scale": 1.0,
+      "order": 22.003,
+      "bed": 8,
+      "id": 517
+    },
+    {
+      "sprite": "hydrangea_blue",
+      "x": 3125.5,
+      "y": 2139,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.004,
+      "bed": 8,
+      "id": 518
+    },
+    {
+      "sprite": "flower_mix_low_2",
+      "x": 3129.5,
+      "y": 2220,
+      "flip": true,
+      "scale": 1.0,
+      "order": 22.005,
+      "bed": 8,
+      "id": 519
+    }
+  ],
+  "beds": [
+    {
+      "image": "beds/bed_1.png",
+      "tall_image": "beds_tall/bed_1_tall.png",
+      "x": 1000,
+      "y": 254,
+      "order": 30.01,
+      "index": 1
+    },
+    {
+      "image": "beds/bed_2.png",
+      "tall_image": "beds_tall/bed_2_tall.png",
+      "x": 3280,
+      "y": 261,
+      "order": 30.02,
+      "index": 2
+    },
+    {
+      "image": "beds/bed_3.png",
+      "tall_image": "beds_tall/bed_3_tall.png",
+      "x": 1041,
+      "y": 878,
+      "order": 30.03,
+      "index": 3
+    },
+    {
+      "image": "beds/bed_4.png",
+      "tall_image": "beds_tall/bed_4_tall.png",
+      "x": 3311,
+      "y": 862,
+      "order": 30.04,
+      "index": 4
+    },
+    {
+      "image": "beds/bed_5.png",
+      "tall_image": "beds_tall/bed_5_tall.png",
+      "x": 1130,
+      "y": 1380,
+      "order": 30.05,
+      "index": 5
+    },
+    {
+      "image": "beds/bed_6.png",
+      "tall_image": "beds_tall/bed_6_tall.png",
+      "x": 3170,
+      "y": 1399,
+      "order": 30.06,
+      "index": 6
+    },
+    {
+      "image": "beds/bed_7.png",
+      "tall_image": "beds_tall/bed_7_tall.png",
+      "x": 1847,
+      "y": 1600,
+      "order": 30.07,
+      "index": 7
+    },
+    {
+      "image": "beds/bed_8.png",
+      "tall_image": "beds_tall/bed_8_tall.png",
+      "x": 2864,
+      "y": 1638,
+      "order": 30.08,
+      "index": 8
+    }
+  ],
+  "kerbs": [
+    {
+      "points": [
+        [
+          2236.5,
+          2399.0
+        ],
+        [
+          2236.48,
+          2325.0
+        ],
+        [
+          2235.0,
+          2320.52
+        ],
+        [
+          2231.0,
+          2318.48
+        ],
+        [
+          2229.69,
+          2316.0
+        ],
+        [
+          2229.0,
+          2292.73
+        ],
+        [
+          2226.0,
+          2289.91
+        ],
+        [
+          2182.59,
+          2269.0
+        ],
+        [
+          2159.0,
+          2254.11
+        ],
+        [
+          2134.0,
+          2235.25
+        ],
+        [
+          2113.0,
+          2212.35
+        ],
+        [
+          2099.0,
+          2190.41
+        ],
+        [
+          2089.02,
+          2168.0
+        ],
+        [
+          2082.63,
+          2137.0
+        ],
+        [
+          2082.56,
+          2117.0
+        ],
+        [
+          2085.71,
+          2090.0
+        ],
+        [
+          2094.54,
+          2057.0
+        ],
+        [
+          2107.9,
+          2028.0
+        ],
+        [
+          2128.73,
+          1997.0
+        ],
+        [
+          2146.51,
+          1977.0
+        ],
+        [
+          2172.86,
+          1953.0
+        ],
+        [
+          2208.28,
+          1927.0
+        ],
+        [
+          2254.0,
+          1898.71
+        ],
+        [
+          2257.0,
+          1895.5
+        ],
+        [
+          2257.0,
+          1746.74
+        ],
+        [
+          2252.0,
+          1743.4
+        ],
+        [
+          2207.87,
+          1734.0
+        ],
+        [
+          2158.0,
+          1719.49
+        ],
+        [
+          2095.0,
+          1696.08
+        ],
+        [
+          2049.0,
+          1674.74
+        ],
+        [
+          2000.95,
+          1647.0
+        ],
+        [
+          1971.0,
+          1626.11
+        ],
+        [
+          1940.55,
+          1601.0
+        ],
+        [
+          1924.0,
+          1585.28
+        ],
+        [
+          1894.0,
+          1549.14
+        ],
+        [
+          1879.91,
+          1528.0
+        ],
+        [
+          1863.33,
+          1496.0
+        ],
+        [
+          1853.02,
+          1464.0
+        ],
+        [
+          1849.95,
+          1450.0
+        ],
+        [
+          1848.0,
+          1447.35
+        ],
+        [
+          1813.0,
+          1442.25
+        ],
+        [
+          1790.0,
+          1437.03
+        ],
+        [
+          1754.0,
+          1425.63
+        ],
+        [
+          1735.55,
+          1418.0
+        ],
+        [
+          1720.0,
+          1409.65
+        ],
+        [
+          1702.85,
+          1399.0
+        ],
+        [
+          1681.19,
+          1382.0
+        ],
+        [
+          1672.0,
+          1381.56
+        ],
+        [
+          1612.0,
+          1387.63
+        ],
+        [
+          1559.0,
+          1396.96
+        ],
+        [
+          1502.0,
+          1411.22
+        ],
+        [
+          1448.8,
+          1430.0
+        ],
+        [
+          1400.0,
+          1451.75
+        ],
+        [
+          1360.95,
+          1474.0
+        ],
+        [
+          1324.97,
+          1498.0
+        ],
+        [
+          1306.89,
+          1512.0
+        ],
+        [
+          1268.0,
+          1547.51
+        ],
+        [
+          1235.71,
+          1583.0
+        ],
+        [
+          1214.0,
+          1611.98
+        ],
+        [
+          1192.26,
+          1650.0
+        ],
+        [
+          1170.83,
+          1700.0
+        ],
+        [
+          1160.52,
+          1732.0
+        ],
+        [
+          1151.96,
+          1765.0
+        ],
+        [
+          1142.74,
+          1816.0
+        ],
+        [
+          1136.63,
+          1868.0
+        ],
+        [
+          1134.52,
+          1908.0
+        ],
+        [
+          1135.0,
+          1933.17
+        ],
+        [
+          1136.0,
+          1934.38
+        ],
+        [
+          1139.0,
+          1933.31
+        ],
+        [
+          1164.0,
+          1910.68
+        ],
+        [
+          1201.52,
+          1884.0
+        ],
+        [
+          1244.0,
+          1860.75
+        ],
+        [
+          1272.0,
+          1848.34
+        ],
+        [
+          1316.0,
+          1832.5
+        ],
+        [
+          1351.0,
+          1821.95
+        ],
+        [
+          1398.0,
+          1810.7
+        ],
+        [
+          1437.0,
+          1803.75
+        ],
+        [
+          1487.0,
+          1797.63
+        ],
+        [
+          1540.0,
+          1794.52
+        ],
+        [
+          1623.0,
+          1795.52
+        ],
+        [
+          1685.0,
+          1801.63
+        ],
+        [
+          1706.0,
+          1804.92
+        ],
+        [
+          1745.0,
+          1811.91
+        ],
+        [
+          1791.19,
+          1823.0
+        ],
+        [
+          1837.0,
+          1837.53
+        ],
+        [
+          1876.0,
+          1852.94
+        ],
+        [
+          1913.36,
+          1871.0
+        ],
+        [
+          1932.48,
+          1882.0
+        ],
+        [
+          1959.0,
+          1899.89
+        ],
+        [
+          1984.45,
+          1920.0
+        ],
+        [
+          2007.3,
+          1943.0
+        ],
+        [
+          2026.03,
+          1968.0
+        ],
+        [
+          2038.22,
+          1990.0
+        ],
+        [
+          2047.0,
+          2013.08
+        ],
+        [
+          2052.25,
+          2040.0
+        ],
+        [
+          2052.25,
+          2064.0
+        ],
+        [
+          2047.6,
+          2089.0
+        ],
+        [
+          2037.21,
+          2117.0
+        ],
+        [
+          2026.04,
+          2136.0
+        ],
+        [
+          2007.3,
+          2161.0
+        ],
+        [
+          1988.0,
+          2181.42
+        ],
+        [
+          1966.0,
+          2199.37
+        ],
+        [
+          1947.16,
+          2213.0
+        ],
+        [
+          1907.0,
+          2236.68
+        ],
+        [
+          1863.24,
+          2257.0
+        ],
+        [
+          1801.0,
+          2278.78
+        ],
+        [
+          1781.0,
+          2284.29
+        ],
+        [
+          1716.42,
+          2298.0
+        ],
+        [
+          1655.0,
+          2306.37
+        ],
+        [
+          1591.0,
+          2310.49
+        ],
+        [
+          1551.0,
+          2310.49
+        ],
+        [
+          1507.0,
+          2308.37
+        ],
+        [
+          1456.0,
+          2303.25
+        ],
+        [
+          1416.0,
+          2297.07
+        ],
+        [
+          1360.0,
+          2285.05
+        ],
+        [
+          1323.0,
+          2274.78
+        ],
+        [
+          1296.0,
+          2265.47
+        ],
+        [
+          1259.0,
+          2250.67
+        ],
+        [
+          1234.64,
+          2239.0
+        ],
+        [
+          1185.52,
+          2210.0
+        ],
+        [
+          1168.0,
+          2197.29
+        ],
+        [
+          1136.75,
+          2169.0
+        ],
+        [
+          1119.0,
+          2148.14
+        ],
+        [
+          1106.33,
+          2129.0
+        ],
+        [
+          1097.0,
+          2110.2
+        ],
+        [
+          1087.15,
+          2080.0
+        ],
+        [
+          1084.56,
+          2059.0
+        ],
+        [
+          1085.75,
+          2032.0
+        ],
+        [
+          1091.21,
+          2010.0
+        ],
+        [
+          1099.53,
+          1988.0
+        ],
+        [
+          1098.0,
+          1985.7
+        ],
+        [
+          1085.0,
+          1980.46
+        ],
+        [
+          1077.58,
+          1974.0
+        ],
+        [
+          1072.0,
+          1965.18
+        ],
+        [
+          1069.52,
+          1954.0
+        ],
+        [
+          1069.51,
+          1902.0
+        ],
+        [
+          1071.63,
+          1862.0
+        ],
+        [
+          1074.75,
+          1829.0
+        ],
+        [
+          1082.92,
+          1777.0
+        ],
+        [
+          1097.0,
+          1717.69
+        ],
+        [
+          1110.83,
+          1675.0
+        ],
+        [
+          1119.0,
+          1653.81
+        ],
+        [
+          1131.75,
+          1626.0
+        ],
+        [
+          1146.0,
+          1598.83
+        ],
+        [
+          1160.0,
+          1576.3
+        ],
+        [
+          1184.71,
+          1543.0
+        ],
+        [
+          1228.0,
+          1496.5
+        ],
+        [
+          1266.89,
+          1461.0
+        ],
+        [
+          1289.3,
+          1444.0
+        ],
+        [
+          1338.85,
+          1411.0
+        ],
+        [
+          1380.55,
+          1389.0
+        ],
+        [
+          1444.0,
+          1362.18
+        ],
+        [
+          1486.0,
+          1348.21
+        ],
+        [
+          1506.0,
+          1342.91
+        ],
+        [
+          1575.0,
+          1327.57
+        ],
+        [
+          1606.0,
+          1322.75
+        ],
+        [
+          1651.1,
+          1318.0
+        ],
+        [
+          1653.04,
+          1316.0
+        ],
+        [
+          1653.76,
+          1306.0
+        ],
+        [
+          1658.0,
+          1288.0
+        ],
+        [
+          1667.35,
+          1268.0
+        ],
+        [
+          1679.0,
+          1251.55
+        ],
+        [
+          1704.0,
+          1228.2
+        ],
+        [
+          1724.0,
+          1214.78
+        ],
+        [
+          1755.0,
+          1199.33
+        ],
+        [
+          1773.99,
+          1192.0
+        ],
+        [
+          1810.0,
+          1182.15
+        ],
+        [
+          1849.0,
+          1175.02
+        ],
+        [
+          1856.0,
+          1150.29
+        ],
+        [
+          1869.78,
+          1120.0
+        ],
+        [
+          1884.0,
+          1098.86
+        ],
+        [
+          1902.43,
+          1077.0
+        ],
+        [
+          1903.0,
+          1074.59
+        ],
+        [
+          1902.0,
+          1073.58
+        ],
+        [
+          1876.0,
+          1069.07
+        ],
+        [
+          1847.0,
+          1062.09
+        ],
+        [
+          1805.8,
+          1048.0
+        ],
+        [
+          1757.0,
+          1024.09
+        ],
+        [
+          1701.0,
+          986.53
+        ],
+        [
+          1673.14,
+          970.0
+        ],
+        [
+          1627.0,
+          948.78
+        ],
+        [
+          1607.0,
+          940.92
+        ],
+        [
+          1558.0,
+          925.51
+        ],
+        [
+          1486.0,
+          909.76
+        ],
+        [
+          1440.0,
+          903.56
+        ],
+        [
+          1361.0,
+          898.52
+        ],
+        [
+          1262.0,
+          897.52
+        ],
+        [
+          1208.0,
+          901.63
+        ],
+        [
+          1175.0,
+          906.62
+        ],
+        [
+          1146.0,
+          913.22
+        ],
+        [
+          1112.0,
+          923.54
+        ],
+        [
+          1084.8,
+          934.0
+        ],
+        [
+          1057.0,
+          946.94
+        ],
+        [
+          1021.85,
+          967.0
+        ],
+        [
+          998.0,
+          983.07
+        ],
+        [
+          990.0,
+          985.24
+        ],
+        [
+          984.0,
+          985.44
+        ],
+        [
+          976.0,
+          983.78
+        ],
+        [
+          969.0,
+          980.74
+        ],
+        [
+          965.0,
+          980.97
+        ],
+        [
+          942.15,
+          1000.0
+        ],
+        [
+          904.0,
+          1025.1
+        ],
+        [
+          876.0,
+          1039.59
+        ],
+        [
+          844.0,
+          1053.67
+        ],
+        [
+          787.0,
+          1074.16
+        ],
+        [
+          738.0,
+          1087.09
+        ],
+        [
+          699.42,
+          1095.0
+        ],
+        [
+          658.0,
+          1101.37
+        ],
+        [
+          575.0,
+          1108.48
+        ],
+        [
+          511.0,
+          1108.48
+        ],
+        [
+          458.0,
+          1105.44
+        ],
+        [
+          406.0,
+          1099.25
+        ],
+        [
+          377.0,
+          1094.25
+        ],
+        [
+          337.8,
+          1086.0
+        ],
+        [
+          281.0,
+          1070.48
+        ],
+        [
+          254.0,
+          1061.09
+        ],
+        [
+          208.0,
+          1041.59
+        ],
+        [
+          171.0,
+          1022.1
+        ],
+        [
+          141.0,
+          1002.11
+        ],
+        [
+          115.55,
+          982.0
+        ],
+        [
+          89.0,
+          954.35
+        ],
+        [
+          73.0,
+          932.48
+        ],
+        [
+          62.0,
+          911.22
+        ],
+        [
+          53.64,
+          888.0
+        ],
+        [
+          49.51,
+          864.0
+        ],
+        [
+          49.63,
+          840.0
+        ],
+        [
+          53.99,
+          818.0
+        ],
+        [
+          59.37,
+          802.0
+        ],
+        [
+          72.0,
+          776.51
+        ],
+        [
+          84.0,
+          758.86
+        ],
+        [
+          111.0,
+          729.52
+        ],
+        [
+          130.87,
+          713.0
+        ],
+        [
+          154.0,
+          696.32
+        ],
+        [
+          191.88,
+          674.0
+        ],
+        [
+          232.78,
+          655.0
+        ],
+        [
+          254.0,
+          646.91
+        ],
+        [
+          290.0,
+          634.52
+        ],
+        [
+          327.81,
+          624.0
+        ],
+        [
+          385.58,
+          612.0
+        ],
+        [
+          425.0,
+          605.92
+        ],
+        [
+          499.0,
+          599.56
+        ],
+        [
+          534.0,
+          598.5
+        ],
+        [
+          585.0,
+          599.52
+        ],
+        [
+          669.0,
+          607.75
+        ],
+        [
+          690.0,
+          610.93
+        ],
+        [
+          756.0,
+          624.95
+        ],
+        [
+          819.0,
+          643.83
+        ],
+        [
+          882.0,
+          670.81
+        ],
+        [
+          928.72,
+          698.0
+        ],
+        [
+          958.0,
+          720.69
+        ],
+        [
+          980.0,
+          740.72
+        ],
+        [
+          996.35,
+          760.0
+        ],
+        [
+          1014.22,
+          788.0
+        ],
+        [
+          1022.0,
+          804.99
+        ],
+        [
+          1029.24,
+          831.0
+        ],
+        [
+          1030.49,
+          862.0
+        ],
+        [
+          1027.82,
+          887.0
+        ],
+        [
+          1032.09,
+          887.0
+        ],
+        [
+          1058.17,
+          875.0
+        ],
+        [
+          1062.63,
+          871.0
+        ],
+        [
+          1068.66,
+          853.0
+        ],
+        [
+          1072.35,
+          839.0
+        ],
+        [
+          1073.37,
+          828.0
+        ],
+        [
+          1072.25,
+          809.0
+        ],
+        [
+          1066.28,
+          785.0
+        ],
+        [
+          1055.59,
+          760.0
+        ],
+        [
+          1042.03,
+          737.0
+        ],
+        [
+          1025.09,
+          712.0
+        ],
+        [
+          977.92,
+          650.0
+        ],
+        [
+          953.0,
+          614.7
+        ],
+        [
+          936.33,
+          587.0
+        ],
+        [
+          927.81,
+          570.0
+        ],
+        [
+          914.99,
+          537.0
+        ],
+        [
+          909.73,
+          516.0
+        ],
+        [
+          905.63,
+          482.0
+        ],
+        [
+          905.52,
+          452.0
+        ],
+        [
+          911.4,
+          414.0
+        ],
+        [
+          914.99,
+          401.0
+        ],
+        [
+          928.0,
+          366.66
+        ],
+        [
+          947.0,
+          333.3
+        ],
+        [
+          956.0,
+          320.61
+        ],
+        [
+          980.59,
+          291.0
+        ],
+        [
+          1002.0,
+          270.7
+        ],
+        [
+          1019.0,
+          257.92
+        ],
+        [
+          1085.0,
+          257.52
+        ],
+        [
+          1089.37,
+          259.0
+        ],
+        [
+          1090.0,
+          261.57
+        ],
+        [
+          1088.17,
+          268.0
+        ],
+        [
+          1084.29,
+          274.0
+        ],
+        [
+          1043.0,
+          304.03
+        ],
+        [
+          1023.0,
+          322.84
+        ],
+        [
+          994.8,
+          356.0
+        ],
+        [
+          981.0,
+          376.88
+        ],
+        [
+          969.72,
+          403.0
+        ],
+        [
+          961.91,
+          429.0
+        ],
+        [
+          957.56,
+          459.0
+        ],
+        [
+          957.63,
+          477.0
+        ],
+        [
+          960.63,
+          504.0
+        ],
+        [
+          965.0,
+          521.82
+        ],
+        [
+          974.94,
+          548.0
+        ],
+        [
+          983.33,
+          565.0
+        ],
+        [
+          994.0,
+          582.7
+        ],
+        [
+          1018.92,
+          618.0
+        ],
+        [
+          1074.49,
+          692.0
+        ],
+        [
+          1087.09,
+          711.0
+        ],
+        [
+          1102.66,
+          738.0
+        ],
+        [
+          1108.22,
+          750.0
+        ],
+        [
+          1116.16,
+          770.0
+        ],
+        [
+          1123.25,
+          797.0
+        ],
+        [
+          1125.49,
+          819.0
+        ],
+        [
+          1124.51,
+          848.0
+        ],
+        [
+          1126.0,
+          850.54
+        ],
+        [
+          1162.0,
+          842.93
+        ],
+        [
+          1204.0,
+          836.63
+        ],
+        [
+          1260.0,
+          832.5
+        ],
+        [
+          1363.0,
+          833.51
+        ],
+        [
+          1420.0,
+          836.56
+        ],
+        [
+          1467.0,
+          841.62
+        ],
+        [
+          1519.0,
+          849.93
+        ],
+        [
+          1571.0,
+          861.64
+        ],
+        [
+          1600.0,
+          870.51
+        ],
+        [
+          1632.0,
+          880.92
+        ],
+        [
+          1674.0,
+          898.35
+        ],
+        [
+          1702.36,
+          912.0
+        ],
+        [
+          1739.0,
+          933.9
+        ],
+        [
+          1774.0,
+          958.49
+        ],
+        [
+          1792.59,
+          970.0
+        ],
+        [
+          1842.0,
+          992.46
+        ],
+        [
+          1863.0,
+          999.05
+        ],
+        [
+          1894.0,
+          1006.26
+        ],
+        [
+          1934.0,
+          1010.37
+        ],
+        [
+          1963.0,
+          1011.48
+        ],
+        [
+          2009.0,
+          1009.24
+        ],
+        [
+          2038.0,
+          1001.0
+        ],
+        [
+          2041.11,
+          998.0
+        ],
+        [
+          2041.49,
+          922.0
+        ],
+        [
+          2040.46,
+          917.0
+        ],
+        [
+          2038.0,
+          915.69
+        ],
+        [
+          2001.0,
+          912.03
+        ],
+        [
+          1973.0,
+          904.55
+        ],
+        [
+          1955.0,
+          894.14
+        ],
+        [
+          1947.81,
+          884.0
+        ],
+        [
+          1945.56,
+          876.0
+        ],
+        [
+          1945.81,
+          864.0
+        ],
+        [
+          1948.0,
+          858.63
+        ],
+        [
+          1953.55,
+          852.0
+        ],
+        [
+          1961.37,
+          846.0
+        ],
+        [
+          1973.0,
+          839.95
+        ],
+        [
+          1990.0,
+          834.21
+        ],
+        [
+          2030.0,
+          824.93
+        ],
+        [
+          2071.0,
+          819.51
+        ],
+        [
+          3039.0,
+          819.63
+        ],
+        [
+          3091.0,
+          825.93
+        ],
+        [
+          3125.0,
+          835.92
+        ],
+        [
+          3138.1,
+          842.0
+        ],
+        [
+          3146.45,
+          848.0
+        ],
+        [
+          3155.01,
+          857.0
+        ],
+        [
+          3159.32,
+          867.0
+        ],
+        [
+          3158.25,
+          876.0
+        ],
+        [
+          3156.0,
+          881.63
+        ],
+        [
+          3147.0,
+          892.5
+        ],
+        [
+          3139.0,
+          898.59
+        ],
+        [
+          3127.0,
+          904.08
+        ],
+        [
+          3114.13,
+          908.0
+        ],
+        [
+          3098.0,
+          911.25
+        ],
+        [
+          3072.0,
+          913.51
+        ],
+        [
+          3068.0,
+          915.91
+        ],
+        [
+          3067.52,
+          995.0
+        ],
+        [
+          3069.0,
+          999.79
+        ],
+        [
+          3092.69,
+          1006.0
+        ],
+        [
+          3127.0,
+          1011.37
+        ],
+        [
+          3150.0,
+          1012.5
+        ],
+        [
+          3175.0,
+          1011.37
+        ],
+        [
+          3194.0,
+          1008.29
+        ],
+        [
+          3222.49,
+          1001.0
+        ],
+        [
+          3246.85,
+          991.0
+        ],
+        [
+          3264.0,
+          982.42
+        ],
+        [
+          3308.03,
+          955.0
+        ],
+        [
+          3381.0,
+          903.53
+        ],
+        [
+          3396.0,
+          894.78
+        ],
+        [
+          3437.55,
+          874.0
+        ],
+        [
+          3487.7,
+          856.0
+        ],
+        [
+          3537.69,
+          844.0
+        ],
+        [
+          3602.0,
+          834.56
+        ],
+        [
+          3643.0,
+          831.56
+        ],
+        [
+          3682.0,
+          830.5
+        ],
+        [
+          3761.0,
+          831.52
+        ],
+        [
+          3852.0,
+          836.48
+        ],
+        [
+          3917.0,
+          837.56
+        ],
+        [
+          3964.0,
+          840.56
+        ],
+        [
+          3983.0,
+          843.37
+        ],
+        [
+          4001.0,
+          843.89
+        ],
+        [
+          4002.38,
+          841.0
+        ],
+        [
+          4002.75,
+          825.0
+        ],
+        [
+          4007.7,
+          800.0
+        ],
+        [
+          4015.91,
+          774.0
+        ],
+        [
+          4028.75,
+          747.0
+        ],
+        [
+          4039.33,
+          728.0
+        ],
+        [
+          4082.65,
+          659.0
+        ],
+        [
+          4108.21,
+          611.0
+        ],
+        [
+          4123.98,
+          570.0
+        ],
+        [
+          4135.0,
+          527.83
+        ],
+        [
+          4139.44,
+          492.0
+        ],
+        [
+          4140.5,
+          467.0
+        ],
+        [
+          4139.37,
+          442.0
+        ],
+        [
+          4135.0,
+          408.16
+        ],
+        [
+          4127.33,
+          376.0
+        ],
+        [
+          4114.46,
+          337.0
+        ],
+        [
+          4101.67,
+          306.0
+        ],
+        [
+          4081.83,
+          268.0
+        ],
+        [
+          4080.0,
+          261.57
+        ],
+        [
+          4080.63,
+          259.0
+        ],
+        [
+          4085.0,
+          257.52
+        ],
+        [
+          4134.0,
+          258.02
+        ],
+        [
+          4137.14,
+          261.0
+        ],
+        [
+          4148.66,
+          284.0
+        ],
+        [
+          4169.0,
+          333.99
+        ],
+        [
+          4179.36,
+          369.0
+        ],
+        [
+          4187.08,
+          403.0
+        ],
+        [
+          4191.37,
+          437.0
+        ],
+        [
+          4192.5,
+          460.0
+        ],
+        [
+          4191.37,
+          499.0
+        ],
+        [
+          4187.23,
+          535.0
+        ],
+        [
+          4179.36,
+          567.0
+        ],
+        [
+          4170.49,
+          596.0
+        ],
+        [
+          4154.19,
+          636.0
+        ],
+        [
+          4134.09,
+          674.0
+        ],
+        [
+          4077.9,
+          765.0
+        ],
+        [
+          4064.0,
+          793.89
+        ],
+        [
+          4054.92,
+          832.0
+        ],
+        [
+          4055.0,
+          841.42
+        ],
+        [
+          4057.42,
+          853.0
+        ],
+        [
+          4060.0,
+          856.35
+        ],
+        [
+          4124.0,
+          876.92
+        ],
+        [
+          4161.0,
+          893.78
+        ],
+        [
+          4190.16,
+          910.0
+        ],
+        [
+          4219.0,
+          929.2
+        ],
+        [
+          4253.0,
+          957.58
+        ],
+        [
+          4278.0,
+          982.52
+        ],
+        [
+          4281.07,
+          987.0
+        ],
+        [
+          4281.5,
+          1045.0
+        ],
+        [
+          4280.0,
+          1051.04
+        ],
+        [
+          4274.0,
+          1053.24
+        ],
+        [
+          4266.0,
+          1053.24
+        ],
+        [
+          4258.0,
+          1051.07
+        ],
+        [
+          4252.0,
+          1047.79
+        ],
+        [
+          4212.0,
+          1007.52
+        ],
+        [
+          4188.15,
+          987.0
+        ],
+        [
+          4156.15,
+          965.0
+        ],
+        [
+          4132.0,
+          951.78
+        ],
+        [
+          4111.2,
+          942.0
+        ],
+        [
+          4085.0,
+          932.14
+        ],
+        [
+          4081.0,
+          932.7
+        ],
+        [
+          4069.0,
+          938.07
+        ],
+        [
+          4063.0,
+          938.44
+        ],
+        [
+          4056.0,
+          937.0
+        ],
+        [
+          4047.65,
+          932.0
+        ],
+        [
+          4035.0,
+          918.68
+        ],
+        [
+          4031.0,
+          916.64
+        ],
+        [
+          3987.0,
+          908.63
+        ],
+        [
+          3934.0,
+          903.63
+        ],
+        [
+          3846.0,
+          901.44
+        ],
+        [
+          3757.0,
+          896.56
+        ],
+        [
+          3684.0,
+          895.51
+        ],
+        [
+          3649.0,
+          896.52
+        ],
+        [
+          3606.0,
+          899.63
+        ],
+        [
+          3557.0,
+          906.74
+        ],
+        [
+          3503.85,
+          919.0
+        ],
+        [
+          3478.0,
+          927.92
+        ],
+        [
+          3461.0,
+          934.75
+        ],
+        [
+          3412.85,
+          960.0
+        ],
+        [
+          3343.7,
+          1009.0
+        ],
+        [
+          3290.36,
+          1042.0
+        ],
+        [
+          3273.0,
+          1050.65
+        ],
+        [
+          3247.48,
+          1061.0
+        ],
+        [
+          3210.0,
+          1071.36
+        ],
+        [
+          3193.0,
+          1074.48
+        ],
+        [
+          3189.83,
+          1077.0
+        ],
+        [
+          3209.0,
+          1101.52
+        ],
+        [
+          3219.0,
+          1117.51
+        ],
+        [
+          3229.82,
+          1141.0
+        ],
+        [
+          3235.05,
+          1157.0
+        ],
+        [
+          3237.96,
+          1173.0
+        ],
+        [
+          3240.0,
+          1176.57
+        ],
+        [
+          3262.0,
+          1180.51
+        ],
+        [
+          3314.0,
+          1196.91
+        ],
+        [
+          3338.0,
+          1208.33
+        ],
+        [
+          3365.0,
+          1225.89
+        ],
+        [
+          3383.49,
+          1241.0
+        ],
+        [
+          3405.0,
+          1265.99
+        ],
+        [
+          3416.0,
+          1288.0
+        ],
+        [
+          3420.95,
+          1314.0
+        ],
+        [
+          3422.86,
+          1316.0
+        ],
+        [
+          3516.0,
+          1328.73
+        ],
+        [
+          3568.0,
+          1340.91
+        ],
+        [
+          3625.47,
+          1359.0
+        ],
+        [
+          3659.0,
+          1371.92
+        ],
+        [
+          3696.0,
+          1388.35
+        ],
+        [
+          3725.0,
+          1403.26
+        ],
+        [
+          3762.15,
+          1424.0
+        ],
+        [
+          3795.15,
+          1445.0
+        ],
+        [
+          3841.0,
+          1477.68
+        ],
+        [
+          3902.0,
+          1528.58
+        ],
+        [
+          3937.0,
+          1561.52
+        ],
+        [
+          3982.0,
+          1606.55
+        ],
+        [
+          4018.42,
+          1646.0
+        ],
+        [
+          4052.3,
+          1686.0
+        ],
+        [
+          4073.0,
+          1711.88
+        ],
+        [
+          4104.0,
+          1754.3
+        ],
+        [
+          4129.1,
+          1793.0
+        ],
+        [
+          4141.67,
+          1815.0
+        ],
+        [
+          4161.25,
+          1851.0
+        ],
+        [
+          4180.0,
+          1890.8
+        ],
+        [
+          4194.82,
+          1928.0
+        ],
+        [
+          4209.85,
+          1975.0
+        ],
+        [
+          4210.37,
+          1984.0
+        ],
+        [
+          4207.1,
+          1997.0
+        ],
+        [
+          4213.31,
+          2021.0
+        ],
+        [
+          4215.44,
+          2039.0
+        ],
+        [
+          4215.44,
+          2059.0
+        ],
+        [
+          4212.85,
+          2080.0
+        ],
+        [
+          4206.08,
+          2102.0
+        ],
+        [
+          4195.09,
+          2125.0
+        ],
+        [
+          4170.25,
+          2160.0
+        ],
+        [
+          4147.45,
+          2183.0
+        ],
+        [
+          4134.11,
+          2194.0
+        ],
+        [
+          4112.25,
+          2210.0
+        ],
+        [
+          4085.17,
+          2227.0
+        ],
+        [
+          4039.0,
+          2250.67
+        ],
+        [
+          3982.49,
+          2272.0
+        ],
+        [
+          3925.0,
+          2288.09
+        ],
+        [
+          3877.0,
+          2298.08
+        ],
+        [
+          3856.0,
+          2301.25
+        ],
+        [
+          3806.0,
+          2307.37
+        ],
+        [
+          3774.0,
+          2309.44
+        ],
+        [
+          3709.0,
+          2310.44
+        ],
+        [
+          3667.0,
+          2308.37
+        ],
+        [
+          3616.0,
+          2303.25
+        ],
+        [
+          3576.0,
+          2297.24
+        ],
+        [
+          3546.0,
+          2291.09
+        ],
+        [
+          3490.81,
+          2277.0
+        ],
+        [
+          3431.0,
+          2256.08
+        ],
+        [
+          3385.0,
+          2234.22
+        ],
+        [
+          3357.0,
+          2218.1
+        ],
+        [
+          3332.0,
+          2201.11
+        ],
+        [
+          3304.0,
+          2177.42
+        ],
+        [
+          3284.7,
+          2157.0
+        ],
+        [
+          3268.2,
+          2135.0
+        ],
+        [
+          3258.0,
+          2117.49
+        ],
+        [
+          3249.0,
+          2096.28
+        ],
+        [
+          3241.75,
+          2064.0
+        ],
+        [
+          3241.51,
+          2038.0
+        ],
+        [
+          3244.93,
+          2017.0
+        ],
+        [
+          3250.0,
+          1998.81
+        ],
+        [
+          3259.33,
+          1978.0
+        ],
+        [
+          3275.91,
+          1952.0
+        ],
+        [
+          3294.0,
+          1930.72
+        ],
+        [
+          3313.65,
+          1912.0
+        ],
+        [
+          3336.0,
+          1894.39
+        ],
+        [
+          3357.0,
+          1879.96
+        ],
+        [
+          3384.0,
+          1864.33
+        ],
+        [
+          3414.86,
+          1849.0
+        ],
+        [
+          3446.0,
+          1836.53
+        ],
+        [
+          3487.51,
+          1822.0
+        ],
+        [
+          3509.0,
+          1815.95
+        ],
+        [
+          3546.0,
+          1806.91
+        ],
+        [
+          3597.0,
+          1797.63
+        ],
+        [
+          3647.0,
+          1791.63
+        ],
+        [
+          3688.0,
+          1788.56
+        ],
+        [
+          3731.0,
+          1787.51
+        ],
+        [
+          3785.0,
+          1789.63
+        ],
+        [
+          3847.0,
+          1795.76
+        ],
+        [
+          3866.0,
+          1798.75
+        ],
+        [
+          3925.0,
+          1809.95
+        ],
+        [
+          3962.19,
+          1820.0
+        ],
+        [
+          3996.0,
+          1830.54
+        ],
+        [
+          4030.22,
+          1844.0
+        ],
+        [
+          4074.0,
+          1864.75
+        ],
+        [
+          4096.73,
+          1878.0
+        ],
+        [
+          4099.08,
+          1879.0
+        ],
+        [
+          4101.24,
+          1878.0
+        ],
+        [
+          4075.0,
+          1828.62
+        ],
+        [
+          4050.0,
+          1789.97
+        ],
+        [
+          4019.32,
+          1748.0
+        ],
+        [
+          3969.42,
+          1688.0
+        ],
+        [
+          3923.0,
+          1638.51
+        ],
+        [
+          3860.0,
+          1577.58
+        ],
+        [
+          3814.4,
+          1539.0
+        ],
+        [
+          3779.0,
+          1512.65
+        ],
+        [
+          3729.05,
+          1480.0
+        ],
+        [
+          3697.41,
+          1462.0
+        ],
+        [
+          3669.85,
+          1448.0
+        ],
+        [
+          3635.0,
+          1432.34
+        ],
+        [
+          3600.47,
+          1419.0
+        ],
+        [
+          3553.0,
+          1404.22
+        ],
+        [
+          3505.0,
+          1392.75
+        ],
+        [
+          3444.0,
+          1383.75
+        ],
+        [
+          3401.0,
+          1380.93
+        ],
+        [
+          3387.0,
+          1394.3
+        ],
+        [
+          3375.72,
+          1403.0
+        ],
+        [
+          3362.38,
+          1412.0
+        ],
+        [
+          3342.0,
+          1421.66
+        ],
+        [
+          3315.0,
+          1432.02
+        ],
+        [
+          3296.0,
+          1437.49
+        ],
+        [
+          3246.53,
+          1448.0
+        ],
+        [
+          3240.6,
+          1476.0
+        ],
+        [
+          3231.62,
+          1503.0
+        ],
+        [
+          3217.0,
+          1530.39
+        ],
+        [
+          3203.35,
+          1551.0
+        ],
+        [
+          3181.42,
+          1577.0
+        ],
+        [
+          3162.0,
+          1595.42
+        ],
+        [
+          3142.13,
+          1612.0
+        ],
+        [
+          3113.05,
+          1633.0
+        ],
+        [
+          3066.0,
+          1661.22
+        ],
+        [
+          3015.0,
+          1686.2
+        ],
+        [
+          2945.05,
+          1713.0
+        ],
+        [
+          2917.0,
+          1722.09
+        ],
+        [
+          2849.0,
+          1740.67
+        ],
+        [
+          2845.35,
+          1743.0
+        ],
+        [
+          2844.5,
+          1750.0
+        ],
+        [
+          2845.0,
+          1895.97
+        ],
+        [
+          2848.85,
+          1900.0
+        ],
+        [
+          2899.15,
+          1933.0
+        ],
+        [
+          2929.0,
+          1955.7
+        ],
+        [
+          2944.0,
+          1968.72
+        ],
+        [
+          2971.27,
+          1999.0
+        ],
+        [
+          2991.0,
+          2029.83
+        ],
+        [
+          2999.08,
+          2047.0
+        ],
+        [
+          3007.05,
+          2073.0
+        ],
+        [
+          3012.48,
+          2108.0
+        ],
+        [
+          3013.31,
+          2133.0
+        ],
+        [
+          3011.03,
+          2159.0
+        ],
+        [
+          3005.0,
+          2181.0
+        ],
+        [
+          3000.0,
+          2193.2
+        ],
+        [
+          2987.11,
+          2215.0
+        ],
+        [
+          2978.42,
+          2226.0
+        ],
+        [
+          2965.28,
+          2239.0
+        ],
+        [
+          2955.0,
+          2248.11
+        ],
+        [
+          2935.0,
+          2262.03
+        ],
+        [
+          2899.45,
+          2281.0
+        ],
+        [
+          2875.0,
+          2290.0
+        ],
+        [
+          2872.35,
+          2292.0
+        ],
+        [
+          2871.44,
+          2315.0
+        ],
+        [
+          2868.56,
+          2324.0
+        ],
+        [
+          2868.5,
+          2398.0
+        ],
+        [
+          2868.5,
+          2399.0
+        ]
+      ],
+      "width": 11,
+      "repeat_length": 122
+    }
+  ],
+  "ground": {
+    "lawn": "ground/lawn_tile.png",
+    "paving": "ground/paving_tile.png",
+    "paving_mask": "ground/paving_mask.png",
+    "beds_mask": "ground/beds_mask.png",
+    "garden_mask": "ground/garden_mask.png",
+    "kerb_strip": "ground/kerb_strip.png",
+    "kerb_layer": "ground/kerb_layer.png",
+    "tile_size": [
+      512,
+      512
+    ],
+    "tile_origin": [
+      0,
+      0
+    ]
+  },
+  "coordinates": "Top-left origin, +x right, +y down. Sprite coordinates are bottom-center including half-pixel centers for odd widths. Subtract half native width and full height to obtain the integer top-left. All assembly is 1:1 with integer blits.",
+  "render": "Tile the lawn at origin, cover with tiled paving using its binary mask, then set ground alpha to garden_mask. Composite kerb_layer. Sort bed images and non-bed placements together by ascending order, stable for ties. Draw each bed once at its top-left. Use straight-alpha RGBA source-over in sRGB; no texture filtering or resizing. Optional clip_rect is [left,top,width,height] in the flipped sprite before drawing; keep its original anchor.",
+  "editable_beds": "Alternatively render each bed as a transparent group from the placements carrying its bed index in ascending order, then composite that group in place of the corresponding whole bed. All plant clumps are present in placements.",
+  "character_layers": "Each tall PNG has the same size and top-left as its whole bed. For a back layer, copy the whole bed and clear RGBA wherever its tall PNG has alpha > 0. Draw that back layer, then the character, then the tall PNG. The tall pixels are the visible crowns and flowering spikes. With no character this rebuilds the whole bed bit for bit.",
+  "kerb_rendering": "The provided transparent kerb_layer is the exact native rasterization of the supplied textured centerlines (width/repeat_length in HD pixels). Use either the baked kerb or your engine stroke, once.",
+  "optional_sprites": [
+    "hydrangea_pink",
+    "rose_bush_red",
+    "topiary_cone"
+  ],
+  "notes": "Red climbing roses and the flanking flower pots are part of each arbor artwork. The pavilion includes its steps. The fixed Hand emblems are stone/enamel reliefs. The upper central arch is open. Exterior of the stepped garden enclosure is transparent."
+}
