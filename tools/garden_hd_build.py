@@ -26,13 +26,16 @@ K = 0.5                                     # world px per HD px
 STRUCT = {'pavilion', 'wall_straight', 'wall_side', 'pier_plain', 'pier_shield', 'pier_shield_small', 'urn_flowers',
           'fountain', 'arbor_red_roses', 'arbor_wisteria', 'arbor_white_roses', 'bench', 'table_with_cloth',
           'topiary_cone', 'gate_left_leaf', 'chair_blue', 'boxwood_ball'}
-FRINGE = STRUCT - {'chair_blue', 'boxwood_ball'}        # the approved fringe set
+FRINGE = STRUCT - {'chair_blue', 'boxwood_ball', 'bench'}   # the pavilion benches stand on stone, no grass
+MOVE = {'bench': 38}                     # HD px south: the pavilion benches sit forward on the floor        # the approved fringe set
 SOLID = {'wall_straight': 7, 'wall_side': 0, 'pier_plain': 8, 'pier_shield': 14, 'pier_shield_small': 8,
          'urn_flowers': 9, 'table_with_cloth': 20, 'topiary_cone': 7, 'boxwood_ball': 8}
 
 
 def render():
     L = json.load(open(os.path.join(SRC, 'layout.json'))); W, H = L['source_image_size']; G = L['ground']
+    for q in L['placements']:
+        q['y'] += MOVE.get(q['sprite'], 0)
     lawn = np.asarray(Image.open(os.path.join(SRC, G['lawn'])).convert('RGBA'))
     pav = np.asarray(Image.open(os.path.join(SRC, G['paving'])).convert('RGBA'))
     g = np.tile(lawn, (H // 512 + 1, W // 512 + 1, 1))[:H, :W].copy()

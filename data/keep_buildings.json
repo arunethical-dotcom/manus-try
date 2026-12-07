@@ -8163,13 +8163,13 @@
   "image": "res://art/game/keep/garden/bench.png",
   "pos": [
    7407.0,
-   1581.0
+   1600.0
   ],
   "size": [
    89.0,
    55.5
   ],
-  "z_line": 1636.5,
+  "z_line": 1655.5,
   "collision": []
  },
  "hg_124": {
@@ -8177,13 +8177,13 @@
   "image": "res://art/game/keep/garden/bench.png",
   "pos": [
    7738.0,
-   1581.0
+   1600.0
   ],
   "size": [
    89.0,
    55.5
   ],
-  "z_line": 1636.5,
+  "z_line": 1655.5,
   "collision": []
  },
  "hg_125": {
@@ -13380,62 +13380,6 @@
   "name": "Hand's Garden",
   "image": "res://art/game/keep/garden/fringe_136.png",
   "pos": [
-   7404.5,
-   1598.0
-  ],
-  "size": [
-   48.5,
-   30.0
-  ],
-  "z_line": 1622.0,
-  "collision": []
- },
- "hg_fringe_137": {
-  "name": "Hand's Garden",
-  "image": "res://art/game/keep/garden/fringe_137.png",
-  "pos": [
-   7448.5,
-   1598.0
-  ],
-  "size": [
-   50.0,
-   30.0
-  ],
-  "z_line": 1622.0,
-  "collision": []
- },
- "hg_fringe_138": {
-  "name": "Hand's Garden",
-  "image": "res://art/game/keep/garden/fringe_138.png",
-  "pos": [
-   7735.5,
-   1598.0
-  ],
-  "size": [
-   48.5,
-   30.0
-  ],
-  "z_line": 1622.0,
-  "collision": []
- },
- "hg_fringe_139": {
-  "name": "Hand's Garden",
-  "image": "res://art/game/keep/garden/fringe_139.png",
-  "pos": [
-   7779.5,
-   1598.0
-  ],
-  "size": [
-   50.0,
-   30.0
-  ],
-  "z_line": 1622.0,
-  "collision": []
- },
- "hg_fringe_140": {
-  "name": "Hand's Garden",
-  "image": "res://art/game/keep/garden/fringe_140.png",
-  "pos": [
    7244.5,
    1611.0
   ],
@@ -13446,9 +13390,9 @@
   "z_line": 1635.0,
   "collision": []
  },
- "hg_fringe_141": {
+ "hg_fringe_137": {
   "name": "Hand's Garden",
-  "image": "res://art/game/keep/garden/fringe_141.png",
+  "image": "res://art/game/keep/garden/fringe_137.png",
   "pos": [
    7248.5,
    1613.0
@@ -13460,9 +13404,9 @@
   "z_line": 1637.0,
   "collision": []
  },
- "hg_fringe_142": {
+ "hg_fringe_138": {
   "name": "Hand's Garden",
-  "image": "res://art/game/keep/garden/fringe_142.png",
+  "image": "res://art/game/keep/garden/fringe_138.png",
   "pos": [
    7921.5,
    1611.0
@@ -13474,9 +13418,9 @@
   "z_line": 1635.0,
   "collision": []
  },
- "hg_fringe_143": {
+ "hg_fringe_139": {
   "name": "Hand's Garden",
-  "image": "res://art/game/keep/garden/fringe_143.png",
+  "image": "res://art/game/keep/garden/fringe_139.png",
   "pos": [
    7925.5,
    1613.0
