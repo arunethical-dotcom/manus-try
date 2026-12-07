@@ -285,6 +285,10 @@ data['waiting_gallery'] = {'name': 'Waiting gallery', 'image': 'res://art/game/k
 from build_sisters_apartment import build as build_apartment
 data['sisters_apartment'] = build_apartment()
 data['great_hall'] = {'name': 'Great Hall', 'image': 'res://art/game/keep/great_hall.webp', 'pos': [6150, 3488], 'size': [1100, 722], 'z_line': 4190, 'collision': [[[6155, 4080], [7245, 4080], [7245, 4190], [6155, 4190]]]}
+# the Hand's Garden (user's HD parts): floor chunks first (under everything), its y-sorted pieces last
+import garden_hd_build
+_g = garden_hd_build.build()
+data = {**{k: v for k, v in _g.items() if k.startswith('hg_floor')}, **data, **{k: v for k, v in _g.items() if not k.startswith('hg_floor')}}
 json.dump(data, open(os.path.join(ROOT, 'data/keep_buildings.json'), 'w'), indent=1)
 import hires_buildings; hires_buildings.run()      # full-quality art (up to 2x the world size) for every building
 # (after a rebuild, refresh art/game/keep/_clean from these new sprites, then run tools/base_grass.py)

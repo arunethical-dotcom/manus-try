@@ -136,7 +136,7 @@ def run():
     B = json.load(open(os.path.join(ROOT, 'data/keep_buildings.json')))
     tot = 0; layers = []
     for i, (k, b) in enumerate(B.items()):
-        if b.get('floor'): continue
+        if b.get('floor') or k.startswith('hg_'): continue   # the garden carries its own fringe
         p = os.path.join(ROOT, b['image'].replace('res://', ''))
         # inside the Service Court yard the ground is the cobble floor sprite: no grass there
         inner = k.startswith('sc_') and k not in ('sc_south_gate', 'sc_post_0', 'sc_post_1', 'sc_west_wall', 'sc_east_wall', 'sc_north_wall', 'sc_npost_0', 'sc_npost_1')
