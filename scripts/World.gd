@@ -688,8 +688,13 @@ func _capture(mm) -> void:
 	if args.has("hideplayer"):
 		player.get_node("Sprite").visible = false
 		player.get_node("Shadow").visible = false
+	if args.has("walk"):                           # --walk=up|down|left|right: hold that direction for all frames
+		Input.action_press("move_" + str(args["walk"]))
 	for i in int(args.get("frames", "8")):
+		await get_tree().physics_frame
 		await get_tree().process_frame
+	if args.has("walk"):
+		print("WALKED_TO ", player.position)
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(str(args.get("out", "/tmp/cap.png")))
@@ -749,6 +754,18 @@ func _test() -> void:
 	var acc: Array = L["access"]
 	for i in acc.size():
 		places["ground: access point %d (%s gate tower)" % [i, acc[i]["gate"]]] = Vector2(acc[i]["ground"][0], acc[i]["ground"][1])
+	# every path end (building doors, yards) and the garden must be reachable too
+	if FileAccess.file_exists("res://data/paths.json"):
+		for P in JSON.parse_string(FileAccess.get_file_as_string("res://data/paths.json")):
+			var pts: Array = P["points"]
+			places["path end: %s" % P["name"]] = Vector2(pts[-1][0], pts[-1][1])
+			places["path start: %s" % P["name"]] = Vector2(pts[0][0], pts[0][1])
+	places["garden: gate"] = Vector2(7620, 2530)
+	places["garden: fountain front"] = Vector2(7616, 2180)
+	places["garden: pavilion terrace"] = Vector2(7616, 1650)
+	places["garden: red-rose arbor table"] = Vector2(6480, 1800)
+	places["garden: wisteria arbor"] = Vector2(7110, 2440)
+	places["garden: white-rose arbor"] = Vector2(8100, 2440)
 	for k in places:
 		var d := _near(seen, start, places[k])
 		var ok := d < 40.0
@@ -850,7 +867,15 @@ func _keep_exterior() -> void:
 	if not FileAccess.file_exists("res://data/keep_buildings.json"):
 		return
 	var B: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/keep_buildings.json"))
+	# ground pieces (floor) first, so a yard floor can never be drawn over a wall or a building listed before it
+	var order: Array = []
 	for id in B:
+		if B[id].get("floor", false):
+			order.append(id)
+	for id in B:
+		if not B[id].get("floor", false):
+			order.append(id)
+	for id in order:
 		var b: Dictionary = B[id]
 		if b.has("approach"):
 			var approach: Dictionary = b["approach"]
