@@ -25,7 +25,7 @@ uniform float calm_px = 1.6;                    // stirring between gusts (game 
 uniform float gust_px = 3.2;                    // bend inside a gust front
 uniform float veer = 0.6;                       // radians the local wind can swing (~35 deg)
 uniform float sheen = 0.11; 
-uniform float gust_sheen = 0.13;               // whole-lawn brightening inside a gust front
+uniform float gust_sheen = 0.045;               // whole-lawn brightening inside a gust front
 uniform vec2 player_pos = vec2(-9999.0);
 uniform vec2 player_vel = vec2(0.0);
 uniform float player_radius = 20.0;
@@ -100,7 +100,7 @@ void fragment() {
 	}
 	// gust fronts show as lighter bands sweeping across the lawn (blades laid over show their pale side)
 	// laid-over grass shows its pale, sun-catching side; the band edges are crisp so each gust can be followed
-	float band = smoothstep(0.15, 0.45, gust) * m;
+	float band = smoothstep(0.05, 0.75, gust) * m;       // soft: a faint sheen, not painted light patches
 	col.rgb = mix(col.rgb, col.rgb * vec3(1.0 + gust_sheen, 1.0 + gust_sheen * 0.95, 1.0 + gust_sheen * 0.35), band);
 	col.rgb *= 1.0 - 0.10 * press * m;
 	COLOR = col;

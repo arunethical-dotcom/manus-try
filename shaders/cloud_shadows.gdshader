@@ -4,7 +4,7 @@ shader_type canvas_item;
 
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
 uniform sampler2D light_map : filter_linear;
-uniform float shadow_strength = 0.50;
+uniform float shadow_strength = 0.34;
 
 void fragment() {
 	float L = texture(light_map, SCREEN_UV).r * 1.2;

@@ -12,12 +12,12 @@ shader_type canvas_item;
 uniform vec2 view_origin = vec2(0.0);
 uniform vec2 view_size = vec2(960.0, 540.0);
 uniform vec2 drift = vec2(0.0);
-uniform float shadow_strength = 0.50;
-uniform float enhancement = 0.10;
-uniform float cell = 1150.0;                    // one cloud per cell at most (world px)
-uniform float presence = 0.55;                  // share of cells that hold a cloud
-uniform float size = 1.0;                       // cloud size multiplier
-uniform float edge_px = 70.0;                   // softness of the shadow outline (world px)
+uniform float shadow_strength = 0.34;
+uniform float enhancement = 0.0;               // no bright halo round a shadow (read as a painted add-on)
+uniform float cell = 5600.0;                    // one cloud per cell at most (world px) - real cumulus: ~150-250 m across
+uniform float presence = 0.50;                  // share of cells that hold a cloud
+uniform float size = 4.2;                       // cloud size multiplier (1 = the old tree-sized puffs)
+uniform float edge_px = 260.0;                  // softness of the shadow outline (world px): a wide, soft penumbra
 
 float h1(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 vec2 h2(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
@@ -72,11 +72,11 @@ float fbm(vec2 p) {
 float cover(vec2 w) {
 	vec2 x = w - drift;
 	float d = cloud_dist(x);
-	if (d > 260.0) return 0.0;
-	float billow = (fbm(x / 120.0 + vec2(TIME * 0.004, 0.0)) - 0.47) * 190.0;      // ragged, slowly changing edge
+	if (d > 260.0 * size) return 0.0;
+	float billow = (fbm(x / (120.0 * size) + vec2(TIME * 0.004, 0.0)) - 0.47) * 190.0 * size;      // ragged, slowly changing edge
 	float dens = 1.0 - smoothstep(-edge_px, edge_px, d + billow);
 	// thinner towards the rim: wisps let some sun through
-	float thick = smoothstep(0.0, 1.0, (-(d + billow)) / 160.0 + 0.5);
+	float thick = smoothstep(0.0, 1.0, (-(d + billow)) / (160.0 * size) + 0.5);
 	return clamp(dens * (0.55 + 0.45 * thick), 0.0, 1.0);
 }
 
@@ -84,7 +84,7 @@ void fragment() {
 	vec2 w = view_origin + UV * view_size;
 	float c = cover(w);
 	vec2 x = w - drift;
-	float near = 1.0 - smoothstep(0.0, 160.0, cloud_dist(x));          // sunlit ground just beside a cloud
+	float near = enhancement > 0.0 ? 1.0 - smoothstep(0.0, 160.0 * size, cloud_dist(x)) : 0.0;          // sunlit ground just beside a cloud
 	float L = 1.0 - shadow_strength * c + enhancement * near * (1.0 - c);
 	COLOR = vec4(L / 1.2, 0.0, 0.0, 1.0);          // light level, stored /1.2 so it fits 0..1
 }
