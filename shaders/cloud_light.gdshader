@@ -17,7 +17,7 @@ uniform float enhancement = 0.0;               // no bright halo round a shadow 
 uniform float cell = 5600.0;                    // one cloud per cell at most (world px) - real cumulus: ~150-250 m across
 uniform float presence = 0.50;                  // share of cells that hold a cloud
 uniform float size = 4.2;                       // cloud size multiplier (1 = the old tree-sized puffs)
-uniform float edge_px = 260.0;                  // softness of the shadow outline (world px): a wide, soft penumbra
+uniform float edge_px = 90.0;                   // softness of the shadow outline (world px): a wide, soft penumbra
 
 float h1(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 vec2 h2(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
@@ -73,7 +73,9 @@ float cover(vec2 w) {
 	vec2 x = w - drift;
 	float d = cloud_dist(x);
 	if (d > 260.0 * size) return 0.0;
-	float billow = (fbm(x / (120.0 * size) + vec2(TIME * 0.004, 0.0)) - 0.47) * 190.0 * size;      // ragged, slowly changing edge
+	// real cumulus outline: big lobes, then smaller and smaller bites (fractal), so the edge is lumpy and frayed
+	float billow = (fbm(x / (110.0 * size) + vec2(TIME * 0.004, 0.0)) - 0.47) * 230.0 * size
+	             + (fbm(x / 70.0 + 9.0) - 0.47) * 120.0 + (fbm(x / 22.0 + 3.0) - 0.47) * 40.0;      // ragged, slowly changing edge
 	float dens = 1.0 - smoothstep(-edge_px, edge_px, d + billow);
 	// thinner towards the rim: wisps let some sun through
 	float thick = smoothstep(0.0, 1.0, (-(d + billow)) / (160.0 * size) + 0.5);
