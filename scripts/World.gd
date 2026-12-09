@@ -579,7 +579,8 @@ func _walls() -> void:
 		if STATIC_SHADOWS and c.has("shadow"):
 			sh_layer.add_child(_chunk_sprite(t("walls/shadow_" + id), pos))
 		if c.has("wall"):
-			var wt := t("walls/wall_" + id)
+			# the HD wall (1024 px per 512 world px) when it is there, else the old one
+			var wt: Texture2D = t("walls/hd/wall_" + id) if ResourceLoader.exists("res://art/game/walls/hd/wall_%s.png" % id) else t("walls/wall_" + id)
 			var bs := _chunk_sprite(wt, pos)
 			var bm := ShaderMaterial.new()
 			bm.shader = back_shader
@@ -628,6 +629,9 @@ func _chunk_sprite(tx: Texture2D, pos: Vector2) -> Sprite2D:
 	s.texture = tx
 	s.centered = false
 	s.position = pos
+	if tx and tx.get_width() > 512:            # HD chunk: same 512 world px, more detail
+		s.scale = Vector2.ONE * (512.0 / tx.get_width())
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	return s
 
 # ------------------------------------------------------------------ Kael

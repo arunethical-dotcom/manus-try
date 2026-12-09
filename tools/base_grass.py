@@ -145,8 +145,9 @@ def run():
         if lay: lay['parent'] = k; lay['z_line'] = b['z_line']; layers.append(lay)
     for i, c in enumerate(L['chunks']):
         if not c.get('wall'): continue
-        p = os.path.join(ROOT, 'art/game/walls/wall_%d_%d.png' % (c['x'], c['y']))
-        im = Image.open(clean_copy(p)); n_, lay = process(p, c['x'], c['y'], im.size[0], im.size[1], 900 + i)
+        p = os.path.join(ROOT, 'art/game/walls/hd/wall_%d_%d.png' % (c['x'], c['y']))     # the HD wall (2 px / world px)
+        if not os.path.exists(p): p = os.path.join(ROOT, 'art/game/walls/wall_%d_%d.png' % (c['x'], c['y']))
+        n_, lay = process(p, c['x'], c['y'], 512, 512, 900 + i)
         tot += n_
         if lay: lay['wall'] = True; layers.append(lay)
     json.dump(layers, open(os.path.join(ROOT, 'data/base_grass.json'), 'w'), indent=0)
