@@ -34,7 +34,7 @@ var tex := {}
 var args := {}
 ## level 0 = ground, 1 = on the wall-walk
 var level := 0
-var walk_h := 330.0
+var walk_h := 180.0
 var roommap: Image
 var hint: Label
 var near_access := -1
@@ -152,7 +152,7 @@ func _in_tower(foot: Vector2) -> bool:
 		return false
 	return roommap.get_pixel(x, y).r > 0.0
 
-## access points (the art has no stairs): at the gate towers, E climbs onto / down from the wall-walk
+## access points: at every tower, E at its courtyard door climbs the tower stair onto the wall-walk (and back down)
 func _update_access(foot: Vector2) -> void:
 	near_access = -1
 	var acc: Array = L["access"]
@@ -600,7 +600,7 @@ func _walls() -> void:
 			front.append(fs)
 	roommap = Image.new()
 	roommap.load_png_from_buffer(FileAccess.get_file_as_bytes("res://data/roommap.bin"))
-	walk_h = float(L.get("walk_height", 330))
+	walk_h = float(L.get("walk_height", 180))
 	walls_body = _collider_level("GroundColliders", L["colliders"]["ground"], 1)
 	_collider_level("WallWalkColliders", L["colliders"]["walk"], 2)
 	var ws: Array = L["world"]
@@ -757,7 +757,7 @@ func _test() -> void:
 	}
 	var acc: Array = L["access"]
 	for i in acc.size():
-		places["ground: access point %d (%s gate tower)" % [i, acc[i]["gate"]]] = Vector2(acc[i]["ground"][0], acc[i]["ground"][1])
+		places["ground: access point %d (tower %s)" % [i, str(acc[i]["tower"])]] = Vector2(acc[i]["ground"][0], acc[i]["ground"][1])
 	# every path end (building doors, yards) and the garden must be reachable too
 	if FileAccess.file_exists("res://data/paths.json"):
 		for P in JSON.parse_string(FileAccess.get_file_as_string("res://data/paths.json")):
@@ -777,15 +777,21 @@ func _test() -> void:
 			fails += 1
 		print("%s  %s  (nearest reachable %.0f px)" % ["PASS" if ok else "FAIL", k, d])
 	print("ground reachable cells: ", seen.size())
-	# wall-walk level
+	# wall-walk level: one walk per wall half (the gatehouses between the halves are not built yet)
 	var w0 := Vector2(acc[0]["walk"][0], acc[0]["walk"][1])
 	var seen1 := _flood(w0, 2)
+	var walks := {}
 	for i in acc.size():
-		var d := _near(seen1, w0, Vector2(acc[i]["walk"][0], acc[i]["walk"][1]))
+		var sd: String = str(acc[i].get("side", "all"))
+		if not walks.has(sd):
+			var ws0 := Vector2(acc[i]["walk"][0], acc[i]["walk"][1])
+			walks[sd] = [ws0, _flood(ws0, 2)]
+		var wsd: Vector2 = walks[sd][0]
+		var d := _near(walks[sd][1], wsd, Vector2(acc[i]["walk"][0], acc[i]["walk"][1]))
 		var ok := d < 40.0
 		if not ok:
 			fails += 1
-		print("%s  wall-walk: access point %d (%s gate tower)  (nearest reachable %.0f px)" % ["PASS" if ok else "FAIL", i, acc[i]["gate"], d])
+		print("%s  wall-walk (%s half): access point %d (tower %s)  (nearest reachable %.0f px)" % ["PASS" if ok else "FAIL", sd, i, str(acc[i]["tower"]), d])
 	# the wall-walk must stay on the walls: it may not reach the ring interior or the outside ground
 	var pz: Array = L["plaza"]                # open courtyard, far from every wall
 	var leak := _near(seen1, w0, Vector2(pz[0], pz[1])) < 400.0 or _near(seen1, w0, Vector2(L["spawn"][0], L["spawn"][1])) < 100.0
