@@ -38,6 +38,7 @@ SRC = {
     'kitchens': K + 'kitchens/kitchens_joined.png',
     'throne_hall': K + 'v7/throne_hall_v4_src.png',
     'waiting_gallery': K + 'v9/waiting_gallery_src.png',
+    'chapel': K + 'chapel/chapel_joined.png',
 }
 MAX = 2.0           # the screen shows the world at x2: more than that adds memory, not detail
 

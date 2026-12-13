@@ -27,6 +27,7 @@ P = [
     ('lower street', LANE, [(4469, 5230), (9220, 5230)]),
     ('alarm bell door', STEP, [(4469, 5230), (4469, 5145)]),
     ('kingsguard door', LANE, [(8262, 5230), (8262, 4850)]),
+    ('chapel door', STEP, [(6839, 5230), (6839, 5165)]),
     ('rookery porch', LANE, [(9220, 5230), (9220, 4795), (9783, 4795), (9783, 4697)]),   # round the tower to the annex door
     # west quarter: Sister's Apartment and the Holdfast drawbridge
     ('sister street', LANE, [(2425, 3292), (2425, 3430), (4110, 3430)]),

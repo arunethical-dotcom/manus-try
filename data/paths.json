@@ -250,6 +250,20 @@
   ]
  },
  {
+  "name": "chapel door",
+  "width": 64,
+  "points": [
+   [
+    6839,
+    5230
+   ],
+   [
+    6839,
+    5165
+   ]
+  ]
+ },
+ {
   "name": "rookery porch",
   "width": 80,
   "points": [
