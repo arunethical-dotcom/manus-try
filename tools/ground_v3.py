@@ -119,7 +119,7 @@ def main(dump):
     for c in L['chunks']:
         if not c.get('wall'):
             continue
-        a = np.array(Image.open(os.path.join(ROOT, 'art/game/walls/wall_%d_%d.png' % (c['x'], c['y']))).split()[-1])
+        a = np.array(Image.open(os.path.join(ROOT, 'art/game/walls/depth_%d_%d.png' % (c['x'], c['y']))))[..., 2]   # wall ids (walls_v2.py)
         a = cv2.resize((a > 0).astype(np.uint8), (max(1, a.shape[1] // Q), max(1, a.shape[0] // Q)), interpolation=cv2.INTER_NEAREST)
         x, y = c['x'] // Q, c['y'] // Q; hh, ww = min(a.shape[0], qh - y), min(a.shape[1], qw - x)
         wm[y:y + hh, x:x + ww] |= a[:hh, :ww]
@@ -174,10 +174,10 @@ def main(dump):
     if KEPT:
         col = lerp(col, DRY, smooth(golden, 0.4, 0.8) * 0.35)                 # faint sun-warmed lawn, never dry
         col = lerp(col, hexc('#62903C'), cv2.GaussianBlur(lushp, (0, 0), 6) * 0.45)   # sheltered richer green, soft
-        col = lerp(col, SHADE, np.clip(near_w * 0.55 + near_b * 0.35, 0, 1) * 0.6)    # cool shade at wall feet
+        # no darker / richer grass at wall and building feet (user: no dark green stuck to the buildings)
         earth_soft = np.clip(np.exp(-dP / 9) * 0.7 + np.exp(-dB / 6) * 0.25, 0, 1) * (~pm)   # tidy, narrow edges
         col = lerp(col, EARTH, earth_soft)
-        golden = golden * 0.3; deep = np.clip(near_w * 0.55 + near_b * 0.35, 0, 1); moss = moss * 0.0
+        golden = golden * 0.3; deep = deep * 0.0; moss = moss * 0.0
     else:
         col = lerp(col, DRY, smooth(golden, 0.25, 0.6) * 0.85)
         col = lerp(col, hexc('#B8A162'), dryp * 0.8)
@@ -191,7 +191,7 @@ def main(dump):
     col = cv2.GaussianBlur(col, (0, 0), 1.1)                       # ~9 world px: soft but defined edges
     # warm / cool light and contact shade baked in (one less map for the shader to read)
     col = col * (np.array([0.96, 0.98, 1.01], np.float32) * (1 - lit[..., None]) + np.array([1.03, 1.02, 0.97], np.float32) * lit[..., None])
-    col = col * (1 - 0.18 * cv2.GaussianBlur(shade, (0, 0), 1.0))[..., None]
+    if not KEPT: col = col * (1 - 0.18 * cv2.GaussianBlur(shade, (0, 0), 1.0))[..., None]
     # alpha: slow noise that picks which version of a tile shows (sampled with the colour)
     sel_f = smooth(noise(1300, 71), 0.0, 1.0)
     Image.fromarray(np.dstack([np.clip(col, 0, 255).astype(np.uint8), to8(sel_f)]), 'RGBA').save(os.path.join(OUT, 'colour.png'))

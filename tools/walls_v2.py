@@ -176,6 +176,7 @@ def main():
     L['colliders'] = {'ground': ground, 'walk': walk}
     L['access'] = access
     L['walk_height'] = HW
+    L.setdefault('avenue_top', 5512)                                    # tools/build_ground.py: the stone avenue starts here
     L['gates'] = {'north': [MX, round(C[0][1] * SE + 20, 1)], 'south': [MX, round(C[-1][1] * SE + 30, 1)]}
     json.dump(L, open(os.path.join(ROOT, 'data/layout.json'), 'w'))
     print('colliders: ground', len(ground), 'walk', len(walk), ' access points', len(access), ' walk height', HW)

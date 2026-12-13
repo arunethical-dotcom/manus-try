@@ -96,7 +96,7 @@ def stamp(tex, cx, cy, rx, ry):
 
 
 # avenue geometry (kept free of patches)
-sx, sy = L["gates"]["south"]; nx, ny = L["gates"]["north"]
+sx, sy = (int(round(v)) for v in L["gates"]["south"]); nx, ny = (int(round(v)) for v in L["gates"]["north"])
 AW = 150                                             # half width of the avenue (px)
 def on_avenue(x, y, pad=0):
     return abs(x - (sx + nx) / 2) < AW + pad
@@ -309,7 +309,7 @@ else:
 floor = np.array(Image.open(os.path.join(ROOT, "art/game/floor_atlas.png")).convert("RGB")).astype(np.float32)
 fl = np.tile(floor, (WH // 128 + 2, (2 * AW) // 128 + 4, 1))
 ax = int((sx + nx) / 2)
-y_top, y_bot = sy - 60, WH
+y_top, y_bot = int(L.get('avenue_top', sy - 60)), WH          # where the stone avenue starts
 x0, x1 = ax - AW, ax + AW
 _o = (x0 - (x0 // 128) * 128); ground[y_top:y_bot, x0:x1] = fl[y_top:y_bot, _o:_o + (x1 - x0)]
 kerb = np.array([92, 78, 60], np.float32)
