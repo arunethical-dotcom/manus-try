@@ -20,6 +20,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 L = json.load(open(os.path.join(ROOT, 'data/layout.json')))
 GS = 2                                    # ground chunks are stored at 2x
+GRASS = False                             # the grass fringe over the bases is switched off (user: no grass on buildings)
 _cache = {}
 
 
@@ -73,6 +74,7 @@ def process(path, wx0, wy0, ww, wh, seed, grass=True):
             a[y - k + 1:y + 1, x, :3] = (c * 0.86).astype(np.uint8)
     out_b = a.copy(); out_b[..., 3] = np.where(out_b[..., 3] > 120, 255, 0)
     Image.fromarray(out_b).save(path)                       # the building: outline fixed, no grass baked in
+    if not (grass and GRASS): return 0, None
     canvas = np.zeros(a.shape, np.float32)                  # the grass layer
     r = np.random.RandomState(seed)
     n = w + 64
@@ -150,6 +152,8 @@ def run():
         n_, lay = process(p, c['x'], c['y'], 512, 512, 900 + i)
         tot += n_
         if lay: lay['wall'] = True; layers.append(lay)
+    if not GRASS:
+        shutil.rmtree(os.path.join(ROOT, 'art/game/grass'), ignore_errors=True)
     json.dump(layers, open(os.path.join(ROOT, 'data/base_grass.json'), 'w'), indent=0)
     print('base grass blades', tot, 'layers', len(layers))
 
