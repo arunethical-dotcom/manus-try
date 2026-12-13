@@ -6,8 +6,9 @@ Sources (art/source/walls/v2):
   wall_left_groundline.png  16-bit: for every wall pixel, the world y of the ground point under it (draw order)
   geometry.json             the 3D model the art was painted from (tools/wall3d/ring_left.py): wall lines, towers,
                             doors, in plan units (x = world x, y = 1.5 * ground world y; screen y = y * 2/3 - z)
-The right half is the left half mirrored about the gate axis (world x = 5607.5). The two gatehouses are not drawn
-yet: the gateways between the gate towers are open.
+  gate_main.png / gate_back.png (+ _groundline.png), gates.json   the two painted gatehouses (tools/wall3d/gate3d.py)
+The right half is the left half mirrored about the gate axis (world x = 5607.5); the gatehouses sit between the
+gate towers, behind them, and the wall-walk runs through both gatehouses, so it goes all the way round.
 
 Writes: art/game/walls/hd/wall_<x>_<y>.png (1024 px per 512 world px), art/game/walls/depth_<x>_<y>.png (R,G = ground
 line 16 bit, B = object id), data/objmap.bin, data/roommap.bin, and in data/layout.json: chunks, colliders (ground,
@@ -60,6 +61,27 @@ def main():
             sub[m] = p[m]; sg[m] = q[m]
         return out, g
 
+    GATES = json.load(open(os.path.join(SRC, 'gates.json')))
+    gimg = {}
+    for k, p in GATES.items():
+        im = cv2.imread(os.path.join(SRC, 'gate_%s.png' % k)); ia = im.astype(np.int16)
+        gk = (ia[..., 2] > 200) & (ia[..., 0] > 200) & (ia[..., 1] < 90)
+        gimg[k] = (np.dstack([im[..., ::-1], np.where(gk, 0, 255).astype(np.uint8)]),
+                   cv2.imread(os.path.join(SRC, 'gate_%s_groundline.png' % k), cv2.IMREAD_UNCHANGED))
+
+    def add_gates(tile, g, hx0, hy0):
+        """gatehouse pixels go in where the wall (its towers) has none: the gates stand behind the gate towers"""
+        n_ = tile.shape[0]
+        for k, p in GATES.items():
+            im, gg = gimg[k]
+            ax0, ay0 = p['hd_x'] - hx0, p['hd_y'] - hy0
+            sx0, sy0 = max(0, ax0), max(0, ay0); sx1, sy1 = min(n_, ax0 + im.shape[1]), min(n_, ay0 + im.shape[0])
+            if sx1 <= sx0 or sy1 <= sy0: continue
+            src = im[sy0 - ay0:sy1 - ay0, sx0 - ax0:sx1 - ax0]; sg = gg[sy0 - ay0:sy1 - ay0, sx0 - ax0:sx1 - ax0]
+            dst = tile[sy0:sy1, sx0:sx1]; dg = g[sy0:sy1, sx0:sx1]
+            m = (src[..., 3] > 0) & (dst[..., 3] == 0)
+            dst[m] = src[m]; dg[m] = sg[m]
+
     hd_dir = os.path.join(ROOT, 'art/game/walls/hd'); os.makedirs(hd_dir, exist_ok=True)
     old = {(c['x'], c['y']): c for c in L['chunks']}
     chunks = []
@@ -68,6 +90,7 @@ def main():
         for wx in range(0, WW, CH):
             hx = 2 * wx + np.arange(2 * CH); hy = 2 * wy + np.arange(2 * CH)
             tile, g = sample(hx, hy)
+            add_gates(tile, g, 2 * wx, 2 * wy)
             if not (tile[..., 3] > 0).any(): continue
             Image.fromarray(tile).save(os.path.join(hd_dir, 'wall_%d_%d.png' % (wx, wy)))
             cp = os.path.join(hd_dir, '_clean', 'wall_%d_%d.png' % (wx, wy))
@@ -107,6 +130,9 @@ def main():
         for t in G['towers']:
             c = f(t['c']); r = t['r'] * 0.92
             cv2.ellipse(rm, (int(c[0] / 2), int((c[1] * SE - HW) / 2)), (int(r / 2), int(r * SE / 2)), 0, 0, 360, 255, -1)
+    for k, p in GATES.items():                    # the wall-walk runs through each gatehouse
+        q = p['plan']; x0_, x1_ = q['x0'], 2 * MX - q['x0']; yw = q['walk_y'] * SE - HW
+        cv2.rectangle(rm, (int(x0_ / 2), int((yw - G['WALK'] / 2 * SE) / 2)), (int(x1_ / 2), int((yw + G['WALK'] / 2 * SE) / 2)), 255, -1)
     rmi = np.zeros((H2, W2, 4), np.uint8); rmi[..., 0] = rm; rmi[..., 3] = 255
     Image.fromarray(rmi).save(os.path.join(ROOT, 'data/roommap.bin'), format='PNG')
 
@@ -119,9 +145,6 @@ def main():
             ground.append({'sec': 'ground_wall_%s_%d' % (side, i), 'poly': [gscr(Lo[i]), gscr(Lo[i + 1]), gscr(Li[i + 1]), gscr(Li[i])]})
             walk.append({'sec': 'walk_out_%s_%d' % (side, i), 'poly': [wscr(Lo[i]), wscr(Lo[i + 1]), wscr(Lpo[i + 1]), wscr(Lpo[i])]})
             walk.append({'sec': 'walk_in_%s_%d' % (side, i), 'poly': [wscr(Lpi[i]), wscr(Lpi[i + 1]), wscr(Li[i + 1]), wscr(Li[i])]})
-        for end, (k0, k1) in (('north', (0, 1)), ('south', (n - 1, n - 2))):      # the walk stops in the gate tower
-            d = np.subtract(C[k0], C[k1]); d = d / np.linalg.norm(d) * 18
-            walk.append({'sec': 'walk_cap_%s_%s' % (side, end), 'poly': [wscr(Lo[k0]), wscr(Li[k0]), wscr(np.add(Li[k0], d)), wscr(np.add(Lo[k0], d))]})
         for t in G['towers']:
             c = f(t['c']); r = t['r']
             ground.append({'sec': 'ground_tower_%s_%d' % (side, t['id']),
@@ -137,6 +160,16 @@ def main():
                 wp = f(t['walk'])
             gate = ('north' if t['s'] < 1 else 'south') if t['gate'] else ''
             access.append({'tower': '%s_%d' % (side, t['id']), 'gate': gate or 'tower', 'side': side, 'ground': gscr(gp), 'walk': wscr(wp)})
+    for k, p in GATES.items():
+        q = p['plan']; x0_, x1_ = q['x0'], 2 * MX - q['x0']; hw_ = q['gateway'] / 2 + 3
+        # ground: the gate block either side of the gateway
+        for xa, xb in ((x0_, MX - hw_), (MX + hw_, x1_)):
+            ground.append({'sec': 'ground_gate_%s_%d' % (k, int(xa)), 'poly': [gscr([xa, q['y0']]), gscr([xb, q['y0']]), gscr([xb, q['y1']]), gscr([xa, q['y1']])]})
+        # wall-walk: a corridor through the gatehouse joining the two halves
+        yc = q['walk_y']; h = G['WALK'] / 2; xa = x0_ - 76; xb = 2 * MX - xa
+        walk.append({'sec': 'walk_gate_%s_out' % k, 'poly': [wscr([xa, yc - h - G['PO']]), wscr([xb, yc - h - G['PO']]), wscr([xb, yc - h]), wscr([xa, yc - h])]})
+        walk.append({'sec': 'walk_gate_%s_in' % k, 'poly': [wscr([xa, yc + h]), wscr([xb, yc + h]), wscr([xb, yc + h + G['PI']]), wscr([xa, yc + h + G['PI']])]})
+    for a_ in access: a_['side'] = 'ring'
     C = G['C']
     L['chunks'] = chunks
     L['colliders'] = {'ground': ground, 'walk': walk}
