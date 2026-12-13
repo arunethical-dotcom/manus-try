@@ -70,7 +70,8 @@ def main():
                    cv2.imread(os.path.join(SRC, 'gate_%s_groundline.png' % k), cv2.IMREAD_UNCHANGED))
 
     def add_gates(tile, g, hx0, hy0):
-        """gatehouse pixels go in where the wall (its towers) has none: the gates stand behind the gate towers"""
+        """gatehouse pixels go in where the wall has none, or where the gatehouse is nearer (its front corners and
+        turrets stand in front of the gate towers)"""
         n_ = tile.shape[0]
         for k, p in GATES.items():
             im, gg = gimg[k]
@@ -79,7 +80,7 @@ def main():
             if sx1 <= sx0 or sy1 <= sy0: continue
             src = im[sy0 - ay0:sy1 - ay0, sx0 - ax0:sx1 - ax0]; sg = gg[sy0 - ay0:sy1 - ay0, sx0 - ax0:sx1 - ax0]
             dst = tile[sy0:sy1, sx0:sx1]; dg = g[sy0:sy1, sx0:sx1]
-            m = (src[..., 3] > 0) & (dst[..., 3] == 0)
+            m = (src[..., 3] > 0) & ((dst[..., 3] == 0) | (sg > dg + 2))       # in front of the tower where nearer
             dst[m] = src[m]; dg[m] = sg[m]
 
     hd_dir = os.path.join(ROOT, 'art/game/walls/hd'); os.makedirs(hd_dir, exist_ok=True)
