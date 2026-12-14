@@ -241,8 +241,7 @@ def plant():
             print('%-10s %-7s area %6.2f ha  groups %4d / %4d' % (H, 'outside' if outside else 'inside', area_ha, made, target))
     placed.sort(key=lambda p: (p['y'], p['x']))
     draw_order(placed, S, M, trees, TS)
-    out = dict(sprites={nm: dict(size=[s['W'], s['H']], layers=s['layers']) for nm, s in S.items()}, plants=placed,
-               tree_front=draw_order.tree_front)
+    out = dict(sprites={nm: dict(size=[s['W'], s['H']], layers=s['layers']) for nm, s in S.items()}, plants=placed)
     json.dump(out, open(os.path.join(ROOT, 'data/plants.json'), 'w'), separators=(',', ':'))
     from collections import Counter
     print('plants:', len(placed), dict(Counter(p['kind'] for p in placed)))
@@ -250,17 +249,8 @@ def plant():
 
 
 def draw_order(placed, S, M, trees, TS):
-    """What the game needs to draw each plant in the right order against Kael, the trees, walls and buildings.
-
-    Plants are drawn under Kael and lifted over him when he is behind them (Plants.gd). Whatever a lifted plant
-    overlaps in front of it must be lifted too, so each plant gets:
-      rect  its drawn box in world px
-      zb    the ground line of the wall / building drawn behind it (0 = none): those are redrawn over the ground
-            layer while Kael stands north of that line, so the plant is lifted then too
-      fr    the plants in front of it that overlap it
-    and tree_front[i] lists the plants in front of tree i that overlap it (lifted while the tree is).
-    """
-    occ = M['occ']
+    """The drawn box of each plant in world px ('rect'): the game uses it to turn a plant see-through while Kael is
+    behind it. Draw order itself needs nothing here: plants, trees, buildings and Kael are one y-sorted group."""
     for p in placed:
         s = S[p['name']]; f = 0.25 * p['scale']
         bx0, by0, bx1, by1 = s['box']
@@ -269,46 +259,6 @@ def draw_order(placed, S, M, trees, TS):
         x0 = p['x'] + (bx0 - s['W'] / 2) * f; x1 = p['x'] + (bx1 - s['W'] / 2) * f
         y0 = p['y'] + (by0 - (s['H'] - 8)) * f; y1 = p['y'] + (by1 - (s['H'] - 8)) * f
         p['rect'] = [int(math.floor(x0)), int(math.floor(y0)), int(math.ceil(x1)), int(math.ceil(y1))]
-        m = s['mask'][:, ::-1] if p['flip'] else s['mask']
-        m = cv2.resize(m.astype(np.uint8), (max(1, int(round(m.shape[1] * p['scale']))), max(1, int(round(m.shape[0] * p['scale'])))), interpolation=cv2.INTER_NEAREST) > 0
-        mh, mw = m.shape
-        qx, qy = int(round(p['x'] / Q - s['ax'] * p['scale'])), int(round(p['y'] / Q - s['ay'] * p['scale']))
-        oc = occ[max(0, qy):qy + mh, max(0, qx):qx + mw]
-        mm = m[max(0, -qy):max(0, -qy) + oc.shape[0], max(0, -qx):max(0, -qx) + oc.shape[1]]
-        v = oc[mm] if oc.size else np.zeros(0)
-        p['zb'] = int(v.max()) if v.size and v.max() > 0 else 0
-    # plants in front that overlap: a coarse grid keeps it quick
-    G = 64
-    grid = {}
-    for i, p in enumerate(placed):
-        r = p['rect']
-        for gx in range(r[0] // G, r[2] // G + 1):
-            for gy in range(r[1] // G, r[3] // G + 1):
-                grid.setdefault((gx, gy), []).append(i)
-    hit = lambda a, b: a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
-    for i, p in enumerate(placed):
-        r = p['rect']; fr = set()
-        for gx in range(r[0] // G, r[2] // G + 1):
-            for gy in range(r[1] // G, r[3] // G + 1):
-                for j in grid.get((gx, gy), ()):
-                    if j > i and placed[j]['y'] >= p['y'] and hit(r, placed[j]['rect']):
-                        fr.add(j)
-        p['fr'] = sorted(fr)
-    tf = {}
-    for ti, t in enumerate(trees):
-        ts = TS[t['name']]; sc = t['scale'] * 0.5
-        W, H = ts['W'], ts['H']
-        tr = [t['x'] - W * sc / 2, t['y'] - ts['base'] * sc, t['x'] + W * sc / 2, t['y'] + (H - ts['base']) * sc]
-        lst = set()
-        for gx in range(int(tr[0]) // G, int(tr[2]) // G + 1):
-            for gy in range(int(tr[1]) // G, int(tr[3]) // G + 1):
-                for j in grid.get((gx, gy), ()):
-                    if placed[j]['y'] > t['y'] and hit(tr, placed[j]['rect']):
-                        lst.add(j)
-        if lst:
-            tf[str(ti)] = sorted(lst)
-    draw_order.tree_front = tf
-
 
 def glimpse(out, TD, box, path, kael=None, scale=1.0):
     """render a piece of the world with trees and plants, back to front, like the game will."""

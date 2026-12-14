@@ -2,10 +2,9 @@ extends Node2D
 ## The fantasy bushes and flowers (data/plants.json, planted by tools/plants_v1.py by habitat and in groups).
 ##
 ## One Sprite2D per plant, its painted layers put together and moved by shaders/plant.gdshader (wind, flutter,
-## nodding flowers, seasons). The plants live in the same y-sorted parent as the trees, so a fern behind a trunk
-## is behind it and the glowcaps in the roots are in front. Like the trees they are drawn under Kael (z 2) and
-## lifted over him (z 4) while he is behind them; whatever a lifted plant overlaps in front of it is lifted with it,
-## and so are plants in front of a lifted tree or of a wall / building that is being redrawn over the ground.
+## nodding flowers, seasons). The plants are in World's depth group with the buildings, trees and Kael, ordered by
+## their ground line, so every pair is always in the right order (a fern behind a trunk is behind it, the glowcaps
+## in the roots are in front, Kael behind a bush is behind it).
 ## Kael brushing through a plant bends it away from him (a damped spring per plant, only near him); a plant tall
 ## enough to hide him turns see-through while he is behind it.
 ## Bushes block him: a small ellipse at the foot. Seasons follow the trees (F6, --season=).
@@ -44,19 +43,13 @@ const LOOK := {
 }
 const PAD := 24.0
 const CELL := 64.0
-const KAEL := Vector2(18.0, 28.0)          # his drawn box (world px), feet at the bottom middle
 
 var W: Node2D
 var host: Node2D                           # the y-sorted parent shared with the trees
-var plants: Array = []                     # [Sprite2D, rect, y, zb, fr(PackedInt32Array), bush, phase, stiff]
+var plants: Array = []                     # [Sprite2D, rect, y, bush]
 var mats := {}                             # sprite name -> ShaderMaterial
 var mat_delay := {}                        # ShaderMaterial -> season delay (s)
 var grid := {}                             # Vector2i -> Array of plant indices
-var tree_front := {}                       # tree index -> PackedInt32Array
-var zb_order := PackedInt32Array()         # plants with a wall / building behind, by zb, largest first
-var zb_set := {}                           # the lifted set that comes from walls / buildings (+ what they overlap)
-var zb_k := -1
-var lifted := {}                           # plant index -> true
 var push := {}                             # plant index -> [value, velocity]
 var fading := {}                           # plant index -> how see-through it is now (1 = solid)
 var t := 0.0
@@ -70,7 +63,7 @@ func setup(world: Node2D) -> void:
 	if W.trees:
 		host = W.trees
 	else:
-		host = Node2D.new(); host.name = "Flora"; W.add_child(host)
+		host = Node2D.new(); host.name = "Flora"; W.depth.add_child(host)
 	host.y_sort_enabled = true
 	var sh: Shader = load("res://shaders/plant.gdshader")
 	var tex := {}
@@ -115,14 +108,13 @@ func setup(world: Node2D) -> void:
 		sp.scale = Vector2(-f if p["flip"] else f, f)
 		sp.material = mats[nm]
 		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		sp.z_index = 2
 		var r := RandomNumberGenerator.new(); r.seed = int(p["seed"])
 		var ph := r.randf(); var st := r.randf()
 		sp.self_modulate = Color(ph, st, 0.5, 1.0)
 		host.add_child(sp)
 		var rc: Array = p["rect"]
 		var rect := Rect2(rc[0], rc[1], rc[2] - rc[0], rc[3] - rc[1])
-		plants.append([sp, rect, float(p["y"]), float(p["zb"]), PackedInt32Array(p["fr"]), bool(p["bush"]), ph, st])
+		plants.append([sp, rect, float(p["y"]), bool(p["bush"])])
 		for gx in range(int(floor(rect.position.x / CELL)), int(floor(rect.end.x / CELL)) + 1):
 			for gy in range(int(floor(rect.position.y / CELL)), int(floor(rect.end.y / CELL)) + 1):
 				var key := Vector2i(gx, gy)
@@ -140,14 +132,6 @@ func setup(world: Node2D) -> void:
 				pts.append(Vector2(p["x"] + cos(a) * rx, p["y"] - ry * 0.3 + sin(a) * ry))
 			cp.polygon = pts
 			W.walls_body.add_child(cp)
-	for k in D.get("tree_front", {}):
-		tree_front[int(k)] = PackedInt32Array(D["tree_front"][k])
-	var zs: Array = []
-	for i in plants.size():
-		if float(plants[i][3]) > 0.0:
-			zs.append(i)
-	zs.sort_custom(func(a, b): return float(plants[a][3]) > float(plants[b][3]))
-	zb_order = PackedInt32Array(zs)
 	_season_looks(true)
 
 ## the imported pictures may come without mipmaps (imports are not kept in git): make them here, plants are
@@ -199,7 +183,7 @@ func _process(dt: float) -> void:
 			m.set_shader_parameter("smx", clampf((tau - float(mat_delay[m])) / (SEASON_CHANGE_S * 0.55), 0.0, 1.0))
 	var foot: Vector2 = W.player.global_position
 	_brush(foot, dt)
-	_lift(foot)
+	_see_through(foot, dt)
 
 ## Kael brushing through: plants near him lean away, and spring back once he has passed
 func _brush(foot: Vector2, dt: float) -> void:
@@ -227,7 +211,7 @@ func _brush(foot: Vector2, dt: float) -> void:
 			var d := sqrt(dx * dx + dy * dy)
 			var reach: float = half * 0.8 + 8.0
 			if d < reach:
-				target = clampf(dx / (half * 0.6 + 4.0), -1.0, 1.0) * (1.0 - d / reach) * (0.35 if e[5] else 1.0)
+				target = clampf(dx / (half * 0.6 + 4.0), -1.0, 1.0) * (1.0 - d / reach) * (0.35 if e[3] else 1.0)
 		var pv: Array = push[i]
 		var k := 60.0
 		pv[1] = float(pv[1]) + ((target - float(pv[0])) * k - 2.0 * 0.35 * sqrt(k) * float(pv[1])) * dt
@@ -242,62 +226,26 @@ func _brush(foot: Vector2, dt: float) -> void:
 		var sp: Sprite2D = plants[i][0]
 		var c := sp.self_modulate; c.b = 0.5; sp.self_modulate = c
 
-## which plants are drawn over Kael this frame
-func _lift(foot: Vector2) -> void:
-	var on_ground: bool = W.level == 0
-	var ey: float = foot.y + (W.walk_h if W.level == 1 else 0.0) - 1.0
-	# 1) walls / buildings behind a plant are redrawn over the ground while Kael is north of their ground line:
-	# the plant (and what it overlaps in front) goes over them. Changes only when he crosses one of those lines.
-	var k := 0
-	while k < zb_order.size() and float(plants[zb_order[k]][3]) > ey:
-		k += 1
-	if k != zb_k:
-		zb_k = k
-		var seeds: Array = []
-		for j in k:
-			seeds.append(zb_order[j])
-		zb_set = _spread(seeds)
-	# 2) plants Kael is behind, and plants in front of a tree that is over him
-	var seeds2: Array = []
+## a plant tall enough to hide Kael turns see-through while he is behind it (eases in and out)
+func _see_through(foot: Vector2, dt: float) -> void:
 	var fade_to := {}
-	if on_ground:
-		var kr := Rect2(foot.x - KAEL.x * 0.5, foot.y - KAEL.y, KAEL.x, KAEL.y)
+	if W.level == 0:
 		var body := Rect2(foot.x - 5.0, foot.y - 22.0, 10.0, 16.0)
-		for gx in range(int(floor(kr.position.x / CELL)), int(floor(kr.end.x / CELL)) + 1):
-			for gy in range(int(floor(kr.position.y / CELL)), int(floor(kr.end.y / CELL)) + 1):
+		for gx in range(int(floor(body.position.x / CELL)), int(floor(body.end.x / CELL)) + 1):
+			for gy in range(int(floor(body.position.y / CELL)), int(floor(body.end.y / CELL)) + 1):
 				var key := Vector2i(gx, gy)
 				if grid.has(key):
 					for i in grid[key]:
 						var e: Array = plants[i]
-						if float(e[2]) > foot.y and (e[1] as Rect2).intersects(kr):
-							seeds2.append(i)
-							# tall enough to hide him (not just his feet): it turns see-through, like the walls and crowns
-							if (e[1] as Rect2).intersects(body) and (e[1] as Rect2).position.y < foot.y - 12.0:
-								fade_to[i] = 0.42 if e[5] else 0.55
-		if W.trees:
-			var TT: Array = W.trees.trees
-			for ti in tree_front:
-				if ti < TT.size() and (TT[ti]["node"] as Node2D).z_index == 4:
-					for i in tree_front[ti]:
-						seeds2.append(i)
-	var want: Dictionary = _spread(seeds2) if seeds2.size() > 0 else {}
-	for i in zb_set:
-		want[i] = true
-	for i in lifted:
-		if not want.has(i):
-			(plants[i][0] as Sprite2D).z_index = 2
-	for i in want:
-		if not lifted.has(i):
-			(plants[i][0] as Sprite2D).z_index = 4
-	lifted = want
-	# see-through plants ease in and out
+						var r: Rect2 = e[1]
+						if float(e[2]) > foot.y and r.intersects(body) and r.position.y < foot.y - 12.0:
+							fade_to[i] = 0.42 if e[3] else 0.55
 	for i in fade_to:
 		if not fading.has(i):
 			fading[i] = 1.0
 	var gone: Array = []
 	for i in fading:
-		var target: float = fade_to.get(i, 1.0)
-		var v: float = move_toward(float(fading[i]), target, get_process_delta_time() * 3.0)
+		var v: float = move_toward(float(fading[i]), float(fade_to.get(i, 1.0)), dt * 3.0)
 		fading[i] = v
 		var sp: Sprite2D = plants[i][0]
 		var c := sp.self_modulate; c.a = v; sp.self_modulate = c
@@ -305,17 +253,3 @@ func _lift(foot: Vector2) -> void:
 			gone.append(i)
 	for i in gone:
 		fading.erase(i)
-
-## a lifted plant takes with it the plants in front that overlap it (and theirs, and so on)
-func _spread(seeds: Array) -> Dictionary:
-	var out := {}
-	var stack: Array = seeds.duplicate()
-	while stack.size() > 0:
-		var i: int = stack.pop_back()
-		if out.has(i):
-			continue
-		out[i] = true
-		for j in (plants[i][4] as PackedInt32Array):
-			if not out.has(j):
-				stack.append(j)
-	return out

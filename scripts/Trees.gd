@@ -99,11 +99,6 @@ func setup(world: Node2D) -> void:
 	if W.args.has("season"):
 		season = maxi(0, SEASONS.find(String(W.args["season"])))
 		from = season
-	# building pictures a tree stands in front of: while Kael is behind such a building, the tree flips with it
-	var brects: Array = []
-	for e in W.keep_sprites:
-		var sp: Sprite2D = e[0]
-		brects.append(Rect2(sp.position, sp.texture.get_size() * sp.scale))
 	for T in D["trees"]:
 		var nm: String = T["name"]
 		var S: Dictionary = D["sprites"][nm]
@@ -120,8 +115,7 @@ func setup(world: Node2D) -> void:
 		var node := Node2D.new()
 		node.position = Vector2(T["x"], T["y"])
 		node.scale = Vector2(-sc if flip else sc, sc)
-		node.z_index = 2
-		add_child(node)
+		add_child(node)                      # y-sorted with the buildings, plants and Kael (World depth group)
 		var r := RandomNumberGenerator.new(); r.seed = int(T["seed"])
 		var cb: Array = S["crown"]
 		var cc := Vector2((cb[0] + cb[2]) * 0.5, (cb[1] + cb[3]) * 0.5)
@@ -162,13 +156,9 @@ func setup(world: Node2D) -> void:
 			pts.append(node.position + Vector2(cos(a) * tr_r, sin(a) * tr_r * 0.55))
 		cp.polygon = pts
 		W.walls_body.add_child(cp)
-		# world rect of the picture, and the width over which the tree flips above Kael
+		# world rect of the picture, and its width (Kael behind it within this width may be hidden by it)
 		var wr := Rect2(node.position - Vector2(sz.x * 0.5 * sc, gb * sc), sz * sc)
 		var span := Vector2(wr.position.x, wr.end.x)
-		for br in brects:
-			var b: Rect2 = br
-			if b.intersects(wr) and b.end.y - 1.0 <= node.position.y + 400.0:
-				span.x = minf(span.x, b.position.x); span.y = maxf(span.y, b.end.x)
 		var crect := Rect2(node.position + Vector2((cb[0] - sz.x * 0.5) * sc, (cb[1] - gb) * sc),
 			Vector2(cb[2] - cb[0], cb[3] - cb[1]) * sc)
 		if flip:
@@ -196,8 +186,9 @@ func setup(world: Node2D) -> void:
 		var mmi := MultiMeshInstance2D.new()
 		mmi.multimesh = mm
 		mmi.texture = leaf_tex
-		mmi.z_index = 5 if i == 0 else 1
-		add_child(mmi)
+		mmi.z_as_relative = false
+		mmi.z_index = 5 if i == 0 else 1         # leaves in the air over everything, fallen ones on the ground
+		W.add_child(mmi)
 		if i == 0:
 			air = mm
 		else:
@@ -297,10 +288,9 @@ func _process(dt: float) -> void:
 		if absf(float(T["mx"]) - mx) > 0.0001:
 			mc.set_shader_parameter("mx", mx)
 			T["mx"] = mx
-		# over or under Kael, and see-through when he is behind the crown
+		# Kael behind the tree (the depth group draws it over him)
 		var sp: Vector2 = T["span"]
 		var behind: bool = on_ground and foot.y < node.position.y and foot.x >= sp.x and foot.x <= sp.y
-		node.z_index = 4 if behind else 2
 		# Kael hidden behind the crown or the trunk: the tree turns see-through, like the walls
 		var cr: Rect2 = T["crect"]
 		var tk: Rect2 = T["trunk"]

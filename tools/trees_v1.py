@@ -9,7 +9,10 @@ Rules (all in world px; ground depth counts 1.5x, since 10 px is 1 m north-south
     120+ px from every door (path end), out of the Hand's Garden;
   * nothing stands in front of the tree in the picture: no wall or building whose ground line is south of the
     trunk may overlap it (so the draw order is always right), and the crown never covers a door;
-  * a tree may stand in front of a building, but may hide at most a third of its own picture behind it;
+  * a tree keeps its whole picture clear of buildings and walls (at most a touch at the very edge): no tree is
+    drawn over a roof or a facade, none is hidden behind one;
+  * a tree in front of another never covers the other's trunk foot and roots (lawns: its whole lower trunk), so
+    every trunk can be seen standing on the ground;
   * outside the ring a 30 m field is kept clear round the walls, then the woods begin;
   * spacing: trunks at least <spacing> x the two crown half-widths apart (groves closer, lawn trees wider).
 Zones set how dense each place is and which kinds grow there.  The same seed always gives the same planting.
@@ -42,8 +45,9 @@ ZONES = [
     dict(name='woods', rects=[(0, 0, 11072, 6640)], dens=13.0, kinds={'elder_oak': 5, 'silverbark': 3, 'weeping_heart': 1}, sp=0.55,
          outside=True, clump=True),
 ]
-# silverbarks line the spine avenue between the main street and the south gate
-AVENUE = [(5608 + side * 190, y) for y in (4520, 4800) for side in (-1, 1)]
+# no avenue on the short lawn between the main street and the south gate: a tree there reaches over the street
+# and the cathedral steps (its crown) or stands behind the gate towers
+AVENUE = []
 
 
 def load_masks():
@@ -134,7 +138,34 @@ def sprites():
     return S
 
 
-def fits(M, s, x, y, flip=False, sc=1.0, allow_behind=0.34):
+def placed_mask(s, x, y, flip, sc):
+    m = s['mask'][:, ::-1] if flip else s['mask']
+    m = cv2.resize(m.astype(np.uint8), (max(1, int(round(m.shape[1] * sc))), max(1, int(round(m.shape[0] * sc)))), interpolation=cv2.INTER_NEAREST) > 0
+    return m, int(round(x / Q - s['ax'] * sc)), int(round(y / Q - s['ay'] * sc))
+
+
+def trunk_box(s, x, y, flip, sc, part):
+    """the trunk foot (and roots) of a tree in world px; part = share of the visible trunk counted from the ground"""
+    k = sc * 0.5                                  # sprite px -> world px
+    rs = s['roots']['span']; fx = -1 if flip else 1
+    cx = x + ((rs[0] + rs[1]) / 2 - s['W'] / 2) * k * fx
+    hw = max(10.0, (rs[1] - rs[0]) / 2 * k * 0.75)
+    trunk_h = (s['base'] - s['crown'][3]) * k
+    below = max(0, max(e[1] for e in s['roots']['edge']) - s['base']) * k
+    return cx - hw, y - max(18.0, trunk_h * part), cx + hw, y + below * 0.6
+
+
+def covers(A, B, limit=0.04):
+    """does tree A (in front) cover the trunk foot of tree B (behind)? (planting uses a stricter limit than the check)"""
+    m, x0, y0 = A['pm']
+    bx0, by0, bx1, by1 = [v / Q for v in B['tb']]
+    xa, ya, xb, yb = max(x0, int(bx0)), max(y0, int(by0)), min(x0 + m.shape[1], int(math.ceil(bx1))), min(y0 + m.shape[0], int(math.ceil(by1)))
+    if xb <= xa or yb <= ya:
+        return False
+    return m[ya - y0:yb - y0, xa - x0:xb - x0].mean() > limit
+
+
+def fits(M, s, x, y, flip=False, sc=1.0, allow_behind=0.03):
     """the tree's picture against everything drawn: nothing in front of it, not too much of it behind a building."""
     m = s['mask'][:, ::-1] if flip else s['mask']
     m = cv2.resize(m.astype(np.uint8), (max(1, int(round(m.shape[1] * sc))), max(1, int(round(m.shape[0] * sc)))), interpolation=cv2.INTER_NEAREST) > 0
@@ -172,11 +203,18 @@ def plant():
             return False
         return M['bad'][cy, cx] == 0
 
-    def spaced(x, y, s, f, sc):
+    def spaced(x, y, s, f, sc, flip=False, part=0.6):
+        me = dict(pm=placed_mask(s, x, y, flip, sc), tb=trunk_box(s, x, y, flip, sc, part))
         for t in trees:
             dx, dy = (t['x'] - x), (t['y'] - y) * 1.5
             if math.hypot(dx, dy) < f * (s['half'] * sc + S[t['name']]['half'] * t['scale']):
                 return False
+            if abs(t['x'] - x) < 700 and abs(t['y'] - y) < 900:
+                other = t['_v']
+                if y >= t['y'] and covers(me, dict(pm=other['pm'], tb=trunk_box(S[t['name']], t['x'], t['y'], t['flip'], t['scale'], part)), 0.015):
+                    return False
+                if y < t['y'] and covers(other, me, 0.015):
+                    return False
         return True
 
     def scale_of(nm):
@@ -189,13 +227,14 @@ def plant():
 
     def add(nm, x, y, zone, flip, sc):
         trees.append(dict(name=nm, kind=S[nm]['kind'], x=int(round(x)), y=int(round(y)), zone=zone,
-                          flip=flip, scale=sc, seed=R.randint(0, 99999)))
+                          flip=flip, scale=sc, seed=R.randint(0, 99999),
+                          _v=dict(pm=placed_mask(S[nm], int(round(x)), int(round(y)), flip, sc))))
 
     # 1) avenue silverbarks (fixed spots, checked like any other)
     for i, (x, y) in enumerate(AVENUE):
         nm = 'silverbark_%d' % (1 + i % 3)
         flip = x > 5608; sc = KINDS['silverbark']['scale']
-        if ok_base(x, y) and fits(M, S[nm], x, y, flip, sc) and spaced(x, y, S[nm], 0.5, sc):
+        if ok_base(x, y) and fits(M, S[nm], x, y, flip, sc) and spaced(x, y, S[nm], 0.5, sc, flip, 0.75):
             add(nm, x, y, 'spine avenue', flip, sc)
         else:
             print('avenue spot skipped', x, y)
@@ -235,13 +274,16 @@ def plant():
                 if cv_ < 0.42 or R.random() > ((cv_ - 0.42) / 0.58) ** 0.6:
                     continue
             nm = pick(Z['kinds']); sc = scale_of(nm)
-            if not spaced(x, y, S[nm], Z['sp'] * R.uniform(0.9, 1.15), sc):
-                continue
             flip = R.random() < 0.5
+            # woods: only the trunk foot must show; lawns and courts: the whole lower trunk
+            if not spaced(x, y, S[nm], Z['sp'] * R.uniform(0.9, 1.15), sc, flip, 0.25 if Z.get('outside') else 0.75):
+                continue
             if not fits(M, S[nm], x, y, flip, sc):
                 continue
             add(nm, x, y, Z['name'], flip, sc)
         print('%-16s free %6.0f m2  target %3d  planted %3d' % (Z['name'], area_m2, target, len(trees) - n0))
+    for t in trees:
+        t.pop('_v', None)
     trees.sort(key=lambda t: (t['y'], t['x']))
     for i, t in enumerate(trees):
         t['id'] = i
