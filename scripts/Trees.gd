@@ -97,7 +97,7 @@ func setup(world: Node2D) -> void:
 	var sh: Shader = load("res://shaders/tree.gdshader")
 	var meshes := {}; var texb := {}; var texc := {}
 	var shade_layer := Node2D.new(); shade_layer.name = "TreeShade"; shade_layer.z_index = 1; add_child(shade_layer)
-	var canopy_tex: Texture2D = load("res://art/game/trees/canopyshade.png")
+	var shade_mat := ShaderMaterial.new(); shade_mat.shader = load("res://shaders/tree_shade.gdshader")
 	var bed_tex: Texture2D = load("res://art/game/trees/rootbed.png")
 	var mul_mat := CanvasItemMaterial.new(); mul_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
 	if W.args.has("season"):
@@ -157,11 +157,13 @@ func setup(world: Node2D) -> void:
 			mats.append(m)
 		# tie the tree to the ground (ambient only, no sun direction): a soft shade under the crown, a bed of
 		# darker soil and moss round the roots, and grass tufts growing over the root ends
-		var cw: float = (cb[2] - cb[0]) * sc
+		# the crown's own outline laid flat on the ground, straight under it (no sun), dark green
 		var shd := Sprite2D.new()
-		shd.texture = canopy_tex; shd.material = mul_mat
-		shd.position = node.position + Vector2(0, -cw * 0.06)
-		shd.scale = Vector2(cw * 1.05 / canopy_tex.get_width(), cw * 0.42 / canopy_tex.get_height())
+		shd.texture = load("res://art/game/trees/%s_shade.png" % nm); shd.material = shade_mat
+		shd.flip_h = flip
+		shd.scale = Vector2(sc * 2.0, sc * 2.0)
+		var stex: Texture2D = shd.texture
+		shd.position = node.position + Vector2(((cb[0] + cb[2]) * 0.5 - sz.x * 0.5) * sc * (-1.0 if flip else 1.0), -stex.get_height() * sc * 0.2)
 		shade_layer.add_child(shd)
 		var rs: Array = S["roots"]["span"]
 		var rw: float = (float(rs[1]) - float(rs[0])) * sc
@@ -195,7 +197,7 @@ func setup(world: Node2D) -> void:
 		var delay: float = (K["order"] * 0.6 + r.randf() * 0.4) * SEASON_CHANGE_S * 0.6
 		var trunk := Rect2(node.position + Vector2(-sz.x * 0.14 * sc, -gb * 0.55 * sc), Vector2(sz.x * 0.28 * sc, gb * 0.55 * sc + 4.0))
 		trees.append({"node": node, "mb": mats[0], "mc": mats[1], "kind": kind, "K": K, "rect": wr, "crect": crect, "trunk": trunk,
-			"span": span, "gb": gb, "pts": S["pts"], "sz": sz, "sc": sc, "flip": flip,
+			"span": span, "gb": gb, "shade": shd, "pts": S["pts"], "sz": sz, "sc": sc, "flip": flip,
 			"f": K["f"] * (0.8 + r.randf() * 0.45), "zeta": 0.10 + r.randf() * 0.15, "stiff": K["stiff"] * (0.8 + r.randf() * 0.4),
 			"det": K["det"] * (0.7 + r.randf() * 0.6), "tseed": r.randf() * 900.0, "lean": (r.randf() - 0.5) * 3.0,
 			"delay": delay, "mx": 1.0, "thin": THIN[season], "bend": 0.0, "vel": 0.0, "b2": 0.0, "v2": 0.0, "fade": 1.0, "load": 1.0})
@@ -304,6 +306,7 @@ func _process(dt: float) -> void:
 		T["thin"] = thin
 		var fol: float = clampf(1.0 - thin, 0.0, 1.0)
 		var load: float = 0.12 + 0.88 * fol
+		(T["shade"] as Sprite2D).self_modulate.a = 0.3 + 0.7 * fol
 		# trunk spring: steady push + gusts + this tree's turbulence, scaled by the leaves it carries
 		var w := wind_at(x)
 		var tb := _turb(float(T["tseed"]), t)
