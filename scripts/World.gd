@@ -58,6 +58,7 @@ func _ready() -> void:
 	_keep_exterior()
 	_base_grass()
 	_trees()
+	_plants()
 	_player()
 	_clouds()
 	_grade()
@@ -212,6 +213,7 @@ var wind_t := 0.0
 var wind_strength := 1.0
 var wind_dir_x := 1.0
 var trees: Node2D
+var plants: Node2D
 var cloud_drift := Vector2.ZERO
 var grass_drift := Vector2.ZERO
 
@@ -867,6 +869,16 @@ func _trees() -> void:
 	trees.set_script(load("res://scripts/Trees.gd"))
 	add_child(trees)
 	trees.setup(self)
+
+## the fantasy bushes and flowers (tools/plants_v1.py, scripts/Plants.gd); --noplants leaves them out
+func _plants() -> void:
+	if not FileAccess.file_exists("res://data/plants.json") or args.has("noplants"):
+		return
+	plants = Node2D.new()
+	plants.name = "Plants"
+	plants.set_script(load("res://scripts/Plants.gd"))
+	add_child(plants)
+	plants.setup(self)
 
 ## grass over building / wall bases, swaying in the wind (tools/base_grass.py, shaders/grass_sway.gdshader)
 func _base_grass() -> void:
