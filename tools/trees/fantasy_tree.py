@@ -198,7 +198,7 @@ def draw_branches(tree, pnt, bark, out_png, moss=0.0, seed=0):
     # pass 2: bark grooves and highlights, per branch, farthest first
     blist = sorted(tree.branches, key=lambda b: -pnt.depth(b.pts[len(b.pts) // 2]))
     for b in blist:
-        if max(b.rad) < 3.2: continue
+        if max(b.rad) < 3.2 or len(b.pts) < 2: continue
         sc = [pnt.proj(p) for p in b.pts]
         nstr = max(2, int(b.rad[0] / 2.6))
         for k in range(nstr):
@@ -222,7 +222,7 @@ def draw_branches(tree, pnt, bark, out_png, moss=0.0, seed=0):
                 for q in pts[1:]: ctx.line_to(q[0] + 1.2, q[1])
                 ctx.set_source_rgba(*bark[5], 0.22); ctx.set_line_width(0.9); ctx.stroke()
         # knots on big limbs
-        if b.rad[0] > 10 and not b.root:
+        if b.rad[0] > 10 and not b.root and len(sc) >= 3:
             for _ in range(R.randint(0, 2)):
                 i = R.randint(1, max(1, len(sc) - 2)); rr = b.rad[i] * 0.28
                 ctx.new_path(); ctx.save(); ctx.translate(*sc[i]); ctx.scale(1, 1.5)
