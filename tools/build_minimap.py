@@ -42,10 +42,29 @@ for c in L['chunks']:
     if c.get('wall'):
         put(os.path.join(ROOT, 'art/game/walls/wall_%d_%d.png' % (c['x'], c['y'])), c['x'], c['y'])
 # buildings after the wall: every building stands inside the ring, in front of the wall's inner face (as the game sorts them)
-for b in sorted(B.values(), key=lambda b: b['z_line']):
-    put(res(b['image']), b['pos'][0], b['pos'][1], tuple(b['size']))
+# trees (data/trees.json, summer) are painted among them by their trunk line
+items = [(b['z_line'], 'b', b) for b in B.values()]
+TP = os.path.join(ROOT, 'data/trees.json')
+T = json.load(open(TP)) if os.path.exists(TP) else {'trees': [], 'sprites': {}}
+for t in T['trees']:
+    items.append((t['y'], 't', t))
+tree_img = {}
+for z, kind, o in sorted(items, key=lambda i: i[0]):
+    if kind == 'b':
+        put(res(o['image']), o['pos'][0], o['pos'][1], tuple(o['size']))
+        continue
+    nm = o['name']
+    if nm not in tree_img:
+        im = Image.open(res(T['sprites'][nm]['branches'])).convert('RGBA')
+        im.alpha_composite(Image.open(res(T['sprites'][nm]['crown_image'])).convert('RGBA'))
+        tree_img[nm] = im
+    im = tree_img[nm].transpose(Image.FLIP_LEFT_RIGHT) if o['flip'] else tree_img[nm]
+    sc = o['scale'] * 0.5
+    w, h = im.size
+    im = im.resize((max(1, round(w * sc / F)), max(1, round(h * sc / F))), Image.LANCZOS)
+    mm.alpha_composite(im, (round((o['x'] - w * sc / 2) / F), round((o['y'] - (h - 8) * sc) / F)))
 
 out = mm.convert('RGB').resize((WW // 8, WH // 8), Image.LANCZOS)
 out.save(os.path.join(ROOT, 'art/game/minimap.png'))
 mm.convert('RGB').save('/tmp/minimap_x4.png')
-print('minimap', out.size, len(B), 'buildings')
+print('minimap', out.size, len(B), 'buildings', len(T['trees']), 'trees')

@@ -57,6 +57,7 @@ func _ready() -> void:
 	_walls()
 	_keep_exterior()
 	_base_grass()
+	_trees()
 	_player()
 	_clouds()
 	_grade()
@@ -207,6 +208,10 @@ const WIND_ALOFT_MS := 6.5
 const SURFACE_FACTOR := 0.45
 const SURFACE_TURN := deg_to_rad(25.0)
 var wind_t := 0.0
+## the trees' wind (scripts/Trees.gd): strength (0 calm .. 1 breeze .. 2.5 gale) and the screen-x share of the heading
+var wind_strength := 1.0
+var wind_dir_x := 1.0
+var trees: Node2D
 var cloud_drift := Vector2.ZERO
 var grass_drift := Vector2.ZERO
 
@@ -216,6 +221,11 @@ func _wind(dt: float) -> void:
 	var aloft := WIND_PREVAIL + 0.22 * sin(t / 340.0) + 0.10 * sin(t / 97.0 + 1.7)          # slow meander
 	var speed := WIND_ALOFT_MS * PX_PER_M * (1.0 + 0.12 * sin(t / 150.0 + 0.6))
 	var surface := aloft - SURFACE_TURN                                                         # left of the wind aloft
+	wind_dir_x = cos(surface)
+	if args.has("wind"):
+		wind_strength = float(args["wind"])
+	else:   # gentle weather: the breeze rises and falls over minutes
+		wind_strength = speed * SURFACE_FACTOR / PX_PER_M / 2.9 * (0.8 + 0.45 * sin(t / 53.0 + 1.1) * sin(t / 131.0 + 0.4))
 	cloud_drift += Vector2(cos(aloft), sin(aloft)) * speed * dt
 	grass_drift += Vector2(cos(surface), sin(surface)) * speed * SURFACE_FACTOR * dt
 	if cloud_map:
@@ -298,6 +308,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		grade_rect.visible = not grade_rect.visible
 	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_F3:
 		_toggle_ground()
+	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_F6 and trees:
+		trees.next_season()                    # until the game has a calendar
 	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_F11:
 		var win := get_window()
 		win.mode = Window.MODE_MAXIMIZED if win.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
@@ -845,6 +857,16 @@ func _flicker() -> void:
 		g.modulate.a = clampf(n, 0.0, 1.0)
 		var k: float = f[1] * (0.96 + 0.05 * sin(t * 5.1 + ph))
 		g.scale = Vector2(k, k * 0.85)
+
+## the fantasy trees: data/trees.json (tools/trees_v1.py), scripts/Trees.gd, shaders/tree.gdshader
+func _trees() -> void:
+	if not FileAccess.file_exists("res://data/trees.json") or args.has("notrees"):
+		return
+	trees = Node2D.new()
+	trees.name = "Trees"
+	trees.set_script(load("res://scripts/Trees.gd"))
+	add_child(trees)
+	trees.setup(self)
 
 ## grass over building / wall bases, swaying in the wind (tools/base_grass.py, shaders/grass_sway.gdshader)
 func _base_grass() -> void:
