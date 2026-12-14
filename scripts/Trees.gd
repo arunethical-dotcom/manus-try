@@ -98,7 +98,10 @@ func setup(world: Node2D) -> void:
 	var sh: Shader = load("res://shaders/tree.gdshader")
 	var meshes := {}; var texb := {}; var texc := {}
 	var shade_layer := Node2D.new(); shade_layer.name = "TreeShade"; shade_layer.z_index = 1; add_child(shade_layer)
-	var shade_tex := _shade_texture()
+	var canopy_tex: Texture2D = load("res://art/game/trees/canopyshade.png")
+	var bed_tex: Texture2D = load("res://art/game/trees/rootbed.png")
+	var mul_mat := CanvasItemMaterial.new(); mul_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
+	var tuft_tex: Array = [load("res://art/game/plants/wildtuft_1_leaves.png"), load("res://art/game/plants/wildtuft_2_leaves.png")]
 	if W.args.has("season"):
 		season = maxi(0, SEASONS.find(String(W.args["season"])))
 		from = season
@@ -153,13 +156,36 @@ func setup(world: Node2D) -> void:
 			mi.material = m
 			node.add_child(mi)
 			mats.append(m)
-		# soft shade on the grass under the crown (ambient, no sun direction)
-		var shd := Sprite2D.new()
-		shd.texture = shade_tex
-		shd.position = node.position + Vector2(0, -2)
+		# tie the tree to the ground (ambient only, no sun direction): a soft shade under the crown, a bed of
+		# darker soil and moss round the roots, and grass tufts growing over the root ends
 		var cw: float = (cb[2] - cb[0]) * sc
-		shd.scale = Vector2(cw * 0.95 / shade_tex.get_width(), cw * 0.30 / shade_tex.get_height())
+		var shd := Sprite2D.new()
+		shd.texture = canopy_tex; shd.material = mul_mat
+		shd.position = node.position + Vector2(0, -cw * 0.06)
+		shd.scale = Vector2(cw * 1.05 / canopy_tex.get_width(), cw * 0.42 / canopy_tex.get_height())
 		shade_layer.add_child(shd)
+		var rs: Array = S["roots"]["span"]
+		var rw: float = (float(rs[1]) - float(rs[0])) * sc
+		var bed := Sprite2D.new()
+		bed.texture = bed_tex; bed.material = mul_mat
+		bed.position = node.position + Vector2(((float(rs[0]) + float(rs[1])) * 0.5 - sz.x * 0.5) * sc * (-1.0 if flip else 1.0), -rw * 0.04)
+		bed.scale = Vector2(rw * 1.35 / bed_tex.get_width(), rw * 0.5 / bed_tex.get_height())
+		bed.rotation = (r.randf() - 0.5) * 0.2
+		shade_layer.add_child(bed)
+		var edge: Array = S["roots"]["edge"]
+		var nt := 3 + r.randi() % 3
+		for k in nt:
+			var e: Array = edge[int((k + 0.3 + r.randf() * 0.4) / nt * (edge.size() - 1))]
+			var tuft := Sprite2D.new()
+			var tt: Texture2D = tuft_tex[r.randi() % tuft_tex.size()]
+			tuft.texture = tt
+			tuft.centered = false
+			tuft.offset = Vector2(-tt.get_width() * 0.5, -(tt.get_height() - 8.0))
+			var ws: float = (0.55 + r.randf() * 0.35) * 0.25 / sc        # world size of a tuft, in the tree's own px
+			tuft.scale = Vector2(ws * (-1.0 if r.randf() < 0.5 else 1.0), ws)
+			tuft.position = Vector2(float(e[0]) - sz.x * 0.5, float(e[1]) - (sz.y - 8.0) + 3.0 + r.randf() * 5.0)
+			tuft.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			node.add_child(tuft)
 		# trunk: an ellipse on the ground blocks Kael
 		var tr_r: float = float(D["kinds"][kind]["trunk_r"]) * float(T["scale"]) * 0.85
 		var cp := CollisionPolygon2D.new()

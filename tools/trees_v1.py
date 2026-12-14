@@ -122,7 +122,12 @@ def sprites():
             m = cv2.resize(u, (max(1, W // (2 * Q)), max(1, H // (2 * Q))), interpolation=cv2.INTER_AREA) > 60
             ys, xs = np.nonzero(c > 0)
             pr = np.random.RandomState(len(S) + 7).choice(len(xs), 160, replace=False)
+            # where the roots meet the ground: the lowest opaque pixel of each column near the base
+            bot = a[H - 60:] > 0
+            cols = np.nonzero(bot.any(axis=0))[0]
+            edge = [[int(x), int(H - 60 + np.nonzero(bot[:, x])[0].max())] for x in cols[::max(1, len(cols) // 24)]]
             S[nm] = dict(kind=kind, W=W, H=H, mask=m, ax=W / (4 * Q), ay=(H - 8) / (2 * Q),
+                         roots=dict(span=[int(cols.min()), int(cols.max())], edge=edge),
                          half=(xs.max() - xs.min()) / 4.0, crown=[int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())],
                          pts=[[int(xs[k]), int(ys[k])] for k in pr])
     return S
@@ -240,7 +245,7 @@ def plant():
     for i, t in enumerate(trees):
         t['id'] = i
     out = dict(kinds={k: dict(trunk_r=v['r'], scale=v['scale']) for k, v in KINDS.items()},
-               sprites={nm: dict(size=[s['W'], s['H']], crown=s['crown'], pts=s['pts'],
+               sprites={nm: dict(size=[s['W'], s['H']], crown=s['crown'], pts=s['pts'], roots=s['roots'],
                                  branches='res://art/game/trees/%s_branches.png' % nm,
                                  crown_image='res://art/game/trees/%s_crown.png' % nm) for nm, s in S.items()},
                trees=trees)
