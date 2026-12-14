@@ -96,10 +96,6 @@ func setup(world: Node2D) -> void:
 	var D: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/trees.json"))
 	var sh: Shader = load("res://shaders/tree.gdshader")
 	var meshes := {}; var texb := {}; var texc := {}
-	var shade_layer := Node2D.new(); shade_layer.name = "TreeShade"; shade_layer.z_index = 1; add_child(shade_layer)
-	var shade_mat := ShaderMaterial.new(); shade_mat.shader = load("res://shaders/tree_shade.gdshader")
-	var bed_tex: Texture2D = load("res://art/game/trees/rootbed.png")
-	var mul_mat := CanvasItemMaterial.new(); mul_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
 	if W.args.has("season"):
 		season = maxi(0, SEASONS.find(String(W.args["season"])))
 		from = season
@@ -155,24 +151,7 @@ func setup(world: Node2D) -> void:
 			mi.material = m
 			node.add_child(mi)
 			mats.append(m)
-		# tie the tree to the ground (ambient only, no sun direction): a soft shade under the crown, a bed of
-		# darker soil and moss round the roots, and grass tufts growing over the root ends
-		# the crown's own outline laid flat on the ground, straight under it (no sun), dark green
-		var shd := Sprite2D.new()
-		shd.texture = load("res://art/game/trees/%s_shade.png" % nm); shd.material = shade_mat
-		shd.flip_h = flip
-		shd.scale = Vector2(sc * 2.0, sc * 2.0)
-		var stex: Texture2D = shd.texture
-		shd.position = node.position + Vector2(((cb[0] + cb[2]) * 0.5 - sz.x * 0.5) * sc * (-1.0 if flip else 1.0), -stex.get_height() * sc * 0.2)
-		shade_layer.add_child(shd)
-		var rs: Array = S["roots"]["span"]
-		var rw: float = (float(rs[1]) - float(rs[0])) * sc
-		var bed := Sprite2D.new()
-		bed.texture = bed_tex; bed.material = mul_mat
-		bed.position = node.position + Vector2(((float(rs[0]) + float(rs[1])) * 0.5 - sz.x * 0.5) * sc * (-1.0 if flip else 1.0), -rw * 0.04)
-		bed.scale = Vector2(rw * 1.35 / bed_tex.get_width(), rw * 0.5 / bed_tex.get_height())
-		bed.rotation = (r.randf() - 0.5) * 0.2
-		shade_layer.add_child(bed)
+		# no shade decals: the ground itself is deeper, lusher grass under each crown (tools/ground_v3.py)
 		# (the painted roots carry their own grass and moss)
 		# trunk: an ellipse on the ground blocks Kael
 		var tr_r: float = float(D["kinds"][kind]["trunk_r"]) * float(T["scale"]) * 0.85
@@ -197,7 +176,7 @@ func setup(world: Node2D) -> void:
 		var delay: float = (K["order"] * 0.6 + r.randf() * 0.4) * SEASON_CHANGE_S * 0.6
 		var trunk := Rect2(node.position + Vector2(-sz.x * 0.14 * sc, -gb * 0.55 * sc), Vector2(sz.x * 0.28 * sc, gb * 0.55 * sc + 4.0))
 		trees.append({"node": node, "mb": mats[0], "mc": mats[1], "kind": kind, "K": K, "rect": wr, "crect": crect, "trunk": trunk,
-			"span": span, "gb": gb, "shade": shd, "pts": S["pts"], "sz": sz, "sc": sc, "flip": flip,
+			"span": span, "gb": gb, "pts": S["pts"], "sz": sz, "sc": sc, "flip": flip,
 			"f": K["f"] * (0.8 + r.randf() * 0.45), "zeta": 0.10 + r.randf() * 0.15, "stiff": K["stiff"] * (0.8 + r.randf() * 0.4),
 			"det": K["det"] * (0.7 + r.randf() * 0.6), "tseed": r.randf() * 900.0, "lean": (r.randf() - 0.5) * 3.0,
 			"delay": delay, "mx": 1.0, "thin": THIN[season], "bend": 0.0, "vel": 0.0, "b2": 0.0, "v2": 0.0, "fade": 1.0, "load": 1.0})
@@ -223,14 +202,6 @@ func setup(world: Node2D) -> void:
 			air = mm
 		else:
 			ground = mm
-
-func _shade_texture() -> Texture2D:
-	var gr := Gradient.new()
-	gr.set_color(0, Color(0.09, 0.15, 0.06, 0.48))
-	gr.set_color(1, Color(0.09, 0.15, 0.06, 0.0))
-	var gt := GradientTexture2D.new(); gt.gradient = gr; gt.fill = GradientTexture2D.FILL_RADIAL
-	gt.fill_from = Vector2(0.5, 0.5); gt.fill_to = Vector2(1.0, 0.5); gt.width = 128; gt.height = 128
-	return gt
 
 func _leaf_texture() -> Texture2D:
 	var img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
@@ -306,7 +277,6 @@ func _process(dt: float) -> void:
 		T["thin"] = thin
 		var fol: float = clampf(1.0 - thin, 0.0, 1.0)
 		var load: float = 0.12 + 0.88 * fol
-		(T["shade"] as Sprite2D).self_modulate.a = 0.3 + 0.7 * fol
 		# trunk spring: steady push + gusts + this tree's turbulence, scaled by the leaves it carries
 		var w := wind_at(x)
 		var tb := _turb(float(T["tseed"]), t)

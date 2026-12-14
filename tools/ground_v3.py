@@ -187,6 +187,12 @@ def main(dump):
         col = lerp(col, OLIVE, moss * 0.6)
         earth_soft = np.clip(np.exp(-dP / 34) * 0.9 + np.exp(-dB / 22) * 0.35, 0, 1) * (~pm)
         col = lerp(col, EARTH, earth_soft)
+    # under the trees the ground itself changes (no shade decal): the crown's outline laid flat on the ground,
+    # straight under it (no sun), becomes deep, lusher grass with a ragged edge; olive moss gathers round the trunk
+    under, near_trunk = under_trees(qw, qh, noise)
+    col = lerp(col, hexc('#4E7C34'), under * 0.80)
+    col = lerp(col, hexc('#5E7A30'), near_trunk * 0.45)
+    golden = golden * (1 - under); deep = np.maximum(deep, under); moss = np.maximum(moss, near_trunk * 0.8)
     col = lerp(col, DUST, np.exp(-dP / (5 if KEPT else 12)) * (0.4 if KEPT else 0.7) * (~pm))
     col = cv2.GaussianBlur(col, (0, 0), 1.1)                       # ~9 world px: soft but defined edges
     # warm / cool light and contact shade baked in (one less map for the shader to read)
@@ -315,6 +321,48 @@ def main(dump):
                'atlas_size': [AW, AH], 'rects': rects, 'kind': kind, 'patches': [], 'scatter': []},
               open(os.path.join(ROOT, 'data/ground3.json'), 'w'), separators=(',', ':'))
     print('ground v3: pave chunks', len(pave), 'patches', len(patches), 'scatter', len(inst), 'items', len(items))
+
+
+def under_trees(qw, qh, noise):
+    """Where the ground under each tree's crown is (0..1, control resolution) and the moss ring round its trunk."""
+    p = os.path.join(ROOT, 'data/trees.json')
+    under = np.zeros((qh, qw), np.float32); trunk = np.zeros((qh, qw), np.float32)
+    if not os.path.exists(p):
+        return under, trunk
+    D = json.load(open(p))
+    alpha = {}
+    for t in D['trees']:
+        S = D['sprites'][t['name']]
+        if t['name'] not in alpha:
+            a = Image.open(os.path.join(ROOT, S['crown_image'][6:])).split()[-1]
+            alpha[t['name']] = a.crop(tuple(S['crown']))
+        x0, y0, x1, y1 = S['crown']
+        sc = t['scale'] * 0.5; fx = -1.0 if t.get('flip') else 1.0
+        cw = (x1 - x0) * sc; dp = cw * 0.62                       # a round crown, seen in 3/4 view
+        w, h = max(3, int(cw / Q)), max(2, int(dp / Q))
+        m = np.asarray(alpha[t['name']].resize((w, h), Image.LANCZOS), np.float32) / 255.0
+        if t.get('flip'):
+            m = m[:, ::-1]
+        cx = t['x'] + ((x0 + x1) * 0.5 - S['size'][0] * 0.5) * sc * fx
+        cy = t['y'] - dp * 0.15
+        ox, oy = int(round(cx / Q - w / 2)), int(round(cy / Q - h / 2))
+        X0, Y0, X1, Y1 = max(0, ox), max(0, oy), min(qw, ox + w), min(qh, oy + h)
+        if X1 <= X0 or Y1 <= Y0:
+            continue
+        under[Y0:Y1, X0:X1] = np.maximum(under[Y0:Y1, X0:X1], m[Y0 - oy:Y1 - oy, X0 - ox:X1 - ox])
+        # moss round the trunk foot: a small oval, wider than deep
+        rx, ry = max(2.0, cw * 0.22 / Q), max(1.5, cw * 0.11 / Q)
+        tx, ty = t['x'] / Q, t['y'] / Q
+        a0, a1, b0, b1 = max(0, int(tx - rx * 2)), min(qw, int(tx + rx * 2) + 1), max(0, int(ty - ry * 2)), min(qh, int(ty + ry * 2) + 1)
+        yy, xx = np.mgrid[b0:b1, a0:a1].astype(np.float32)
+        d = np.sqrt(((xx - tx) / rx) ** 2 + ((yy - ty) / ry) ** 2)
+        trunk[b0:b1, a0:a1] = np.maximum(trunk[b0:b1, a0:a1], np.clip(1.4 - d, 0, 1))
+    # ragged, grassy edges (patches never have clean outlines), a little softness so tiles blend
+    under = cv2.GaussianBlur(cv2.dilate(under, np.ones((3, 3), np.uint8)), (0, 0), 1.2)
+    rag = noise(48, 81) * 0.6 + noise(16, 82) * 0.4
+    under = smooth(under + (rag - 0.5) * 0.55, 0.30, 0.62)
+    trunk = smooth(cv2.GaussianBlur(trunk, (0, 0), 0.8) + (noise(24, 83) - 0.5) * 0.6, 0.25, 0.7) * under
+    return under, trunk
 
 
 if __name__ == '__main__':
