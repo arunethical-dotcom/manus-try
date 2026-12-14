@@ -190,9 +190,9 @@ def main(dump):
     # under the trees the ground itself changes (no shade decal): the crown's outline laid flat on the ground,
     # straight under it (no sun), becomes deep, lusher grass with a ragged edge; olive moss gathers round the trunk
     under, near_trunk = under_trees(qw, qh, noise)
-    col = lerp(col, hexc('#4E7C34'), under * 0.80)
-    col = lerp(col, hexc('#5E7A30'), near_trunk * 0.45)
-    golden = golden * (1 - under); deep = np.maximum(deep, under); moss = np.maximum(moss, near_trunk * 0.8)
+    col = lerp(col, hexc('#4A7A34'), under * 0.95)
+    col = lerp(col, hexc('#64803A'), near_trunk * 0.35)
+    golden = golden * (1 - under); deep = np.maximum(deep, under); moss = np.maximum(moss, near_trunk * 0.7)
     col = lerp(col, DUST, np.exp(-dP / (5 if KEPT else 12)) * (0.4 if KEPT else 0.7) * (~pm))
     col = cv2.GaussianBlur(col, (0, 0), 1.1)                       # ~9 world px: soft but defined edges
     # warm / cool light and contact shade baked in (one less map for the shader to read)
@@ -324,46 +324,61 @@ def main(dump):
 
 
 def under_trees(qw, qh, noise):
-    """Where the ground under each tree's crown is (0..1, control resolution) and the moss ring round its trunk."""
+    """Lusher, deeper grass under the trees (0..1, control resolution) and moss at some trunk feet.
+
+    Balanced, never the same twice: each tree gets its own amount (some barely any), its own size (a part of the
+    crown, not all of it), a small drift off the trunk, and an outline that breaks into clumps and islands towards
+    its edge. Thin crowns (silverbark) shelter less than full ones; the tended lawns get less than the wild woods.
+    """
     p = os.path.join(ROOT, 'data/trees.json')
     under = np.zeros((qh, qw), np.float32); trunk = np.zeros((qh, qw), np.float32)
     if not os.path.exists(p):
         return under, trunk
     D = json.load(open(p))
+    KIND = {'elder_oak': (0.78, 1.0), 'weeping_heart': (0.72, 1.0), 'silverbark': (0.72, 0.92)}   # (size, amount)
+    rag = noise(48, 81) * 0.6 + noise(16, 82) * 0.4                  # ragged grassy edge
+    clump = noise(56, 84) * 0.6 + noise(18, 85) * 0.4                 # where the outer part breaks into islands
+    mossn = noise(24, 83)
     alpha = {}
     for t in D['trees']:
         S = D['sprites'][t['name']]
+        r = np.random.RandomState(int(t['seed']) % 100000 + 7)
         if t['name'] not in alpha:
             a = Image.open(os.path.join(ROOT, S['crown_image'][6:])).split()[-1]
             alpha[t['name']] = a.crop(tuple(S['crown']))
         x0, y0, x1, y1 = S['crown']
         sc = t['scale'] * 0.5; fx = -1.0 if t.get('flip') else 1.0
-        cw = (x1 - x0) * sc; dp = cw * 0.62                       # a round crown, seen in 3/4 view
+        size_k, amt_k = KIND.get(t['kind'], (0.65, 0.8))
+        amount = amt_k * (r.uniform(0.3, 0.45) if r.rand() < 0.18 else r.uniform(0.72, 1.0))
+        if t['zone'] != 'woods':
+            amount *= 0.85                                           # tended lawns: gentler
+        cw = (x1 - x0) * sc * size_k * r.uniform(0.85, 1.15); dp = cw * 0.62 * r.uniform(0.85, 1.1)
         w, h = max(3, int(cw / Q)), max(2, int(dp / Q))
         m = np.asarray(alpha[t['name']].resize((w, h), Image.LANCZOS), np.float32) / 255.0
         if t.get('flip'):
             m = m[:, ::-1]
-        cx = t['x'] + ((x0 + x1) * 0.5 - S['size'][0] * 0.5) * sc * fx
-        cy = t['y'] - dp * 0.15
+        if r.rand() < 0.5:
+            m = m[:, ::-1]
+        cx = t['x'] + ((x0 + x1) * 0.5 - S['size'][0] * 0.5) * sc * fx + r.uniform(-0.12, 0.12) * cw
+        cy = t['y'] - dp * r.uniform(0.0, 0.25)
         ox, oy = int(round(cx / Q - w / 2)), int(round(cy / Q - h / 2))
         X0, Y0, X1, Y1 = max(0, ox), max(0, oy), min(qw, ox + w), min(qh, oy + h)
         if X1 <= X0 or Y1 <= Y0:
             continue
-        under[Y0:Y1, X0:X1] = np.maximum(under[Y0:Y1, X0:X1], m[Y0 - oy:Y1 - oy, X0 - ox:X1 - ox])
-        # moss round the trunk foot: a small oval, wider than deep
-        rx, ry = max(2.0, cw * 0.22 / Q), max(1.5, cw * 0.11 / Q)
-        tx, ty = t['x'] / Q, t['y'] / Q
-        a0, a1, b0, b1 = max(0, int(tx - rx * 2)), min(qw, int(tx + rx * 2) + 1), max(0, int(ty - ry * 2)), min(qh, int(ty + ry * 2) + 1)
-        yy, xx = np.mgrid[b0:b1, a0:a1].astype(np.float32)
-        d = np.sqrt(((xx - tx) / rx) ** 2 + ((yy - ty) / ry) ** 2)
-        trunk[b0:b1, a0:a1] = np.maximum(trunk[b0:b1, a0:a1], np.clip(1.4 - d, 0, 1))
-    # ragged, grassy edges (patches never have clean outlines), a little softness so tiles blend
-    under = cv2.GaussianBlur(cv2.dilate(under, np.ones((3, 3), np.uint8)), (0, 0), 1.2)
-    rag = noise(48, 81) * 0.6 + noise(16, 82) * 0.4
-    under = smooth(under + (rag - 0.5) * 0.55, 0.30, 0.62)
-    trunk = smooth(cv2.GaussianBlur(trunk, (0, 0), 0.8) + (noise(24, 83) - 0.5) * 0.6, 0.25, 0.7) * under
+        m = cv2.GaussianBlur(m, (0, 0), 1.0)[Y0 - oy:Y1 - oy, X0 - ox:X1 - ox]
+        yy, xx = np.mgrid[Y0:Y1, X0:X1].astype(np.float32)
+        d = np.sqrt(((xx - t['x'] / Q) / (w / 2)) ** 2 + ((yy - t['y'] / Q) / (h / 2)) ** 2)
+        core = np.clip(1.0 - d, 0, 1)
+        m = m * smooth(clump[Y0:Y1, X0:X1] + core * 0.8, 0.40, 0.58)            # solid near the trunk, islands outside
+        m = smooth(m + (rag[Y0:Y1, X0:X1] - 0.5) * 0.45, 0.22, 0.52) * amount * (0.6 + 0.4 * smooth(core, 0.0, 0.6))   # richest near the trunk
+        under[Y0:Y1, X0:X1] = np.maximum(under[Y0:Y1, X0:X1], m)
+        # moss at the trunk foot of about half the trees, more in the woods
+        if r.rand() < (0.55 if t['zone'] == 'woods' else 0.3):
+            rx, ry = max(2.0, cw * 0.30 / Q), max(1.5, cw * 0.14 / Q)
+            dd = np.sqrt(((xx - t['x'] / Q) / rx) ** 2 + ((yy - t['y'] / Q) / ry) ** 2)
+            mm = smooth(np.clip(1.3 - dd, 0, 1) + (mossn[Y0:Y1, X0:X1] - 0.5) * 0.7, 0.3, 0.7) * r.uniform(0.4, 0.9)
+            trunk[Y0:Y1, X0:X1] = np.maximum(trunk[Y0:Y1, X0:X1], mm)
     return under, trunk
-
 
 if __name__ == '__main__':
     main(sys.argv[1])
