@@ -115,22 +115,37 @@ class Tree:
         return b
 
     def roots(s, r_trunk):
+        """buttress roots: they leave the trunk high, spread over the ground and sink at the tip."""
         P, R = s.P, s.R
         n = P.get('roots', 0)
         az0 = R.uniform(0, 2 * math.pi)
         for j in range(n):
-            az = az0 + 2 * math.pi * j / n + R.uniform(-0.3, 0.3)
-            out = np.array([math.cos(az), math.sin(az), 0.0])
-            L = r_trunk * R.uniform(*P['root_len'])
-            m = 9; pts = []; rad = []
-            r0 = r_trunk * R.uniform(0.42, 0.6)
+            az = az0 + 2 * math.pi * j / n + R.uniform(-0.25, 0.25)
+            out = np.array([math.cos(az), math.sin(az), 0.0]); side = np.array([-out[1], out[0], 0.0])
+            front = -math.sin(az)                              # > 0: toward the viewer
+            L = r_trunk * R.uniform(*P['root_len']) * (1.0 - 0.4 * max(0.0, front))   # front roots look shorter from above
+            r0 = r_trunk * R.uniform(0.55, 0.72)
+            curl = R.uniform(-0.3, 0.3)
+            m = 14; pts = []; rad = []
             for i in range(m + 1):
                 t = i / m
-                p = out * (r_trunk * 0.55 + L * t)
-                p = p + np.array([R.gauss(0, 1.2), R.gauss(0, 1.2), 0])
-                h = r_trunk * 1.25 * (1 - t) ** 1.6 + r0 * 0.25 * math.sin(t * math.pi)
-                pts.append(np.array([p[0], p[1], h])); rad.append(r0 * (1 - 0.88 * t) + 1.0)
+                p = out * (r_trunk * 0.55 + L * t) + side * curl * L * t * t
+                p = p + np.array([R.gauss(0, 0.8), R.gauss(0, 0.8), 0])
+                h = r_trunk * 1.25 * (1 - t) ** 2.0 + r0 * 0.45 * (1 - t) ** 0.7
+                if t > 0.8:
+                    h -= (t - 0.8) / 0.2 * r0 * 0.3                # the tip dives under the soil
+                pts.append(np.array([p[0], p[1], h])); rad.append(r0 * (0.28 + 0.72 * (1 - t) ** 1.1))
             b = Branch(pts, rad, 0); b.root = True; s.branches.append(b)
+            if R.random() < 0.4:                               # a smaller root forking off
+                k = R.randint(5, 8); ang = R.choice([-1, 1]) * R.uniform(0.5, 0.9)
+                d2 = out * math.cos(ang) + side * math.sin(ang); L2 = L * R.uniform(0.35, 0.55)
+                q0 = pts[k]; pts2 = []; rad2 = []
+                for i in range(9):
+                    t = i / 8
+                    q = q0 + d2 * L2 * t
+                    pts2.append(np.array([q[0], q[1], max(-1.5, q0[2] * (1 - t) ** 2 - (t > 0.8) * 1.5)])); rad2.append(rad[k] * 0.55 * (1 - t) ** 0.9 + 0.6)
+                b2 = Branch(pts2, rad2, 1); b2.root = True; s.branches.append(b2)
+        s.root_r = r_trunk
 
 # ---------------------------------------------------------------- drawing
 class Painter:
@@ -177,7 +192,7 @@ def draw_branches(tree, pnt, bark, out_png, moss=0.0, seed=0):
         ctx.line_to(p1[0] - px * r1, p1[1] - py * r1); ctx.line_to(p0[0] - px * r0, p0[1] - py * r0)
         ctx.close_path(); ctx.fill()
         ctx.new_path(); ctx.arc(p1[0], p1[1], r1, 0, 2 * math.pi); ctx.fill()
-        if i == 0:
+        if i == 0 and (b.root or b.level > 0):        # the trunk's foot stays flat: the roots make the flare
             ctx.new_path(); ctx.arc(p0[0], p0[1], r0, 0, 2 * math.pi); ctx.fill()
     for b in blist0:
         for i in range(len(b.pts) - 1):
@@ -234,7 +249,7 @@ def draw_branches(tree, pnt, bark, out_png, moss=0.0, seed=0):
             for i in range(len(sc)):
                 h = b.pts[i][2]
                 if not b.root and h > 120: break
-                for _ in range(int(moss * b.rad[i] * 0.6)):
+                for _ in range(int(moss * b.rad[i] * 0.3)):
                     ox = R.uniform(-0.8, 0.8) * b.rad[i]
                     oy = -b.rad[i] * R.uniform(0.25, 0.9) if b.root else R.uniform(-1, 1) * 6
                     if not b.root and abs(ox) > 0.7 * b.rad[i]: continue
@@ -242,6 +257,73 @@ def draw_branches(tree, pnt, bark, out_png, moss=0.0, seed=0):
                     ctx.new_path(); ctx.arc(sc[i][0] + ox, sc[i][1] + oy, R.uniform(1.0, 2.3), 0, 6.283)
                     ctx.set_source_rgba(*c, 0.9); ctx.fill()
     surf.flush(); surf.write_to_png(out_png)
+
+GRASS = [hexc(c) for c in ('#3A5A22', '#5F7F40', '#78994F', '#87A85A', '#9CBC68', '#B4D07A')]
+LITTER = [hexc(c) for c in ('#6B4A2A', '#8A6A34', '#9A7A3A', '#6E7A34')]
+PEBBLE = [hexc(c) for c in ('#5A5650', '#8A857C', '#B5AFA4')]
+
+def tuft(ctx, x, y, R, size=1.0):
+    """a small clump of grass blades rooted at (x, y)."""
+    blades = [(R.uniform(-6, 6) * size, R.uniform(-1.4, 1.4)) for _ in range(R.randint(7, 11))]
+    for bx, lean in sorted(blades, key=lambda b: abs(b[0])):
+        Lb = R.uniform(9, 17) * size * (1 - abs(bx) / (14 * size))
+        tx, ty = x + bx + lean * Lb * 0.5, y - Lb
+        for w, col in ((3.2 * size, GRASS[0]), (1.8 * size, GRASS[R.randint(2, 5)])):
+            ctx.new_path(); ctx.move_to(x + bx * 0.4, y + 1); ctx.curve_to(x + bx * 0.7, y - Lb * 0.5, tx - lean, ty + Lb * 0.2, tx, ty)
+            ctx.set_source_rgb(*col); ctx.set_line_width(w); ctx.stroke()
+
+def draw_ground(tree, pnt, png, seed=0):
+    """where the tree meets the ground: grass over the root tips and between the roots, moss pillows,
+    a few fallen leaves and pebbles. Front half only, so nothing sits on top of the trunk."""
+    R = random.Random(seed + 101)
+    surf = cairo.ImageSurface.create_from_png(png); ctx = cairo.Context(surf)
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    rr = getattr(tree, 'root_r', 20.0)
+    spots = []
+    for b in tree.branches:
+        if not b.root:
+            continue
+        tip = b.pts[-1]
+        if tip[1] < rr * 0.6 and b.level == 0 and R.random() < 0.7:   # tips on the sides and in front
+            o = (tip - b.pts[-3]); o = o / (np.linalg.norm(o) + 1e-6)
+            spots.append(('clod', tip, b.rad[-1]))
+            if R.random() < 0.6:
+                spots.append(('tuft', tip + o * rr * 0.1, 0.6 + rr / 90.0))
+        mid = b.pts[len(b.pts) * 2 // 3]
+        if mid[1] < 0 and R.random() < 0.6:
+            spots.append(('moss', mid, 1.0))
+    for k in range(R.randint(2, 3)):                       # between the roots, in front of the trunk
+        a = R.uniform(-2.4, -0.7)
+        spots.append(('tuft', np.array([math.cos(a) * rr * 1.3, math.sin(a) * rr * 1.2, 0.0]), 0.7 + rr / 90.0))
+    for k in range(R.randint(6, 10)):                      # litter on the ground in front
+        a = R.uniform(-3.0, -0.1); d = rr * R.uniform(1.0, 2.6)
+        spots.append(('leaf' if R.random() < 0.7 else 'pebble', np.array([math.cos(a) * d, math.sin(a) * d * 0.9, 0.0]), 1.0))
+    for kind, p, sz in sorted(spots, key=lambda s: -pnt.depth(s[1])):
+        x, y = pnt.proj(np.array([p[0], p[1], max(0.0, p[2])]))
+        if kind == 'tuft':
+            tuft(ctx, x, y + 2, R, sz)
+        elif kind == 'clod':                                # the root tip disappears into a low mound of soil and moss
+            w = sz * 1.9 + 3
+            ctx.new_path(); ctx.save(); ctx.translate(x, y + 1); ctx.scale(w, w * 0.55); ctx.arc(0, 0, 1, math.pi, 2 * math.pi); ctx.restore()
+            ctx.close_path()
+            g = cairo.LinearGradient(x, y - w * 0.5, x, y + 1); g.add_color_stop_rgb(0, *hexc('#7A5A3A')); g.add_color_stop_rgb(1, *hexc('#4A3220'))
+            ctx.set_source(g); ctx.fill_preserve(); ctx.set_source_rgb(*BARK['brown'][0]); ctx.set_line_width(0.8); ctx.stroke()
+            for _ in range(3):
+                ctx.new_path(); ctx.arc(x + R.uniform(-w * 0.6, w * 0.6), y - R.uniform(0, w * 0.35), R.uniform(1.4, 2.4), 0, 6.283)
+                ctx.set_source_rgb(*MOSS[R.randint(1, 3)]); ctx.fill()
+        elif kind == 'moss':
+            for _ in range(5):
+                mx, my = x + R.gauss(0, 4), y + R.gauss(0, 2)
+                ctx.new_path(); ctx.save(); ctx.translate(mx, my); ctx.scale(1, 0.7); ctx.arc(0, 0, R.uniform(2.5, 4.5), 0, 6.283); ctx.restore()
+                ctx.set_source_rgb(*MOSS[R.randint(1, 3)]); ctx.fill_preserve(); ctx.set_source_rgb(*MOSS[0]); ctx.set_line_width(0.7); ctx.stroke()
+        elif kind == 'leaf':
+            leaf_path(ctx, x, y, R.uniform(0, 6.28), R.uniform(6, 9), R.uniform(3.5, 5))
+            ctx.set_source_rgb(*LITTER[R.randint(0, 3)]); ctx.fill_preserve(); ctx.set_source_rgb(*BARK['brown'][0]); ctx.set_line_width(0.7); ctx.stroke()
+        else:
+            ctx.new_path(); ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.65); ctx.arc(0, 0, R.uniform(2.5, 4.0), 0, 6.283); ctx.restore()
+            g = cairo.LinearGradient(x, y - 3, x, y + 3); g.add_color_stop_rgb(0, *PEBBLE[2]); g.add_color_stop_rgb(1, *PEBBLE[1])
+            ctx.set_source(g); ctx.fill_preserve(); ctx.set_source_rgb(*PEBBLE[0]); ctx.set_line_width(0.8); ctx.stroke()
+    surf.flush(); surf.write_to_png(png)
 
 def leaf_path(ctx, x, y, ang, L, W):
     ca, sa = math.cos(ang), math.sin(ang)
@@ -468,7 +550,7 @@ def colonise(P, seed):
         rad[i] = max(0.35, r)
     for i in range(len(pts)):
         t = i / (len(pts) - 1)
-        rad[i] = max(rad[i], P['trunk_r'] * (1 - (1 - P.get('limb_frac', 0.62)) * t) * (1 + 0.5 * max(0, 0.18 - t) / 0.18))
+        rad[i] = max(rad[i], P['trunk_r'] * (1 - (1 - P.get('limb_frac', 0.62)) * t) * (1 + 0.15 * max(0, 0.18 - t) / 0.18))
     # chains between forks
     def chain(start, level):
         cur = start; cp = [nodes[parent[start]]] if parent[start] >= 0 else []
@@ -496,11 +578,13 @@ def colonise(P, seed):
     return T
 
 def build2(name, P, seed, outdir):
+    """returns the two pngs and the trunk's ground point (x, y) in the cropped canvas."""
     tree = colonise(P, seed)
     BW, BH = 1400, 1400
-    pnt = Painter(BW, BH, BW / 2, BH - 8)
+    pnt = Painter(BW, BH, BW / 2, BH - 200)
     bp = os.path.join(outdir, name + '_branches.png'); cp = os.path.join(outdir, name + '_crown.png')
     draw_branches(tree, pnt, BARK[P['bark']], bp, moss=P.get('moss', 0), seed=seed)
+    draw_ground(tree, pnt, bp, seed=seed)
     outline_png(bp, BARK[P['bark']][0])
     draw_crown(tree, pnt, P, cp, seed=seed)
     outline_png(cp, GREENS[0])
@@ -509,6 +593,6 @@ def build2(name, P, seed, outdir):
     al = np.maximum(np.array(a)[..., 3], np.array(c)[..., 3])
     ys, xs = np.nonzero(al)
     half = int(max(BW / 2 - xs.min(), xs.max() + 1 - BW / 2)) + 4
-    box = (int(BW / 2 - half), max(0, ys.min() - 4), int(BW / 2 + half), BH)
+    box = (int(BW / 2 - half), max(0, ys.min() - 4), int(BW / 2 + half), int(ys.max()) + 7)
     a.crop(box).save(bp); c.crop(box).save(cp)
-    return bp, cp
+    return bp, cp, (int(BW / 2 - box[0]), int(BH - 200 - box[1]))
