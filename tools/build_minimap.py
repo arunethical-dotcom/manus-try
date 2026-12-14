@@ -62,7 +62,7 @@ for z, kind, o in sorted(items, key=lambda i: i[0]):
     sc = o['scale'] * 0.5
     w, h = im.size
     im = im.resize((max(1, round(w * sc / F)), max(1, round(h * sc / F))), Image.LANCZOS)
-    mm.alpha_composite(im, (round((o['x'] - w * sc / 2) / F), round((o['y'] - (h - 8) * sc) / F)))
+    mm.alpha_composite(im, (round((o['x'] - w * sc / 2) / F), round((o['y'] - T['sprites'][nm]['base'] * sc) / F)))
 
 out = mm.convert('RGB').resize((WW // 8, WH // 8), Image.LANCZOS)
 out.save(os.path.join(ROOT, 'art/game/minimap.png'))

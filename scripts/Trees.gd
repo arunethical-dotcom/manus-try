@@ -67,9 +67,8 @@ func _ramp(kind: String, se: String) -> PackedVector3Array:
 	ramp_cache[key] = out
 	return out
 
-func _grid_mesh(sz: Vector2) -> ArrayMesh:
+func _grid_mesh(sz: Vector2, base: float) -> ArrayMesh:
 	var v := PackedVector2Array(); var uv := PackedVector2Array(); var idx := PackedInt32Array()
-	var base := sz.y - 8.0
 	for y in GRID.y + 1:
 		for x in GRID.x + 1:
 			var u := Vector2(float(x) / GRID.x, float(y) / GRID.y)
@@ -101,7 +100,6 @@ func setup(world: Node2D) -> void:
 	var canopy_tex: Texture2D = load("res://art/game/trees/canopyshade.png")
 	var bed_tex: Texture2D = load("res://art/game/trees/rootbed.png")
 	var mul_mat := CanvasItemMaterial.new(); mul_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
-	var tuft_tex: Array = [load("res://art/game/plants/wildtuft_1_leaves.png"), load("res://art/game/plants/wildtuft_2_leaves.png")]
 	if W.args.has("season"):
 		season = maxi(0, SEASONS.find(String(W.args["season"])))
 		from = season
@@ -114,8 +112,9 @@ func setup(world: Node2D) -> void:
 		var nm: String = T["name"]
 		var S: Dictionary = D["sprites"][nm]
 		var sz := Vector2(S["size"][0], S["size"][1])
+		var gb: float = float(S["base"])      # where the trunk meets the ground, px from the top
 		if not meshes.has(nm):
-			meshes[nm] = _grid_mesh(sz)
+			meshes[nm] = _grid_mesh(sz, gb)
 			texb[nm] = load(String(S["branches"]))
 			texc[nm] = load(String(S["crown_image"]))
 		var kind: String = T["kind"]
@@ -140,7 +139,7 @@ func setup(world: Node2D) -> void:
 			var m := ShaderMaterial.new()
 			m.shader = sh
 			m.set_shader_parameter("size", sz)
-			m.set_shader_parameter("base_h", sz.y - 8.0)
+			m.set_shader_parameter("base_h", gb)
 			m.set_shader_parameter("flipx", -1.0 if flip else 1.0)
 			m.set_shader_parameter("crown", layer == 1)
 			m.set_shader_parameter("seed", float(int(T["seed"]) % 997) * 0.37)
@@ -172,20 +171,7 @@ func setup(world: Node2D) -> void:
 		bed.scale = Vector2(rw * 1.35 / bed_tex.get_width(), rw * 0.5 / bed_tex.get_height())
 		bed.rotation = (r.randf() - 0.5) * 0.2
 		shade_layer.add_child(bed)
-		var edge: Array = S["roots"]["edge"]
-		var nt := 3 + r.randi() % 3
-		for k in nt:
-			var e: Array = edge[int((k + 0.3 + r.randf() * 0.4) / nt * (edge.size() - 1))]
-			var tuft := Sprite2D.new()
-			var tt: Texture2D = tuft_tex[r.randi() % tuft_tex.size()]
-			tuft.texture = tt
-			tuft.centered = false
-			tuft.offset = Vector2(-tt.get_width() * 0.5, -(tt.get_height() - 8.0))
-			var ws: float = (0.55 + r.randf() * 0.35) * 0.25 / sc        # world size of a tuft, in the tree's own px
-			tuft.scale = Vector2(ws * (-1.0 if r.randf() < 0.5 else 1.0), ws)
-			tuft.position = Vector2(float(e[0]) - sz.x * 0.5, float(e[1]) - (sz.y - 8.0) + 3.0 + r.randf() * 5.0)
-			tuft.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-			node.add_child(tuft)
+		# (the painted roots carry their own grass and moss)
 		# trunk: an ellipse on the ground blocks Kael
 		var tr_r: float = float(D["kinds"][kind]["trunk_r"]) * float(T["scale"]) * 0.85
 		var cp := CollisionPolygon2D.new()
@@ -196,20 +182,20 @@ func setup(world: Node2D) -> void:
 		cp.polygon = pts
 		W.walls_body.add_child(cp)
 		# world rect of the picture, and the width over which the tree flips above Kael
-		var wr := Rect2(node.position - Vector2(sz.x * 0.5 * sc, (sz.y - 8.0) * sc), sz * sc)
+		var wr := Rect2(node.position - Vector2(sz.x * 0.5 * sc, gb * sc), sz * sc)
 		var span := Vector2(wr.position.x, wr.end.x)
 		for br in brects:
 			var b: Rect2 = br
 			if b.intersects(wr) and b.end.y - 1.0 <= node.position.y + 400.0:
 				span.x = minf(span.x, b.position.x); span.y = maxf(span.y, b.end.x)
-		var crect := Rect2(node.position + Vector2((cb[0] - sz.x * 0.5) * sc, (cb[1] - (sz.y - 8.0)) * sc),
+		var crect := Rect2(node.position + Vector2((cb[0] - sz.x * 0.5) * sc, (cb[1] - gb) * sc),
 			Vector2(cb[2] - cb[0], cb[3] - cb[1]) * sc)
 		if flip:
 			crect.position.x = 2.0 * node.position.x - crect.end.x
 		var delay: float = (K["order"] * 0.6 + r.randf() * 0.4) * SEASON_CHANGE_S * 0.6
-		var trunk := Rect2(node.position + Vector2(-sz.x * 0.14 * sc, -(sz.y - 8.0) * 0.55 * sc), Vector2(sz.x * 0.28 * sc, (sz.y - 8.0) * 0.55 * sc + 4.0))
+		var trunk := Rect2(node.position + Vector2(-sz.x * 0.14 * sc, -gb * 0.55 * sc), Vector2(sz.x * 0.28 * sc, gb * 0.55 * sc + 4.0))
 		trees.append({"node": node, "mb": mats[0], "mc": mats[1], "kind": kind, "K": K, "rect": wr, "crect": crect, "trunk": trunk,
-			"span": span, "pts": S["pts"], "sz": sz, "sc": sc, "flip": flip,
+			"span": span, "gb": gb, "pts": S["pts"], "sz": sz, "sc": sc, "flip": flip,
 			"f": K["f"] * (0.8 + r.randf() * 0.45), "zeta": 0.10 + r.randf() * 0.15, "stiff": K["stiff"] * (0.8 + r.randf() * 0.4),
 			"det": K["det"] * (0.7 + r.randf() * 0.6), "tseed": r.randf() * 900.0, "lean": (r.randf() - 0.5) * 3.0,
 			"delay": delay, "mx": 1.0, "thin": THIN[season], "bend": 0.0, "vel": 0.0, "b2": 0.0, "v2": 0.0, "fade": 1.0, "load": 1.0})
@@ -372,8 +358,9 @@ func _spawn(T: Dictionary, burst: bool) -> void:
 	var sz: Vector2 = T["sz"]; var sc: float = T["sc"]
 	var node: Node2D = T["node"]
 	var lx: float = (float(p[0]) - sz.x * 0.5) * (-1.0 if T["flip"] else 1.0)
-	var ly: float = float(p[1]) - (sz.y - 8.0)
-	var hh := clampf(-ly / (sz.y - 8.0), 0.0, 1.0)
+	var gb: float = T["gb"]
+	var ly: float = float(p[1]) - gb
+	var hh := clampf(-ly / gb, 0.0, 1.0)
 	var pos := node.position + Vector2(lx * sc + float(T["bend"]) * hh * hh * sc, ly * sc)
 	var col: Color
 	var r := randf()

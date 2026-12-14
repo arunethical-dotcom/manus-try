@@ -112,6 +112,7 @@ def load_masks():
 
 def sprites():
     S = {}
+    BASES = json.load(open(os.path.join(ROOT, 'art/source/trees/bases.json')))
     for kind, K in KINDS.items():
         for v in range(1, K['n'] + 1):
             nm = '%s_%d' % (kind, v)
@@ -126,7 +127,7 @@ def sprites():
             bot = a[H - 60:] > 0
             cols = np.nonzero(bot.any(axis=0))[0]
             edge = [[int(x), int(H - 60 + np.nonzero(bot[:, x])[0].max())] for x in cols[::max(1, len(cols) // 24)]]
-            S[nm] = dict(kind=kind, W=W, H=H, mask=m, ax=W / (4 * Q), ay=(H - 8) / (2 * Q),
+            S[nm] = dict(kind=kind, W=W, H=H, mask=m, ax=W / (4 * Q), ay=BASES[nm][1] / (2 * Q), base=BASES[nm][1],
                          roots=dict(span=[int(cols.min()), int(cols.max())], edge=edge),
                          half=(xs.max() - xs.min()) / 4.0, crown=[int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())],
                          pts=[[int(xs[k]), int(ys[k])] for k in pr])
@@ -245,7 +246,7 @@ def plant():
     for i, t in enumerate(trees):
         t['id'] = i
     out = dict(kinds={k: dict(trunk_r=v['r'], scale=v['scale']) for k, v in KINDS.items()},
-               sprites={nm: dict(size=[s['W'], s['H']], crown=s['crown'], pts=s['pts'], roots=s['roots'],
+               sprites={nm: dict(size=[s['W'], s['H']], base=s['base'], crown=s['crown'], pts=s['pts'], roots=s['roots'],
                                  branches='res://art/game/trees/%s_branches.png' % nm,
                                  crown_image='res://art/game/trees/%s_crown.png' % nm) for nm, s in S.items()},
                trees=trees)
@@ -264,7 +265,7 @@ def preview(out, path, scale=4):
         if t['flip']:
             im = im.transpose(Image.FLIP_LEFT_RIGHT)
         im = im.resize((int(im.width / 2 * t['scale']), int(im.height / 2 * t['scale'])), Image.LANCZOS)
-        base.alpha_composite(im, (int(t['x'] - im.width / 2), int(t['y'] - (im.height - 4 * t['scale']))))
+        base.alpha_composite(im, (int(t['x'] - im.width / 2), int(t['y'] - out['sprites'][nm]['base'] * 0.5 * t['scale'])))
     # buildings / walls in front of trees are drawn again (they never overlap: the planting rule)
     base.resize((base.width // scale, base.height // scale), Image.LANCZOS).convert('RGB').save(path)
     return base

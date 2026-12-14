@@ -34,7 +34,7 @@ uniform vec2 crown_r = vec2(200.0, 150.0);
 uniform vec3 ra[7];
 uniform vec3 rb[7];
 uniform float fade = 1.0;
-uniform float base_ao = 0.7;                  // bare-tree layer: the trunk foot darkens into the ground
+uniform float base_ao = 0.85;                  // bare-tree layer: the trunk foot darkens into the ground
 
 varying vec2 vp;
 
@@ -69,11 +69,9 @@ void fragment() {
 	vec4 c = texture(TEXTURE, uv);
 	if (c.a < 0.5) discard;
 	if (!crown) {
-		// the roots sink into the ground: darker at the foot, and the last few px dissolve in a ragged line
-		float above = base_h - vp.y;                     // px above the trunk base (negative: roots in front)
-		c.rgb *= mix(base_ao, 1.0, smoothstep(-6.0, 0.12 * base_h, above));
-		float n = vn(vp * 0.28 + seed) * 0.7 + vn(vp * 0.9 + seed * 3.1) * 0.3;
-		if (n > (above + 14.0) / 20.0) discard;
+		// a touch darker at the foot, where the painted roots meet the ground
+		float above = base_h - vp.y;
+		c.rgb *= mix(base_ao, 1.0, smoothstep(-20.0, 0.12 * base_h, above));
 	}
 	if (crown) {
 		float n = 0.55 * vn(vp / 5.0 + seed) + 0.45 * vn(vp / 22.0 + seed * 1.7);
