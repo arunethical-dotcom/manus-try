@@ -51,7 +51,8 @@ def main():
             part = 0.25 if b['zone'] == 'woods' else 0.75
             if TV.covers(dict(pm=a['_pm']), dict(tb=TV.trunk_box(S[b['name']], b['x'], b['y'], b['flip'], b['scale'], part))):
                 bad.append('tree %d covers the trunk of tree %d (%d,%d)' % (a['id'], b['id'], b['x'], b['y']))
-    P = json.load(open(os.path.join(ROOT, 'data/plants.json')))['plants']
+    pp = os.path.join(ROOT, 'data/plants.json')
+    P = json.load(open(pp))['plants'] if os.path.exists(pp) else []     # no plants planted right now
     import plants_v1 as PV
     import cv2
     PS = PV.sprites()
