@@ -1,0 +1,814 @@
+{
+  "version": 9,
+  "towers": [
+    {
+      "tower_id": 1,
+      "piece": "piece_19.png",
+      "ground_center": {
+        "x": 5063.5,
+        "y": 1170
+      },
+      "mirrored_door": {
+        "x": 6007,
+        "y": 1223,
+        "approach_x": 6007,
+        "approach_y": 1236,
+        "normal": [
+          0,
+          1
+        ],
+        "facing": "south",
+        "local_x": 471,
+        "local_y": 537,
+        "side": "courtyard"
+      },
+      "height_px": 540,
+      "ground_door": {
+        "normal": [
+          0,
+          1
+        ],
+        "x": 5064,
+        "y": 1223,
+        "local_x": 454,
+        "local_y": 537,
+        "approach_x": 5064,
+        "approach_y": 1236,
+        "facing": "south",
+        "side": "courtyard"
+      },
+      "walkway_z_px": 208.8
+    },
+    {
+      "tower_id": 2,
+      "piece": "piece_17.png",
+      "ground_center": {
+        "x": 3672.25,
+        "y": 1235.65
+      },
+      "mirrored_door": {
+        "x": 7399,
+        "y": 1282,
+        "approach_x": 7399,
+        "approach_y": 1295,
+        "normal": [
+          0,
+          1
+        ],
+        "facing": "south",
+        "local_x": 440,
+        "local_y": 518,
+        "side": "courtyard"
+      },
+      "height_px": 521,
+      "ground_door": {
+        "normal": [
+          0,
+          1
+        ],
+        "x": 3672,
+        "y": 1282,
+        "local_x": 425,
+        "local_y": 518,
+        "approach_x": 3672,
+        "approach_y": 1295,
+        "facing": "south",
+        "side": "courtyard"
+      },
+      "walkway_z_px": 208.8
+    },
+    {
+      "tower_id": 3,
+      "piece": "piece_15.png",
+      "ground_center": {
+        "x": 2307.5,
+        "y": 1235.65
+      },
+      "mirrored_door": {
+        "x": 8763,
+        "y": 1282,
+        "approach_x": 8763,
+        "approach_y": 1295,
+        "normal": [
+          0,
+          1
+        ],
+        "facing": "south",
+        "local_x": 423,
+        "local_y": 518,
+        "side": "courtyard"
+      },
+      "height_px": 521,
+      "ground_door": {
+        "normal": [
+          0,
+          1
+        ],
+        "x": 2308,
+        "y": 1282,
+        "local_x": 351,
+        "local_y": 518,
+        "approach_x": 2308,
+        "approach_y": 1295,
+        "facing": "south",
+        "side": "courtyard"
+      },
+      "walkway_z_px": 208.8
+    },
+    {
+      "tower_id": 4,
+      "piece": "piece_13.png",
+      "ground_center": {
+        "x": 1274,
+        "y": 1537.64
+      },
+      "mirrored_door": {
+        "x": 9736,
+        "y": 1570,
+        "approach_x": 9719,
+        "approach_y": 1580,
+        "normal": [
+          -0.7071,
+          0.7071
+        ],
+        "facing": "southwest",
+        "local_x": 267,
+        "local_y": 507,
+        "side": "courtyard"
+      },
+      "height_px": 521,
+      "ground_door": {
+        "normal": [
+          0.7071,
+          0.7071
+        ],
+        "x": 1335,
+        "y": 1570,
+        "local_x": 477,
+        "local_y": 507,
+        "approach_x": 1352,
+        "approach_y": 1580,
+        "facing": "southeast",
+        "side": "courtyard"
+      },
+      "walkway_z_px": 208.8
+    },
+    {
+      "tower_id": 5,
+      "piece": "piece_12.png",
+      "ground_center": {
+        "x": 465.75,
+        "y": 2128.49
+      },
+      "mirrored_door": {
+        "x": 10517,
+        "y": 2137,
+        "approach_x": 10493,
+        "approach_y": 2137,
+        "normal": [
+          -1,
+          0
+        ],
+        "facing": "west",
+        "local_x": 319,
+        "local_y": 595,
+        "side": "courtyard"
+      },
+      "height_px": 521,
+      "ground_door": {
+        "normal": [
+          1,
+          0
+        ],
+        "facing": "east",
+        "x": 554,
+        "y": 2137,
+        "local_x": 204,
+        "local_y": 595,
+        "approach_x": 578,
+        "approach_y": 2137,
+        "side": "courtyard"
+      },
+      "walkway_z_px": 208.8
+    },
+    {
+      "tower_id": 6,
+      "piece": "piece_10.png",
+      "ground_center": {
+        "x": 346.5,
+        "y": 3848.52
+      },
+      "mirrored_door": {
+        "x": 10636,
+        "y": 3849,
+        "approach_x": 10612,
+        "approach_y": 3849,
+        "normal": [
+          -1,
+          0
+        ],
+        "facing": "west",
+        "local_x": 21,
+        "local_y": 678,
+        "side": "courtyard"
+      },
+      "height_px": 521,
+      "ground_door": {
+        "normal": [
+          1,
+          0
+        ],
+        "facing": "east",
+        "x": 435,
+        "y": 3849,
+        "local_x": 204,
+        "local_y": 678,
+        "approach_x": 459,
+        "approach_y": 3849,
+        "side": "courtyard"
+      },
+      "walkway_z_px": 208.8
+    },
+    {
+      "tower_id": 7,
+      "piece": "piece_07.png",
+      "ground_center": {
+        "x": 293.5,
+        "y": 5542.29
+      },
+      "mirrored_door": {
+        "x": 10689,
+        "y": 5537,
+        "approach_x": 10665,
+        "approach_y": 5537,
+        "normal": [
+          -1,
+          0
+        ],
+        "facing": "west",
+        "local_x": 439,
+        "local_y": 604,
+        "side": "courtyard"
+      },
+      "height_px": 521,
+      "ground_door": {
+        "normal": [
+          1,
+          0
+        ],
+        "facing": "east",
+        "x": 382,
+        "y": 5537,
+        "local_x": 204,
+        "local_y": 604,
+        "approach_x": 406,
+        "approach_y": 5537,
+        "side": "courtyard"
+      },
+      "walkway_z_px": 208.8
+    },
+    {
+      "tower_id": 8,
+      "piece": "piece_06.png",
+      "ground_center": {
+        "x": 1274,
+        "y": 6211.92
+      },
+      "mirrored_door": {
+        "x": 9775,
+        "y": 6166,
+        "approach_x": 9775,
+        "approach_y": 6153,
+        "normal": [
+          0,
+          -1
+        ],
+        "facing": "north",
+        "local_x": 342,
+        "local_y": 560,
+        "side": "courtyard"
+      },
+      "height_px": 521,
+      "ground_door": {
+        "normal": [
+          0,
+          -1
+        ],
+        "x": 1296,
+        "y": 6166,
+        "local_x": 490,
+        "local_y": 560,
+        "approach_x": 1296,
+        "approach_y": 6153,
+        "facing": "north",
+        "side": "courtyard"
+      },
+      "walkway_z_px": 208.8
+    },
+    {
+      "tower_id": 9,
+      "piece": "piece_04.png",
+      "ground_center": {
+        "x": 2797.75,
+        "y": 6211.92
+      },
+      "mirrored_door": {
+        "x": 8273,
+        "y": 6166,
+        "approach_x": 8273,
+        "approach_y": 6153,
+        "normal": [
+          0,
+          -1
+        ],
+        "facing": "north",
+        "local_x": 366,
+        "local_y": 426,
+        "side": "courtyard"
+      },
+      "height_px": 521,
+      "ground_door": {
+        "normal": [
+          0,
+          -1
+        ],
+        "x": 2798,
+        "y": 6166,
+        "local_x": 366,
+        "local_y": 426,
+        "approach_x": 2798,
+        "approach_y": 6153,
+        "facing": "north",
+        "side": "courtyard"
+      },
+      "walkway_z_px": 208.8
+    },
+    {
+      "tower_id": 10,
+      "piece": "piece_02.png",
+      "ground_center": {
+        "x": 4334.75,
+        "y": 6211.92
+      },
+      "mirrored_door": {
+        "x": 6788,
+        "y": 6174,
+        "approach_x": 6805,
+        "approach_y": 6165,
+        "normal": [
+          0.7071,
+          -0.7071
+        ],
+        "facing": "northeast",
+        "local_x": 499,
+        "local_y": 501,
+        "side": "courtyard"
+      },
+      "height_px": 521,
+      "ground_door": {
+        "normal": [
+          -0.7071,
+          -0.7071
+        ],
+        "x": 4283,
+        "y": 6174,
+        "local_x": 317,
+        "local_y": 501,
+        "approach_x": 4266,
+        "approach_y": 6165,
+        "facing": "northwest",
+        "side": "courtyard"
+      },
+      "walkway_z_px": 208.8
+    },
+    {
+      "tower_id": 11,
+      "piece": "piece_01.png",
+      "ground_center": {
+        "x": 5196,
+        "y": 5712.98
+      },
+      "mirrored_door": {
+        "x": 5875,
+        "y": 5660,
+        "approach_x": 5875,
+        "approach_y": 5647,
+        "normal": [
+          0,
+          -1
+        ],
+        "facing": "north",
+        "local_x": 339,
+        "local_y": 427,
+        "side": "courtyard"
+      },
+      "height_px": 540,
+      "ground_door": {
+        "normal": [
+          0,
+          -1
+        ],
+        "x": 5196,
+        "y": 5660,
+        "local_x": 429,
+        "local_y": 427,
+        "approach_x": 5196,
+        "approach_y": 5647,
+        "facing": "north",
+        "side": "courtyard"
+      },
+      "walkway_z_px": 208.8
+    }
+  ],
+  "character_height_px": 26,
+  "canvas": {
+    "width": 5536,
+    "height": 6640
+  },
+  "background": "#FF00FF",
+  "origin": "top-left",
+  "units": "pixels",
+  "scale": 1,
+  "full_canvas": {
+    "width": 11072,
+    "height": 6640
+  },
+  "pieces": [
+    {
+      "file": "piece_01.png",
+      "x": 4767,
+      "y": 5233,
+      "width": 769,
+      "height": 767,
+      "mirrored_placement": {
+        "x": 5536,
+        "y": 5233,
+        "flip_horizontal": true
+      }
+    },
+    {
+      "file": "piece_02.png",
+      "x": 3966,
+      "y": 5673,
+      "width": 817,
+      "height": 588,
+      "mirrored_placement": {
+        "x": 6289,
+        "y": 5673,
+        "flip_horizontal": true
+      }
+    },
+    {
+      "file": "piece_03.png",
+      "x": 3149,
+      "y": 5942,
+      "width": 833,
+      "height": 306,
+      "mirrored_placement": {
+        "x": 7090,
+        "y": 5942,
+        "flip_horizontal": true
+      }
+    },
+    {
+      "file": "piece_04.png",
+      "x": 2432,
+      "y": 5740,
+      "width": 733,
+      "height": 521,
+      "mirrored_placement": {
+        "x": 7907,
+        "y": 5740,
+        "flip_horizontal": true
+      }
+    },
+    {
+      "file": "piece_05.png",
+      "x": 1623,
+      "y": 5942,
+      "width": 825,
+      "height": 306,
+      "mirrored_placement": {
+        "x": 8624,
+        "y": 5942,
+        "flip_horizontal": true
+      }
+    },
+    {
+      "file": "piece_06.png",
+      "x": 806,
+      "y": 5606,
+      "width": 833,
+      "height": 655,
+      "mirrored_placement": {
+        "x": 9433,
+        "y": 5606,
+        "flip_horizontal": true
+      }
+    },
+    {
+      "file": "piece_07.png",
+      "x": 178,
+      "y": 4933,
+      "width": 644,
+      "height": 1012,
+      "mirrored_placement": {
+        "x": 10250,
+        "y": 4933,
+        "flip_horizontal": true
+      }
+    },
+    {
+      "file": "piece_08.png",
+      "x": 255,
+      "y": 4476,
+      "width": 137,
+      "height": 473,
+      "mirrored_placement": {
+        "x": 10680,
+        "y": 4476,
+        "flip_horizontal": true
+      }
+    },
+    {
+      "file": "piece_09.png",
+      "x": 270,
+      "y": 4036,
+      "width": 136,
+      "height": 456,
+      "mirrored_placement": {
+        "x": 10666,
+        "y": 4036,
+        "flip_horizontal": true
+      }
+    },
+    {
+      "file": "piece_10.png",
+      "x": 231,
+      "y": 3171,
+      "width": 226,
+      "height": 881,
+      "mirrored_placement": {
+        "x": 10615,
+        "y": 3171,
+        "flip_horizontal": true
+      }
+    },
+    {
+      "file": "piece_11.png",
+      "x": 327,
+      "y": 2392,
+      "width": 184,
+      "height": 795,
+      "mirrored_placement": {
+        "x": 10561,
+        "y": 2392,
+        "flip_horizontal": true
+      }
+    },
+    {
+      "file": "piece_12.png",
+      "x": 350,
+      "y": 1542,
+      "width": 524,
+      "height": 866,
+      "mirrored_placement": {
+        "x": 10198,
+        "y": 1542,
+        "flip_horizontal": true
+      }
+    },
+    {
+      "file": "piece_13.png",
+      "x": 858,
+      "y": 1063,
+      "width": 745,
+      "height": 823,
+      "mirrored_placement": {
+        "x": 9469,
+        "y": 1063,
+        "flip_horizontal": true
+      }
+    },
+    {
+      "file": "piece_14.png",
+      "x": 1587,
+      "y": 1060,
+      "width": 386,
+      "height": 416,
+      "mirrored_placement": {
+        "x": 9099,
+        "y": 1060,
+        "flip_horizontal": true
+      }
+    },
+    {
+      "file": "piece_15.png",
+      "x": 1957,
+      "y": 764,
+      "width": 775,
+      "height": 606,
+      "mirrored_placement": {
+        "x": 8340,
+        "y": 764,
+        "flip_horizontal": true
+      }
+    },
+    {
+      "file": "piece_16.png",
+      "x": 2716,
+      "y": 966,
+      "width": 547,
+      "height": 305,
+      "mirrored_placement": {
+        "x": 7809,
+        "y": 966,
+        "flip_horizontal": true
+      }
+    },
+    {
+      "file": "piece_17.png",
+      "x": 3247,
+      "y": 764,
+      "width": 866,
+      "height": 521,
+      "mirrored_placement": {
+        "x": 6959,
+        "y": 764,
+        "flip_horizontal": true
+      }
+    },
+    {
+      "file": "piece_18.png",
+      "x": 4097,
+      "y": 921,
+      "width": 529,
+      "height": 328,
+      "mirrored_placement": {
+        "x": 6446,
+        "y": 921,
+        "flip_horizontal": true
+      }
+    },
+    {
+      "file": "piece_19.png",
+      "x": 4610,
+      "y": 686,
+      "width": 926,
+      "height": 540,
+      "mirrored_placement": {
+        "x": 5536,
+        "y": 686,
+        "flip_horizontal": true
+      }
+    }
+  ],
+  "overlap_pixels": 16,
+  "overlap": "Place each image at x,y without scaling or trimming. Treat #FF00FF as transparent. Shared pixels are identical. Mirrored placements are optional for the right half.",
+  "seams": [
+    {
+      "between": [
+        1,
+        2
+      ],
+      "axis": "x",
+      "coordinate": 4775
+    },
+    {
+      "between": [
+        2,
+        3
+      ],
+      "axis": "x",
+      "coordinate": 3974
+    },
+    {
+      "between": [
+        3,
+        4
+      ],
+      "axis": "x",
+      "coordinate": 3157
+    },
+    {
+      "between": [
+        4,
+        5
+      ],
+      "axis": "x",
+      "coordinate": 2440
+    },
+    {
+      "between": [
+        5,
+        6
+      ],
+      "axis": "x",
+      "coordinate": 1631
+    },
+    {
+      "between": [
+        6,
+        7
+      ],
+      "axis": "x",
+      "coordinate": 814
+    },
+    {
+      "between": [
+        7,
+        8
+      ],
+      "axis": "y",
+      "coordinate": 4941
+    },
+    {
+      "between": [
+        8,
+        9
+      ],
+      "axis": "y",
+      "coordinate": 4484
+    },
+    {
+      "between": [
+        9,
+        10
+      ],
+      "axis": "y",
+      "coordinate": 4044
+    },
+    {
+      "between": [
+        10,
+        11
+      ],
+      "axis": "y",
+      "coordinate": 3179
+    },
+    {
+      "between": [
+        11,
+        12
+      ],
+      "axis": "y",
+      "coordinate": 2400
+    },
+    {
+      "between": [
+        12,
+        13
+      ],
+      "axis": "x",
+      "coordinate": 866
+    },
+    {
+      "between": [
+        13,
+        14
+      ],
+      "axis": "x",
+      "coordinate": 1595
+    },
+    {
+      "between": [
+        14,
+        15
+      ],
+      "axis": "x",
+      "coordinate": 1965
+    },
+    {
+      "between": [
+        15,
+        16
+      ],
+      "axis": "x",
+      "coordinate": 2724
+    },
+    {
+      "between": [
+        16,
+        17
+      ],
+      "axis": "x",
+      "coordinate": 3255
+    },
+    {
+      "between": [
+        17,
+        18
+      ],
+      "axis": "x",
+      "coordinate": 4105
+    },
+    {
+      "between": [
+        18,
+        19
+      ],
+      "axis": "x",
+      "coordinate": 4618
+    }
+  ]
+}

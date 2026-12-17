@@ -4,9 +4,9 @@ extends Node2D
 ##   Shadows - baked wall shadows, 512 px chunks                                           z 1
 ##   Walls   - wall art, 512 px chunks                                                     z 2
 ##   Depth   - everything that stands on the ground, in one y-sorted group ordered by its ground line:   z 3
-##             buildings (at their z_line), base grass, trees, bushes and flowers, and Kael. The order is right
-##             for every pair at all times, with nothing switching while he walks. Walls stay below the group;
-##             where a wall stands in front of Kael his own pixels are left out (shaders/kael_walls.gdshader).
+##             buildings (at their z_line), base grass, trees, bushes and flowers, Kael, and the ring wall cut into
+##             small pieces each at its own ground line (tools/walls_v9.py, data/wall_pieces.json). The order is
+##             right for every pair at all times, with nothing switching while he walks.
 ##   Colliders - two levels of sectioned polygons from data/layout.json (tools/build_levels.py), independent of the art:
 ##               layer 1 = ground (wall / tower footprints), layer 2 = wall-walk (parapets / drop-offs around the
 ##               battlements). Kael collides with one level at a time; E at a gate tower climbs up / down.
@@ -26,6 +26,7 @@ var front: Array = []                  # wall chunks: [origin, wall texture, dep
 var depth: Node2D                     # the y-sorted group (see the header)
 var kael_view: Sprite2D               # Kael as drawn in the depth group
 var back: Array = []
+var wall_chunk := {}                   # "x_y" -> [texture, material]
 var sh_layer: Node2D
 ## CrossCode-style see-through: the whole object (tower / wall stretch / gatehouse) Kael stands behind fades
 var objmap: Image
@@ -59,6 +60,7 @@ func _ready() -> void:
 	_ground()
 	_walls()
 	depth = Node2D.new(); depth.name = "Depth"; depth.z_index = 3; depth.y_sort_enabled = true; add_child(depth)
+	_wall_pieces()
 	_keep_exterior()
 	_base_grass()
 	_trees()
@@ -117,9 +119,11 @@ func _update_kael_view(foot: Vector2, ey: float) -> void:
 	kv.flip_h = src.flip_h; kv.scale = src.scale; kv.modulate = player.modulate
 	kv.global_position = Vector2(foot.x, ey)
 	kv.offset = src.offset + src.position / src.scale - Vector2(0, (ey - foot.y) / src.scale.y)
+	var m := kv.material as ShaderMaterial
+	if m == null:                                # the wall is depth-sorted (wall pieces): nothing to cut out of Kael
+		return
 	var pr := Rect2(foot - Vector2(32, 48), Vector2(64, 56))
 	var ch: float = L["chunk"]
-	var m := kv.material as ShaderMaterial
 	var n := 0
 	for f in front:
 		if n < 4 and Rect2(f[0], Vector2(ch, ch)).intersects(pr):
@@ -614,15 +618,16 @@ func _walls() -> void:
 		if c.has("wall"):
 			# the HD wall (1024 px per 512 world px) when it is there, else the old one
 			var wt: Texture2D = t("walls/hd/wall_" + id) if ResourceLoader.exists("res://art/game/walls/hd/wall_%s.png" % id) else t("walls/wall_" + id)
-			var bs := _chunk_sprite(wt, pos)
 			var bm := ShaderMaterial.new()
 			bm.shader = back_shader
 			bm.set_shader_parameter("depth_tex", t("walls/depth_" + id))
 			bm.set_shader_parameter("fade_tex", fade_tex)
-			bs.material = bm
-			w_layer.add_child(bs)
-			back.append(bs)
-			front.append([pos, wt, t("walls/depth_" + id)])
+			wall_chunk[id] = [wt, bm]
+			if not FileAccess.file_exists("res://data/wall_pieces.json"):    # an old ring: whole chunks under everything
+				var bs := _chunk_sprite(wt, pos)
+				bs.material = bm
+				w_layer.add_child(bs)
+				back.append(bs)
 	roommap = Image.new()
 	roommap.load_png_from_buffer(FileAccess.get_file_as_bytes("res://data/roommap.bin"))
 	walk_h = float(L.get("walk_height", 180))
@@ -690,7 +695,7 @@ func _player() -> void:
 	kael_view = Sprite2D.new(); kael_view.name = "KaelView"; kael_view.centered = false
 	var km := ShaderMaterial.new(); km.shader = load("res://shaders/kael_walls.gdshader")
 	km.set_shader_parameter("fade_tex", fade_tex)
-	kael_view.material = km
+	kael_view.material = null if FileAccess.file_exists("res://data/wall_pieces.json") else km
 	depth.add_child(kael_view)
 	player.collision_layer = 0
 	player.collision_mask = 1
@@ -777,15 +782,16 @@ func _test() -> void:
 	var seen := _flood(start, 1)
 	var gs: Dictionary = L["gates"]
 	var sg: Array = gs["south"]
-	var ng: Array = gs["north"]
 	var ins: Array = L["inside"]
 	var places := {
 		"ground: spawn (outside south gate)": Vector2(L["spawn"][0], L["spawn"][1]),
 		"ground: south gate passage": Vector2(sg[0], sg[1] - 30),
 		"ground: inside the ring": Vector2(ins[0], ins[1]),
-		"ground: north gate passage": Vector2(ng[0], ng[1] - 20),
-		"ground: outside, north of the north gate": Vector2(ng[0], ng[1] - 400),
 	}
+	if gs.has("north"):                       # the v9 ring has one gate (south); older rings had a north one too
+		var ng: Array = gs["north"]
+		places["ground: north gate passage"] = Vector2(ng[0], ng[1] - 20)
+		places["ground: outside, north of the north gate"] = Vector2(ng[0], ng[1] - 400)
 	var acc: Array = L["access"]
 	for i in acc.size():
 		places["ground: access point %d (tower %s)" % [i, str(acc[i]["tower"])]] = Vector2(acc[i]["ground"][0], acc[i]["ground"][1])
@@ -878,6 +884,56 @@ func _flicker() -> void:
 		g.scale = Vector2(k, k * 0.85)
 
 ## the fantasy trees: data/trees.json (tools/trees_v1.py), scripts/Trees.gd, shaders/tree.gdshader
+## the ring wall in the depth group: one sprite per piece (tools/walls_v9.py), each at its own ground line, so the
+## wall is in front of whatever stands behind that part of it and behind whatever stands in front
+func _wall_pieces() -> void:
+	if not FileAccess.file_exists("res://data/wall_pieces.json"):
+		return
+	var P: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/wall_pieces.json"))
+	var holder := Node2D.new(); holder.name = "WallPieces"; holder.y_sort_enabled = true
+	depth.add_child(holder)
+	for q in P:
+		var id := "%d_%d" % [int(q[0]), int(q[1])]
+		if not wall_chunk.has(id):
+			continue
+		var wt: Texture2D = wall_chunk[id][0]
+		var k: float = float(wt.get_width()) / 512.0
+		var at := Node2D.new()
+		at.position = Vector2(float(q[0]) + float(q[3]), float(q[7]) + 0.5)
+		var sp := Sprite2D.new()
+		sp.texture = wt
+		sp.centered = false
+		sp.region_enabled = true
+		# one world px of overlap round each piece (the shader keeps only its own pixels and their edge), so no
+		# hairline of ground shows where two pieces meet
+		var x0: float = maxf(0.0, float(q[3]) - 1.0); var y0: float = maxf(0.0, float(q[4]) - 1.0)
+		var x1: float = minf(512.0, float(q[5]) + 1.0); var y1: float = minf(512.0, float(q[6]) + 1.0)
+		sp.region_rect = Rect2(x0 * k, y0 * k, (x1 - x0) * k, (y1 - y0) * k)
+		sp.scale = Vector2.ONE / k
+		sp.position = Vector2(x0 - float(q[3]), float(q[1]) + y0 - at.position.y)
+		sp.material = wall_chunk[id][1]
+		sp.self_modulate = Color(float(q[2]) / 255.0, 0, 0, 1)
+		if k > 1.0:
+			sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		at.add_child(sp)
+		# at the right / bottom edge of a chunk: repeat the last row or column one px further, so the 2D pixel snap
+		# can never open a hairline between this chunk and the next
+		for e in [[q[5] == 512, Rect2(511, y0, 1, y1 - y0), Vector2(512, y0)], [q[6] == 512, Rect2(x0, 511, x1 - x0, 1), Vector2(x0, 512)]]:
+			if not e[0]:
+				continue
+			var r: Rect2 = e[1]; var at_px: Vector2 = e[2]
+			var es := sp.duplicate() as Sprite2D
+			es.region_rect = Rect2(r.position * k, r.size * k)
+			es.position = Vector2(at_px.x - float(q[3]), float(q[1]) + at_px.y - at.position.y)
+			if r.size.x == 1.0:
+				es.scale.x = 1.0 / k * 2.0            # 2 world px wide: also covers a gap of one screen px
+			else:
+				es.scale.y = 1.0 / k * 2.0
+			at.add_child(es)
+			back.append(es)
+		holder.add_child(at)
+		back.append(sp)
+
 ## put a standing picture into the depth group, sorted by its ground line: a holder at (x, ground line) carries it
 ## (pieces listed back to front keep that order where their lines are equal)
 func _in_depth(sp: Sprite2D, z_line: float) -> void:
