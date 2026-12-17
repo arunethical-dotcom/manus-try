@@ -46,12 +46,11 @@ WALK = 208.8
 # the two gates (the user's sprites, art/source/walls/v9_2x/gates, painted at 2x for the unshifted ring): drawn over
 # the joined wall. 'open' = the arch opening in sprite px (x0, x1, y_top); 'back' = ground y of the passage's far end
 GATE_DIR = os.path.join(ROOT, 'art/source/walls/v9_2x/gates')
-# 'wall' = sprite rects (x0, x1, y0, y1) where the wall is shown instead of the gate, so the gate sits in the arcade
-# without cutting it (the user: the cut was clearly visible). Main: the curtain arch's foot and its pilaster capital
-# over the gatehouse column, both sides (mirrored). Back: only the portal and its two pilasters are kept; the wall's
-# middle arch now springs from the gate's pilasters instead of being cut by the raised block above the gate.
-GATES = {'main': {'open': (287, 552, 455), 'side': 'south', 'wall': [(40, 64, 389, 456), (42, 96, 454, 480)], 'mirror': True},
-         'back': {'open': (68, 215, 343), 'side': 'north', 'wall': [(0, 57, 0, 302), (227, 284, 0, 302), (57, 227, 0, 372)]}}
+# The user's fitted gates (v2): each sprite carries the wall edge pixels it meets, so it is drawn as it is over the
+# joined wall, with no recolouring and no cut. 'open' = the arch opening in sprite px (x0, x1, y_top); 'body' = the
+# main gatehouse's footprint in sprite px (x0, x1, front y); 'wall' = optional rects where the wall shows instead.
+GATES = {'main': {'open': (451, 716, 486), 'side': 'south', 'body': (164, 1004, 846)},
+         'back': {'open': (262, 409, 387), 'side': 'north'}}
 # the back gate's passage: True = walkable (the Service Court stands 112 px clear of the wall, leaving a lane behind it)
 BACK_OPEN = True
 
@@ -65,7 +64,8 @@ def gate_boxes():
         ox0, ox1, oy = g['open']
         out[k] = dict(file=q['file'], x2=q['x'] + 2 * SHIFT, y2=q['y'], box=(x0, y0, x0 + q['width'] / 2, y0 + q['height'] / 2),
                       open=(x0 + ox0 / 2, x0 + ox1 / 2, y0 + oy / 2), side=g['side'], wall=g.get('wall', []),
-                      mirror=g.get('mirror', False))
+                      mirror=g.get('mirror', False),
+                      body=tuple(x0 + v / 2 for v in g['body'][:2]) + (y0 + g['body'][2] / 2,) if 'body' in g else None)
     return out
 TRX, TRY = 86, 50                     # tower footprint
 WX, WY = 65, 28                       # stretch footprint half-widths (perpendicular, screen)
@@ -183,7 +183,7 @@ def main():
         ellipse(FT, t['c'], TRX, TRY); ellipse(WK, t['c'], TRX - 14, TRY - 8, WALK)
     # the main gatehouse stands between the two gate towers, deeper than a stretch; both gates leave their passage open
     GB = gate_boxes()
-    gx0, gy0, gx1, gy1 = GB['main']['box']; g11y = [t for t in T if t['id'] == 11][0]['c'][1]
+    gx0, gx1, gy1 = GB['main']['body']; g11y = [t for t in T if t['id'] == 11][0]['c'][1]
     FW[int(g11y - WY):int(gy1 - 3), int(gx0):int(gx1)] = 1
     for k_, g in GB.items():
         if k_ == 'back' and not BACK_OPEN: continue

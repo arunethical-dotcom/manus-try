@@ -1,33 +1,33 @@
 {
   "main": {
-    "x": 10652,
-    "y": 10721,
-    "width": 840,
-    "height": 828,
     "file": "main_gate.png",
     "wall": "south",
-    "overlays": "piece_01.png and its mirror",
+    "x": 10488,
+    "y": 10690,
+    "width": 1168,
+    "height": 896,
+    "world_1x": {
+      "x": 5244,
+      "y": 5345
+    },
     "passage_center_x": 11072,
     "wall_center_y": 11426,
-    "world_1x": {
-      "x": 5326,
-      "y": 5360.5
-    }
+    "overlays": "piece_01.png and its horizontal mirror"
   },
   "back": {
-    "x": 10930,
-    "y": 1800,
-    "width": 284,
-    "height": 624,
     "file": "back_gate.png",
     "wall": "north",
-    "overlays": "piece_19.png and its mirror",
+    "x": 10736,
+    "y": 1756,
+    "width": 672,
+    "height": 696,
+    "world_1x": {
+      "x": 5368,
+      "y": 878
+    },
     "passage_center_x": 11072,
     "wall_center_y": 2340,
-    "world_1x": {
-      "x": 5465,
-      "y": 900
-    }
+    "overlays": "piece_19.png and its horizontal mirror"
   },
   "canvas": {
     "width": 22144,
@@ -36,5 +36,5 @@
   "scale": 2,
   "background": "#FF00FF",
   "origin": "top-left",
-  "instructions": "Place one copy of each sprite at its x and y after drawing both halves of the v9 2x wall. Key out exact magenta. For the original game world use world_1x positions and 0.5 sprite scale. Update collision separately."
+  "instructions": "Use each gate once over both unmodified mirrored v9 wall halves at the listed 2x top-left coordinates. Key out #FF00FF exactly. For a 1x map, use world_1x and scale 0.5, with centered=false. Remove previous gate sprites. Omit overlays if using integrated pieces."
 }

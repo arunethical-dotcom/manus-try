@@ -1,0 +1,28 @@
+{
+  "main": {
+    "assembled_pixels": 4718584,
+    "mismatched_pixels": 0,
+    "shared_32px_strip_pixels": 57344,
+    "shared_32px_foreground": 41444,
+    "strip_mismatches": 0,
+    "minimum_unchanged_side_columns": 39,
+    "enclosed_magenta_pixels": 0,
+    "changed_pixels": 719652
+  },
+  "back": {
+    "assembled_pixels": 4000320,
+    "mismatched_pixels": 0,
+    "shared_32px_strip_pixels": 44544,
+    "shared_32px_foreground": 36834,
+    "strip_mismatches": 0,
+    "minimum_unchanged_side_columns": 38,
+    "enclosed_magenta_pixels": 0,
+    "changed_pixels": 194642
+  },
+  "wall": {
+    "left_half_seams": 18,
+    "overlap_pixels_compared": 312704,
+    "mismatches": 0,
+    "unchanged_pieces": 17
+  }
+}
