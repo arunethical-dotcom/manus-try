@@ -46,8 +46,12 @@ WALK = 208.8
 # the two gates (the user's sprites, art/source/walls/v9_2x/gates, painted at 2x for the unshifted ring): drawn over
 # the joined wall. 'open' = the arch opening in sprite px (x0, x1, y_top); 'back' = ground y of the passage's far end
 GATE_DIR = os.path.join(ROOT, 'art/source/walls/v9_2x/gates')
-GATES = {'main': {'open': (287, 552, 455), 'side': 'south'},
-         'back': {'open': (68, 215, 343), 'side': 'north'}}
+# 'wall' = sprite rects (x0, x1, y0, y1) where the wall is shown instead of the gate, so the gate sits in the arcade
+# without cutting it (the user: the cut was clearly visible). Main: the curtain arch's foot and its pilaster capital
+# over the gatehouse column, both sides (mirrored). Back: only the portal and its two pilasters are kept; the wall's
+# middle arch now springs from the gate's pilasters instead of being cut by the raised block above the gate.
+GATES = {'main': {'open': (287, 552, 455), 'side': 'south', 'wall': [(40, 64, 389, 456), (42, 96, 454, 480)], 'mirror': True},
+         'back': {'open': (68, 215, 343), 'side': 'north', 'wall': [(0, 57, 0, 302), (227, 284, 0, 302), (57, 227, 0, 372)]}}
 # the back gate's passage: True = walkable (the Service Court stands 112 px clear of the wall, leaving a lane behind it)
 BACK_OPEN = True
 
@@ -60,7 +64,8 @@ def gate_boxes():
         q = P[k]; x0 = (q['x'] + 2 * SHIFT) / 2; y0 = q['y'] / 2
         ox0, ox1, oy = g['open']
         out[k] = dict(file=q['file'], x2=q['x'] + 2 * SHIFT, y2=q['y'], box=(x0, y0, x0 + q['width'] / 2, y0 + q['height'] / 2),
-                      open=(x0 + ox0 / 2, x0 + ox1 / 2, y0 + oy / 2), side=g['side'])
+                      open=(x0 + ox0 / 2, x0 + ox1 / 2, y0 + oy / 2), side=g['side'], wall=g.get('wall', []),
+                      mirror=g.get('mirror', False))
     return out
 TRX, TRY = 86, 50                     # tower footprint
 WX, WY = 65, 28                       # stretch footprint half-widths (perpendicular, screen)
@@ -85,6 +90,10 @@ def assemble(L, W, H, src=SRC, k=1):
     for g in gate_boxes().values():
         a = np.asarray(Image.open(os.path.join(GATE_DIR, g['file'])).convert('RGB'))
         m = ~((a[..., 0] > 215) & (a[..., 1] < 60) & (a[..., 2] > 215))
+        sw = a.shape[1]
+        for rx0, rx1, ry0, ry1 in g['wall']:
+            m[ry0:ry1, rx0:rx1] = False
+            if g['mirror']: m[ry0:ry1, sw - rx1:sw - rx0] = False
         x, y = g['x2'], g['y2']
         if k == 1:                                   # the 1x copy: half size, outline = any of the 4 px
             hh, ww = a.shape[0] // 2, a.shape[1] // 2
