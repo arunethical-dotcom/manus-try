@@ -22,7 +22,6 @@ var player: CharacterBody2D
 var grass_mat: ShaderMaterial
 var sway_mats: Array = []
 var walls_body: StaticBody2D
-var front: Array = []                  # wall chunks: [origin, wall texture, depth texture]
 var depth: Node2D                     # the y-sorted group (see the header)
 var kael_view: Sprite2D               # Kael as drawn in the depth group
 var back: Array = []
@@ -110,7 +109,6 @@ func _process(dt: float) -> void:
 	_update_keep(foot)
 
 ## Kael in the depth group: a copy of his sprite, sorted by the ground line he stands on (raised on the wall-walk),
-## with the wall chunks round him handed to its shader so walls in front of him hide him
 func _update_kael_view(foot: Vector2, ey: float) -> void:
 	var src := player.get_node("Sprite") as Sprite2D
 	var kv := kael_view
@@ -119,21 +117,7 @@ func _update_kael_view(foot: Vector2, ey: float) -> void:
 	kv.flip_h = src.flip_h; kv.scale = src.scale; kv.modulate = player.modulate
 	kv.global_position = Vector2(foot.x, ey)
 	kv.offset = src.offset + src.position / src.scale - Vector2(0, (ey - foot.y) / src.scale.y)
-	var m := kv.material as ShaderMaterial
-	if m == null:                                # the wall is depth-sorted (wall pieces): nothing to cut out of Kael
-		return
-	var pr := Rect2(foot - Vector2(32, 48), Vector2(64, 56))
-	var ch: float = L["chunk"]
-	var n := 0
-	for f in front:
-		if n < 4 and Rect2(f[0], Vector2(ch, ch)).intersects(pr):
-			m.set_shader_parameter("wall%d" % n, f[1])
-			m.set_shader_parameter("depth%d" % n, f[2])
-			m.set_shader_parameter("org%d" % n, f[0])
-			n += 1
-	m.set_shader_parameter("n", n)
-	m.set_shader_parameter("chunk", ch)
-	m.set_shader_parameter("player_y", ey - 1.0)
+
 
 ## which objects cover Kael: sample his body; a wall pixel there whose ground line is south of his feet hides him
 func _update_fade(foot: Vector2, ey: float, dt: float) -> void:
@@ -693,9 +677,6 @@ func _player() -> void:
 	player.z_index = 3
 	sp.self_modulate.a = 0.0                     # drawn by kael_view in the depth group instead
 	kael_view = Sprite2D.new(); kael_view.name = "KaelView"; kael_view.centered = false
-	var km := ShaderMaterial.new(); km.shader = load("res://shaders/kael_walls.gdshader")
-	km.set_shader_parameter("fade_tex", fade_tex)
-	kael_view.material = null if FileAccess.file_exists("res://data/wall_pieces.json") else km
 	depth.add_child(kael_view)
 	player.collision_layer = 0
 	player.collision_mask = 1

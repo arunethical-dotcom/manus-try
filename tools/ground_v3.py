@@ -119,7 +119,7 @@ def main(dump):
     for c in L['chunks']:
         if not c.get('wall'):
             continue
-        a = np.array(Image.open(os.path.join(ROOT, 'art/game/walls/depth_%d_%d.png' % (c['x'], c['y']))))[..., 2]   # wall ids (walls_v2.py)
+        a = np.array(Image.open(os.path.join(ROOT, 'art/game/walls/depth_%d_%d.png' % (c['x'], c['y']))))[..., 2]   # wall piece ids (walls_v9.py)
         a = cv2.resize((a > 0).astype(np.uint8), (max(1, a.shape[1] // Q), max(1, a.shape[0] // Q)), interpolation=cv2.INTER_NEAREST)
         x, y = c['x'] // Q, c['y'] // Q; hh, ww = min(a.shape[0], qh - y), min(a.shape[1], qw - x)
         wm[y:y + hh, x:x + ww] |= a[:hh, :ww]

@@ -18,6 +18,20 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'art/source/keep/v3')
 OUT = os.path.join(ROOT, 'art/game/keep')
 SX, SY = 6628 / 1794, 3946 / 1066
+
+def ring_mask():
+    """where the ring wall is drawn, world px, from its chunks (art/game/walls/wall_<x>_<y>.png)"""
+    import glob, re
+    L = json.load(open(os.path.join(ROOT, 'data/layout.json')))
+    W, H = L['world']
+    m = np.zeros((H, W), bool)
+    for f in glob.glob(os.path.join(ROOT, 'art/game/walls/wall_*.png')):
+        x, y = map(int, re.findall(r'wall_(\d+)_(\d+)\.png', f)[0])
+        a = np.asarray(Image.open(f))[..., 3] > 0
+        h, w = min(a.shape[0], H - y), min(a.shape[1], W - x)
+        m[y:y + h, x:x + w] = a[:h, :w]
+    return m
+
 def W(X, Y): return 624 + X * SX, 320 + Y * SY
 
 def key_checker(a):
@@ -187,7 +201,7 @@ if False:
     img = scaled(hf, w); h = img.shape[0]
     if 'v8/holdfast_v9' in HF_SRC and w == 1536:
         import holdfast_v9_fixes; img = holdfast_v9_fixes.fix(img)
-    ring = np.asarray(Image.open(os.path.join(ROOT, 'art/source/walls/ring_world_v2.png')))[..., 3] > 0
+    ring = ring_mask()                                        # the ring wall as the game has it (tools/walls_v9.py)
     ringd = cv2.dilate(ring.astype(np.uint8), np.ones((17, 17), np.uint8)) > 0
     yy, xx = np.indices((h, w))
     TOP = round(h * 0.60)                                     # front range + corner-tower bases stand on the ground
