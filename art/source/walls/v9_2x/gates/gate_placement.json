@@ -1,0 +1,40 @@
+{
+  "main": {
+    "x": 10652,
+    "y": 10721,
+    "width": 840,
+    "height": 828,
+    "file": "main_gate.png",
+    "wall": "south",
+    "overlays": "piece_01.png and its mirror",
+    "passage_center_x": 11072,
+    "wall_center_y": 11426,
+    "world_1x": {
+      "x": 5326,
+      "y": 5360.5
+    }
+  },
+  "back": {
+    "x": 10930,
+    "y": 1800,
+    "width": 284,
+    "height": 624,
+    "file": "back_gate.png",
+    "wall": "north",
+    "overlays": "piece_19.png and its mirror",
+    "passage_center_x": 11072,
+    "wall_center_y": 2340,
+    "world_1x": {
+      "x": 5465,
+      "y": 900
+    }
+  },
+  "canvas": {
+    "width": 22144,
+    "height": 13280
+  },
+  "scale": 2,
+  "background": "#FF00FF",
+  "origin": "top-left",
+  "instructions": "Place one copy of each sprite at its x and y after drawing both halves of the v9 2x wall. Key out exact magenta. For the original game world use world_1x positions and 0.5 sprite scale. Update collision separately."
+}

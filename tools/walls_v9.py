@@ -3,8 +3,10 @@
 
 Source: 19 pieces of the left half on magenta, 1 world px per px, placed by layout.json (which also gives the 11
 towers: ground centre, courtyard door + approach point, wall-walk height 208.8). The right half is the left half
-mirrored about world x = 5536 (layout's mirrored placements). The main gate is an opening: the curtain between the
-two gate towers (tower 11 and its mirror) is left out.
+mirrored about world x = 5536 (layout's mirrored placements), then the whole ring shifted right by SHIFT. The two
+gates (the user's 2x sprites, art/source/walls/v9_2x/gates) are drawn over it: the main gatehouse between the two
+gate towers (tower 11 and its mirror) in the south, the back gate in the north middle stretch. The main passage is
+open; the back one is shut while BACK_OPEN is False.
 
 Geometry (screen = world px; ground points are where things stand):
   * wall stretches run straight between neighbouring tower centres (the north middle stretch joins tower 1 and its
@@ -13,7 +15,8 @@ Geometry (screen = world px; ground points are where things stand):
   * ground line of every wall pixel (draw order / fading) = the front-most footprint point under it whose wall
     reaches up to that pixel (stretches 260 px tall, towers 600)
   * wall-walk at 208.8: the walkway band of each stretch raised by that height, plus each tower's room; the walk
-    colliders are the rim round it. The gate splits the walk into a left and a right half.
+    colliders are the rim round it. The main gate splits the walk into a left and a right half;
+    the back gate's passage (when open) runs under the north walkway.
 
 Draw order: the wall is cut into small pieces (64 px columns x 24 px bands of ground line, data/wall_pieces.json:
 [chunk x, chunk y, id, x0, y0, x1, y1 in the chunk, ground line]); the piece id is in the B channel of the depth
@@ -40,7 +43,26 @@ CH = 512
 SHIFT = 72                            # the whole ring moves right so its axis is the castle's (gate path, avenue, holdfast: x 5608)
 MIRROR = 11072.0 + 2 * SHIFT          # x -> MIRROR - x (axis = MIRROR / 2 = 5608)
 WALK = 208.8
-GAP = (5297 + SHIFT, 11072 - 5297 + SHIFT, 5430, 5800)   # the gate opening: curtain pixels removed here (x0, x1, y0, y1)
+# the two gates (the user's sprites, art/source/walls/v9_2x/gates, painted at 2x for the unshifted ring): drawn over
+# the joined wall. 'open' = the arch opening in sprite px (x0, x1, y_top); 'back' = ground y of the passage's far end
+GATE_DIR = os.path.join(ROOT, 'art/source/walls/v9_2x/gates')
+GATES = {'main': {'open': (287, 552, 455), 'side': 'south'},
+         'back': {'open': (68, 215, 343), 'side': 'north'}}
+# the back gate opens straight onto the Service Court's north wall (and its well), so for now it is shut: drawn, but
+# its passage is solid. True = walkable, once the court has room for a way in.
+BACK_OPEN = False
+
+
+def gate_boxes():
+    """world boxes of the gates: sprite x0, y0, x1, y1 and the opening x0, x1, y_top"""
+    P = json.load(open(os.path.join(GATE_DIR, 'gate_placement.json')))
+    out = {}
+    for k, g in GATES.items():
+        q = P[k]; x0 = (q['x'] + 2 * SHIFT) / 2; y0 = q['y'] / 2
+        ox0, ox1, oy = g['open']
+        out[k] = dict(file=q['file'], x2=q['x'] + 2 * SHIFT, y2=q['y'], box=(x0, y0, x0 + q['width'] / 2, y0 + q['height'] / 2),
+                      open=(x0 + ox0 / 2, x0 + ox1 / 2, y0 + oy / 2), side=g['side'])
+    return out
 TRX, TRY = 86, 50                     # tower footprint
 WX, WY = 65, 28                       # stretch footprint half-widths (perpendicular, screen)
 KX, KY = 50, 20                       # walkway half-widths
@@ -52,7 +74,7 @@ SRC2 = os.path.join(ROOT, 'art/source/walls/v9_2x')    # the same wall painted a
 
 
 def assemble(L, W, H, src=SRC, k=1):
-    """the ring at k px per world px (k = 1: v9, k = 2: v9_2x), RGBA, gate opening cut"""
+    """the ring at k px per world px (k = 1: v9, k = 2: v9_2x), RGBA, with the two gates"""
     A = np.zeros((H * k, W * k, 4), np.uint8)
     for p in L['pieces']:
         a = np.asarray(Image.open(os.path.join(src, p['file'])).convert('RGB'))
@@ -61,8 +83,16 @@ def assemble(L, W, H, src=SRC, k=1):
         for x, y, img in ((p['x'] + SHIFT * k, p['y'], rgba), (p['mirrored_placement']['x'] + SHIFT * k, p['mirrored_placement']['y'], rgba[:, ::-1])):
             h, w = img.shape[:2]
             reg = A[y:y + h, x:x + w]; mm = img[..., 3] > 0; reg[mm] = img[mm]
-    x0, x1, y0, y1 = GAP
-    A[y0 * k:y1 * k, x0 * k:x1 * k] = 0
+    for g in gate_boxes().values():
+        a = np.asarray(Image.open(os.path.join(GATE_DIR, g['file'])).convert('RGB'))
+        m = ~((a[..., 0] > 215) & (a[..., 1] < 60) & (a[..., 2] > 215))
+        x, y = g['x2'], g['y2']
+        if k == 1:                                   # the 1x copy: half size, outline = any of the 4 px
+            hh, ww = a.shape[0] // 2, a.shape[1] // 2
+            a = np.asarray(Image.fromarray(a).resize((ww, hh), Image.LANCZOS))
+            m = m[:hh * 2, :ww * 2].reshape(hh, 2, ww, 2).max(axis=(1, 3)); x, y = x // 2, y // 2
+        h, w = a.shape[:2]
+        reg = A[y:y + h, x:x + w]; reg[m, :3] = a[m]; reg[m, 3] = 255
     return A
 
 
@@ -143,6 +173,14 @@ def main():
         fill(FW, band(p0, p1, WX, WY)); fill(WK, band(p0, p1, KX, KY, WALK))
     for t in T:
         ellipse(FT, t['c'], TRX, TRY); ellipse(WK, t['c'], TRX - 14, TRY - 8, WALK)
+    # the main gatehouse stands between the two gate towers, deeper than a stretch; both gates leave their passage open
+    GB = gate_boxes()
+    gx0, gy0, gx1, gy1 = GB['main']['box']; g11y = [t for t in T if t['id'] == 11][0]['c'][1]
+    FW[int(g11y - WY):int(gy1 - 3), int(gx0):int(gx1)] = 1
+    for k_, g in GB.items():
+        if k_ == 'back' and not BACK_OPEN: continue
+        ox0, ox1, _ = g['open']
+        FW[int(g['box'][1]):int(g['box'][3]) + 4, int(ox0) + 3:int(ox1) - 2] = 0
     FW[FT > 0] = 0
 
     # ---- ground line of every wall pixel: the front-most footprint point under it that reaches up to it
@@ -185,6 +223,16 @@ def main():
         else:
             out = np.where(gr, out, out + 6)
         G[ys, xs] = out
+    # inside a gate's passage (opening and floor) the ground line is the passage's far end, so Kael walking through
+    # is drawn over the dark passage, and behind the gate once he is past it
+    for k_, g in GB.items():
+        if k_ == 'back' and not BACK_OPEN: continue
+        ox0, ox1, oy = g['open']
+        far = g11y - WY if k_ == 'main' else [t for t in T if t['id'] == 1][0]['c'][1] - WY
+        ys0, ys1, xs0, xs1 = int(oy), int(math.ceil(g['box'][3])), int(ox0) + 2, int(ox1) - 1
+        sub = al[ys0:ys1, xs0:xs1]
+        G[ys0:ys1, xs0:xs1][sub] = int(far)
+        g['far'] = int(far)
     # nothing stands further south than the foot of its own wall: clamp to the bottom of the vertical run of wall
     # pixels it belongs to (small gaps closed), so no sliver of wall is ever drawn over a tree or Kael in front
     run = cv2.morphologyEx(al.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 1), np.uint8)).astype(bool)
@@ -308,6 +356,7 @@ def main():
     L['access'] = access
     L['walk_height'] = WALK
     L['gates'] = {'south': [MIRROR / 2, round(g11[1] + 40, 1)]}
+    if BACK_OPEN: L['gates']['north'] = [MIRROR / 2, round(GB['back']['far'] + WY + 40, 1)]
     L['spawn'] = [int(MIRROR / 2), int(g11[1] + 260)]
     L['wall_footprint'] = {'stretch_half': [WX, WY], 'tower': [TRX, TRY], 'towers': [[round(t['c'][0], 1), round(t['c'][1], 1)] for t in T],
                            'stretches': [[list(map(float, a)), list(map(float, b))] for a, b in S]}
