@@ -48,17 +48,21 @@ HW_, HT = 260, 600                    # how far up a stretch / a tower reaches
 PCOL, PBAND = 64, 24                  # depth-sort pieces: column width, ground-line band
 
 
-def assemble(L, W, H):
-    A = np.zeros((H, W, 4), np.uint8)
+SRC2 = os.path.join(ROOT, 'art/source/walls/v9_2x')    # the same wall painted at 2x (used for the HD chunks)
+
+
+def assemble(L, W, H, src=SRC, k=1):
+    """the ring at k px per world px (k = 1: v9, k = 2: v9_2x), RGBA, gate opening cut"""
+    A = np.zeros((H * k, W * k, 4), np.uint8)
     for p in L['pieces']:
-        a = np.asarray(Image.open(os.path.join(SRC, p['file'])).convert('RGB'))
+        a = np.asarray(Image.open(os.path.join(src, p['file'])).convert('RGB'))
         m = ~((a[..., 0] > 215) & (a[..., 1] < 60) & (a[..., 2] > 215))
         rgba = np.dstack([a, np.where(m, 255, 0).astype(np.uint8)])
-        for x, y, img in ((p['x'] + SHIFT, p['y'], rgba), (p['mirrored_placement']['x'] + SHIFT, p['mirrored_placement']['y'], rgba[:, ::-1])):
+        for x, y, img in ((p['x'] + SHIFT * k, p['y'], rgba), (p['mirrored_placement']['x'] + SHIFT * k, p['mirrored_placement']['y'], rgba[:, ::-1])):
             h, w = img.shape[:2]
             reg = A[y:y + h, x:x + w]; mm = img[..., 3] > 0; reg[mm] = img[mm]
     x0, x1, y0, y1 = GAP
-    A[y0:y1, x0:x1] = 0
+    A[y0 * k:y1 * k, x0 * k:x1 * k] = 0
     return A
 
 
@@ -121,6 +125,16 @@ def main():
     V = json.load(open(os.path.join(SRC, 'layout.json')))
     W, H = L['world']
     A = assemble(V, W, H)
+    HD2 = None
+    if os.path.exists(os.path.join(SRC2, 'layout.json')):       # the HD chunks come straight from the 2x painting
+        HD2 = assemble(json.load(open(os.path.join(SRC2, 'layout.json'))), W, H, SRC2, 2)
+        print('HD source: v9_2x (painted at 2x)')
+        # the outline (draw order, fading, footprint checks) follows the 2x painting: a world px is wall if any of
+        # its 4 px is
+        a2 = HD2[..., 3].reshape(H, 2, W, 2).max(axis=(1, 3)) > 0
+        new = a2 & (A[..., 3] == 0)
+        A[new, :3] = HD2[::2, ::2, :3][new]
+        A[..., 3] = np.where(a2, 255, 0)
     T = towers(V); S = stretches(T)
 
     # ---- footprints (ground plane) and the wall-walk (raised by WALK)
@@ -205,13 +219,26 @@ def main():
         for wx in range(0, W, CH):
             if not al[wy:wy + CH, wx:wx + CH].any(): continue
             x0, y0 = max(0, wx - M), max(0, wy - M); x1, y1 = min(W, wx + CH + M), min(H, wy + CH + M)
-            c_rgb = Image.fromarray(rgb[y0:y1, x0:x1]).resize(((x1 - x0) * 2, (y1 - y0) * 2), Image.LANCZOS)
-            c_a = Image.fromarray(A[y0:y1, x0:x1, 3]).resize(((x1 - x0) * 2, (y1 - y0) * 2), Image.BICUBIC)
-            ox, oy = (wx - x0) * 2, (wy - y0) * 2
             tile = np.zeros((2 * CH, 2 * CH, 4), np.uint8)
-            cr = np.asarray(c_rgb)[oy:oy + 2 * CH, ox:ox + 2 * CH]; ca = np.asarray(c_a)[oy:oy + 2 * CH, ox:ox + 2 * CH]
-            tile[:cr.shape[0], :cr.shape[1], :3] = cr
-            tile[:ca.shape[0], :ca.shape[1], 3] = np.where(ca > 127, 255, 0)
+            if HD2 is not None:
+                # the 2x painting itself; colour under the transparent pixels = the nearest wall colour (mipmaps)
+                X0, Y0 = 2 * x0, 2 * y0
+                T_ = HD2[Y0:2 * y1, X0:2 * x1]; a_ = T_[..., 3] > 0
+                if a_.any():
+                    _, lab = cv2.distanceTransformWithLabels((~a_).astype(np.uint8), cv2.DIST_L2, 3, labelType=cv2.DIST_LABEL_PIXEL)
+                    ys_, xs_ = np.nonzero(a_); lut = np.zeros(lab.max() + 1, np.int64); lut[lab[ys_, xs_]] = ys_ * a_.shape[1] + xs_
+                    near = T_[..., :3].reshape(-1, 3)[lut[lab].reshape(-1)].reshape(a_.shape + (3,))
+                    T_ = np.dstack([np.where(a_[..., None], T_[..., :3], near), T_[..., 3]])
+                ox, oy = (wx - x0) * 2, (wy - y0) * 2
+                cr = T_[oy:oy + 2 * CH, ox:ox + 2 * CH]
+                tile[:cr.shape[0], :cr.shape[1]] = cr
+            else:
+                c_rgb = Image.fromarray(rgb[y0:y1, x0:x1]).resize(((x1 - x0) * 2, (y1 - y0) * 2), Image.LANCZOS)
+                c_a = Image.fromarray(A[y0:y1, x0:x1, 3]).resize(((x1 - x0) * 2, (y1 - y0) * 2), Image.BICUBIC)
+                ox, oy = (wx - x0) * 2, (wy - y0) * 2
+                cr = np.asarray(c_rgb)[oy:oy + 2 * CH, ox:ox + 2 * CH]; ca = np.asarray(c_a)[oy:oy + 2 * CH, ox:ox + 2 * CH]
+                tile[:cr.shape[0], :cr.shape[1], :3] = cr
+                tile[:ca.shape[0], :ca.shape[1], 3] = np.where(ca > 127, 255, 0)
             Image.fromarray(tile).save(os.path.join(hd, 'wall_%d_%d.png' % (wx, wy)))
             lo = np.zeros((CH, CH, 4), np.uint8); sub = A[wy:wy + CH, wx:wx + CH]; lo[:sub.shape[0], :sub.shape[1]] = sub
             Image.fromarray(lo).save(os.path.join(wd, 'wall_%d_%d.png' % (wx, wy)))

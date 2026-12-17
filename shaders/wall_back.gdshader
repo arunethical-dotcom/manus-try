@@ -30,5 +30,13 @@ void fragment() {
 	}
 	vec4 c = texture(TEXTURE, UV);
 	float f = texture(fade_tex, vec2((id + 0.5) / 256.0, 0.5)).r;
-	COLOR = vec4(c.rgb, c.a * mix(1.0, see_alpha, f));
+	// see-through by an ordered dither (a fine screen-door pattern) instead of alpha: the pieces overlap by a
+	// pixel, and with alpha those overlaps would show as lines across the faded wall
+	ivec2 q = ivec2(FRAGCOORD.xy) % 4;
+	int bi = q.x + q.y * 4;
+	float bayer[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
+	if ((bayer[bi] + 0.5) / 16.0 < f * (1.0 - see_alpha)) {
+		discard;
+	}
+	COLOR = vec4(c.rgb, c.a);
 }
