@@ -20,11 +20,14 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # v11: the upright Holdfast (art/source/keep/holdfast_upright, taller storeys), 1600 px wide (option 2), moat just
 # inside the north wall, Sister's Apartment unmoved
-SRC = os.path.join(ROOT, 'art/source/keep/holdfast_upright/holdfast_upright_final.png')
+# v12: the user's 2x redraw, unlit (art/source/keep/holdfast_upright/2x_unlit: 9 pieces, joined 3200 x 3800 and keyed
+# off magenta), exactly 2 px per world px at 1600 wide; the points below are in the old 2116 x 2512 art's px
+SRC = os.path.join(ROOT, 'art/source/keep/holdfast_upright/holdfast_upright_2x_unlit.png')
 W_GAME = 1600
-MOAT = (10, 600, 2060, 2505)           # x0, y0, x1, y1 in source px
-BRIDGE_END = (2110, 1410)              # outer end of the drawbridge, source px
-BEACON = (986, 170)                    # iron fire basket on the great tower, source px
+OLD = (2116, 2512)                     # the size the points below were measured on
+MOAT = (10, 600, 2060, 2505)           # x0, y0, x1, y1 in old source px
+BRIDGE_END = (2110, 1410)              # outer end of the drawbridge, old source px
+BEACON = (986, 170)                    # iron fire basket on the great tower, old source px
 X0, BASE = 2390, 2790
 
 
@@ -32,7 +35,7 @@ def build(OUT, scaled, polys, bake_shadow):
     src = np.array(Image.open(SRC).convert('RGBA'))
     src[..., 3] = np.where(src[..., 3] > 128, 255, 0)
     w = W_GAME
-    s = w / src.shape[1]
+    s = w / OLD[0]                     # world px per old source px
     img = scaled(src, w)
     h = img.shape[0]
     pos = [X0, BASE - h]

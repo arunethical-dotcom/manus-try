@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'art/game/keep')
 K = 'art/source/keep/'
 SRC = {
-    'holdfast': K + 'holdfast_upright/holdfast_upright_final.png',
+    'holdfast': K + 'holdfast_upright/holdfast_upright_2x_unlit.png',
     'kingsguard_hall': K + 'kingsguard/kingsguard_hall_joined.png',
     'royal_stable': K + 'royal_stable/royal_stable_joined.png',
     'alarm_bell_tower': K + 'alarm_bell_tower/alarm_bell_tower_joined.png',
