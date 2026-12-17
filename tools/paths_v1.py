@@ -13,7 +13,9 @@ P = [
     ('throne steps', MAIN, [(5520, 4310), (5520, 4232)]),          # to the foot of the steps, under the golden door
     # main street, west to east below the great buildings
     ('main street', MAIN, [(1250, 4310), (7960, 4310)]),
-    ('service court gate', LANE, [(5796, 1760), (5796, 2000), (6768, 2000), (6768, 2620)]),
+    ('service court gate', LANE, [(5796, 1872), (5796, 2000), (6768, 2000), (6768, 2620)]),
+    # back gate (north wall): along the lane behind the Service Court, round its west side to the court gate path
+    ('back gate lane', LANE, [(5608, 1215), (5608, 1275), (5270, 1275), (5270, 2000), (5796, 2000)]),
     ('great hall door', LANE, [(6977, 4310), (6977, 4207)]),       # the porch steps
     ('waiting gallery', LANE, [(4245, 4310), (4245, 4180)]),
     ('stable door', LANE, [(1880, 4310), (1880, 4195)]),

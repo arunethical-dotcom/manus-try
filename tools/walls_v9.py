@@ -5,8 +5,8 @@ Source: 19 pieces of the left half on magenta, 1 world px per px, placed by layo
 towers: ground centre, courtyard door + approach point, wall-walk height 208.8). The right half is the left half
 mirrored about world x = 5536 (layout's mirrored placements), then the whole ring shifted right by SHIFT. The two
 gates (the user's 2x sprites, art/source/walls/v9_2x/gates) are drawn over it: the main gatehouse between the two
-gate towers (tower 11 and its mirror) in the south, the back gate in the north middle stretch. The main passage is
-open; the back one is shut while BACK_OPEN is False.
+gate towers (tower 11 and its mirror) in the south, the back gate in the north middle stretch. Both passages are
+open (the back one only while BACK_OPEN is True).
 
 Geometry (screen = world px; ground points are where things stand):
   * wall stretches run straight between neighbouring tower centres (the north middle stretch joins tower 1 and its
@@ -48,9 +48,8 @@ WALK = 208.8
 GATE_DIR = os.path.join(ROOT, 'art/source/walls/v9_2x/gates')
 GATES = {'main': {'open': (287, 552, 455), 'side': 'south'},
          'back': {'open': (68, 215, 343), 'side': 'north'}}
-# the back gate opens straight onto the Service Court's north wall (and its well), so for now it is shut: drawn, but
-# its passage is solid. True = walkable, once the court has room for a way in.
-BACK_OPEN = False
+# the back gate's passage: True = walkable (the Service Court stands 112 px clear of the wall, leaving a lane behind it)
+BACK_OPEN = True
 
 
 def gate_boxes():

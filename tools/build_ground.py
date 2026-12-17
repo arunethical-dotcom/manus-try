@@ -197,7 +197,8 @@ for c in L["chunks"]:
         al = np.array(Image.open(os.path.join(ROOT, "art/game/walls/wall_%d_%d.png" % (c["x"], c["y"]))))[..., 3]
         sm = cv2.resize(al, (al.shape[1] // K8, al.shape[0] // K8), interpolation=cv2.INTER_AREA) > 20
         y0_, x0_ = c["y"] // K8, c["x"] // K8
-        wall[y0_:y0_ + sm.shape[0], x0_:x0_ + sm.shape[1]] |= sm
+        reg = wall[y0_:y0_ + sm.shape[0], x0_:x0_ + sm.shape[1]]          # the last chunks run past the world edge
+        reg |= sm[:reg.shape[0], :reg.shape[1]]
 wall = cv2.morphologyEx(wall, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
 nl, lab8 = cv2.connectedComponents((1 - wall).astype(np.uint8), connectivity=4)
 inside8 = (lab8 == lab8[L["inside"][1] // K8, L["inside"][0] // K8]).astype(np.uint8)
