@@ -29,6 +29,10 @@ MOAT = (10, 600, 2060, 2505)           # x0, y0, x1, y1 in old source px
 BRIDGE_END = (2110, 1410)              # outer end of the drawbridge, old source px
 BEACON = (986, 170)                    # iron fire basket on the great tower, old source px
 X0, BASE = 2390, 2790
+# Kael's feet stop exactly on the moat's north edge; with the draw line on that edge too he tied with the building and
+# was drawn in front of it, standing on the great tower. The line sits a little inside the moat, so anyone touching
+# the north edge is behind the Holdfast.
+ZBACK = 8
 
 
 def build(OUT, scaled, polys, bake_shadow):
@@ -46,7 +50,7 @@ def build(OUT, scaled, polys, bake_shadow):
     enter = [round(pos[0] + BRIDGE_END[0] * s), round(pos[1] + BRIDGE_END[1] * s)]
     flames = [[round(pos[0] + BEACON[0] * s), round(pos[1] + BEACON[1] * s), 1.4, 'glow']]
     return {'name': 'The Holdfast', 'image': 'res://art/game/keep/holdfast.png', 'pos': pos, 'size': [w, h],
-            'collision': polys(mask, pos[0], pos[1], 1.0), 'z_line': pos[1] + my0, 'enter': enter,
+            'collision': polys(mask, pos[0], pos[1], 1.0), 'z_line': pos[1] + my0 + ZBACK, 'enter': enter,
             'shadow': bake_shadow(img, pos, 'holdfast'), 'flames': flames}
 
 
