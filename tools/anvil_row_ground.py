@@ -15,7 +15,7 @@ Two layers, so the grass is the keep's own and the town's dirt is drawn with car
    - mud: wet, darker, smoother patches along the street edges, in low spots and along the river bank (no puddles:
      the user asked for no standing water);
    - the streets: cobbled Tradeway and Strand Road with a kerb, gravel lanes with two cart ruts;
-   - the river with its bank, and the stone bridge.
+   - (no river: the user asked for the water to go; the code for it stays, switched off).
 No light direction and no cast shadows (the user: day and night come later). No paths in the yards (the user).
 Deterministic.
 
@@ -129,6 +129,7 @@ def pick_points(prob, rng):
 def main():
     D = json.load(open(os.path.join(ROOT, 'data/anvil_row.json'))); W, H = D['size']
     M = np.load('/tmp/anvil_row_masks.npz'); road = M['road'].astype(np.uint8); river = M['river'].astype(np.uint8)
+    river[:] = 0                                        # no river / sea on this map (the user); its strip is plain ground
     rng = np.random.default_rng(5)
     os.makedirs(OUTD, exist_ok=True)
     for f in os.listdir(OUTD):
