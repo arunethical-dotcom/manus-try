@@ -1,12 +1,23 @@
 #!/usr/bin/env python3
-"""Paint the Anvil Row test map's ground, 1 px per world px, in 1024 px chunks.
+"""Anvil Row test map: the ground.
 
-Layers (no light direction and no cast shadows, as for the castle):
-  - yards: packed earth with soot patches (a smiths' district), worn bare round buildings, a little grass far from them;
-  - Tradeway and Strand Road: cobbles (a seamless Voronoi stone tile) with a kerb of bigger stones along each edge;
-  - lanes (Smiths Lane, Hammer Lane, Anvil Lane, Bridge Street): gravel and packed dirt with two cart ruts;
-  - the river: deep water, shallows, a muddy bank and a grass verge; the stone bridge where Bridge Street crosses it;
-Also writes the two small textures for Kael's plot: the low street wall and the wattle fence (2x, tile across).
+Two layers, so the grass is the keep's own and the town's dirt is drawn with care:
+
+1. the green field, exactly as at the keep: shaders/ground_v3.gdshader with the keep's tiles, lawn and wind blades
+   (art/game/ground3), driven by Anvil Row's own colour and control maps (art/game/anvil_row/ground/colour.png,
+   ctrl_a.png; 1 texel = Q world px). Wilder than the keep's tended lawn: sun-warmed and deep patches, a little moss.
+
+2. on top, 1 px per world px, alpha only where it covers (art/game/anvil_row/ground/o_<x>_<y>.webp):
+   - dirt wherever people and carts go: near the streets, round the buildings, in front of every door, Kael's yard.
+     Its base is the user's worn-earth / path-dust tiles (art/source/ground/v3 A12-A16) tinted to the town's browns;
+     on it: pebbles, clods, hairline cracks in the dry parts, soot and coal crumbs in front of the smithies and coal
+     stores, the dirt's edge broken by grass tufts;
+   - mud: wet, darker, smoother patches along the street edges, in low spots and along the river bank, with a few
+     puddles (sky-tinted water, a dark rim, a light lip);
+   - the streets: cobbled Tradeway and Strand Road with a kerb, gravel lanes with two muddy cart ruts;
+   - the river with its bank, and the stone bridge.
+No light direction and no cast shadows (the user: day and night come later). No paths in the yards (the user).
+Deterministic.
 
 Needs data/anvil_row.json and /tmp/anvil_row_masks.npz from tools/anvil_row_layout.py.
 
@@ -18,8 +29,17 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUTD = os.path.join(ROOT, 'art/game/anvil_row/ground')
+TILES = os.path.join(ROOT, 'art/source/ground/v3')
 CH = 1024
-rng = np.random.default_rng(11)
+Q = 8
+
+
+def hexc(h):
+    return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float32)
+
+
+def smooth(x, a, b):
+    t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 
 
 def noise(h, w, scale, oct=4, seed=0):
@@ -33,198 +53,318 @@ def noise(h, w, scale, oct=4, seed=0):
     return (out - out.min()) / (out.max() - out.min() + 1e-6)
 
 
-def voronoi_tile(size, cw, chh, jit, seed):
-    """seamless stone tile: label per px, distance to the stone edge"""
-    r = np.random.default_rng(seed)
-    pts = []
-    for j in range(size // chh):
-        for i in range(size // cw):
-            ox = (cw / 2 if j % 2 else 0)
-            pts.append(((i * cw + ox + r.uniform(-jit, jit) * cw) % size, (j * chh + r.uniform(-jit, jit) * chh) % size))
-    big = np.full((size * 3, size * 3), 255, np.uint8); lab_of = []
-    for dy in range(3):
-        for dx in range(3):
-            for k, (x, y) in enumerate(pts):
-                big[int(y + dy * size), int(x + dx * size)] = 0; lab_of.append(k)
-    dist, lab = cv2.distanceTransformWithLabels(big, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
-    # map OpenCV labels (1..n in scan order of the zero pixels) back to stone ids
-    ys, xs = np.nonzero(big == 0); order = np.lexsort((xs, ys))
-    idmap = np.zeros(len(ys) + 1, np.int32)
-    ids = {}
-    for dy in range(3):
-        for dx in range(3):
-            for k, (x, y) in enumerate(pts):
-                ids[(int(y + dy * size), int(x + dx * size))] = k
-    for n, o in enumerate(order):
-        idmap[n + 1] = ids[(ys[o], xs[o])]
-    L = idmap[lab]
-    edge = np.zeros_like(L, np.uint8)
-    edge[:-1] |= (L[:-1] != L[1:]).astype(np.uint8); edge[:, :-1] |= (L[:, :-1] != L[:, 1:]).astype(np.uint8)
-    de = cv2.distanceTransform(1 - edge, cv2.DIST_L2, 3)
-    s = slice(size, 2 * size)
-    return L[s, s], de[s, s], len(pts)
+def warped(h, w, scale, seed, amp):
+    n = noise(h, w, scale, 3, seed)
+    if amp <= 0: return n
+    wx = (noise(h, w, scale * 2, 2, seed + 40) - 0.5) * amp; wy = (noise(h, w, scale * 2, 2, seed + 41) - 0.5) * amp
+    gx, gy = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32))
+    return cv2.remap(n, gx + wx, gy + wy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
 
 
-def cobble_tile(size=512, seed=3):
-    L, de, n = voronoi_tile(size, 10, 7, 0.25, seed)
-    r = np.random.default_rng(seed + 1)
-    base = np.array([[150, 140, 124], [138, 130, 118], [160, 150, 132], [128, 122, 112], [146, 132, 112]], np.float32)
-    col = base[r.integers(0, len(base), n)] * r.uniform(0.86, 1.1, (n, 1))
-    img = col[L]
-    rounded = np.clip(de / 2.4, 0, 1)[..., None]                       # stones round off towards the mortar
-    img = img * (0.55 + 0.45 * rounded)
-    grain = noise(size, size, 6, 3, seed + 2)[..., None]
-    img = img * (0.9 + 0.2 * grain)
-    mortar = np.array([88, 80, 70], np.float32)
-    m = (de < 0.9)[..., None]
-    img = np.where(m, mortar * (0.9 + 0.2 * grain), img)
-    return np.clip(img, 0, 255)
+def dist_out(m):
+    """distance from outside pixels to the set m (0 inside m)"""
+    return cv2.distanceTransform((m == 0).astype(np.uint8), cv2.DIST_L2, 5)
 
 
-def flag_tile(size=512, seed=5):
-    """bigger flat stones for the kerb, the bridge deck and Kael's path"""
-    L, de, n = voronoi_tile(size, 18, 13, 0.2, seed)
-    r = np.random.default_rng(seed)
-    col = np.array([168, 158, 140], np.float32) * r.uniform(0.82, 1.08, (n, 1))
-    img = col[L] * (0.6 + 0.4 * np.clip(de / 4, 0, 1))[..., None]
-    img = np.where((de < 1.4)[..., None], np.array([92, 84, 72], np.float32), img)
-    return np.clip(img * (0.92 + 0.16 * noise(size, size, 8, 3, seed + 1))[..., None], 0, 255)
+def dist_in(m):
+    """distance from pixels of m to its edge (0 outside)"""
+    return cv2.distanceTransform((m > 0).astype(np.uint8), cv2.DIST_L2, 3)
 
 
 def tile_to(t, h, w):
-    reps = (h // t.shape[0] + 1, w // t.shape[1] + 1, 1)
-    return np.tile(t, reps)[:h, :w]
+    return np.tile(t, (h // t.shape[0] + 1, w // t.shape[1] + 1, 1))[:h, :w]
+
+
+def user_tile(name, size=512):
+    im = np.asarray(Image.open(os.path.join(TILES, name + '.png')).convert('RGB').resize((size, size), Image.LANCZOS), np.float32)
+    return im - im.reshape(-1, 3).mean(0)          # the marks only, around 0
+
+
+# ------------------------------------------------------------------ stone tiles (cobbles, kerb, bridge)
+def voronoi_tile(size, cw, chh, jit, seed):
+    r = np.random.default_rng(seed); pts = []
+    for j in range(size // chh):
+        for i in range(size // cw):
+            ox = cw / 2 if j % 2 else 0
+            pts.append(((i * cw + ox + r.uniform(-jit, jit) * cw) % size, (j * chh + r.uniform(-jit, jit) * chh) % size))
+    big = np.full((size * 3, size * 3), 255, np.uint8); ids = {}
+    for dy in range(3):
+        for dx in range(3):
+            for k, (x, y) in enumerate(pts):
+                yy, xx = int(y + dy * size), int(x + dx * size); big[yy, xx] = 0; ids[(yy, xx)] = k
+    _, lab = cv2.distanceTransformWithLabels(big, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+    ys, xs = np.nonzero(big == 0); order = np.lexsort((xs, ys)); idmap = np.zeros(len(ys) + 1, np.int32)
+    for n, o in enumerate(order): idmap[n + 1] = ids[(ys[o], xs[o])]
+    L = idmap[lab]; edge = np.zeros_like(L, np.uint8)
+    edge[:-1] |= (L[:-1] != L[1:]).astype(np.uint8); edge[:, :-1] |= (L[:, :-1] != L[:, 1:]).astype(np.uint8)
+    de = cv2.distanceTransform(1 - edge, cv2.DIST_L2, 3); s = slice(size, 2 * size)
+    return L[s, s], de[s, s], len(pts)
+
+
+def stones(size, cw, chh, jit, seed, base, mortar, var=0.12, round_px=2.4):
+    L, de, n = voronoi_tile(size, cw, chh, jit, seed); r = np.random.default_rng(seed + 1)
+    col = np.array(base, np.float32)[r.integers(0, len(base), n)] * r.uniform(1 - var, 1 + var * 0.6, (n, 1))
+    img = col[L] * (0.62 + 0.38 * np.clip(de / round_px, 0, 1))[..., None]
+    # each stone a touch lighter along its upper edge and darker along its lower (form, not sunlight)
+    up = np.roll(L, 2, 0) != L; dn = np.roll(L, -2, 0) != L
+    img[up & (de > 0.9)] *= 1.10; img[dn & (de > 0.9)] *= 0.86
+    img = np.where((de < 0.95)[..., None], np.array(mortar, np.float32), img)
+    return np.clip(img, 0, 255)
+
+
+# ------------------------------------------------------------------ small hand-drawn marks, stamped many at once
+def stamp(img, mask, ys, xs, offs, cols):
+    """offs: list of (dy, dx, colour index); cols: (k, 3). Only where mask is set."""
+    H, W = mask.shape
+    for dy, dx, ci in offs:
+        y, x = ys + dy, xs + dx; ok = (y >= 0) & (y < H) & (x >= 0) & (x < W)
+        y, x = y[ok], x[ok]; ok2 = mask[y, x]
+        img[y[ok2], x[ok2]] = cols[ci]
+
+
+def pick_points(prob, rng):
+    return np.nonzero(rng.random(prob.shape) < prob)
 
 
 def main():
     D = json.load(open(os.path.join(ROOT, 'data/anvil_row.json'))); W, H = D['size']
     M = np.load('/tmp/anvil_row_masks.npz'); road = M['road'].astype(np.uint8); river = M['river'].astype(np.uint8)
-    # which road pixels are cobbled: Tradeway and Strand Road (from the street polylines)
-    cob = np.zeros((H, W), np.uint8)
-    for s in D['streets']:
-        if s['kind'] != 'ew' or s['name'] not in ('Tradeway', 'Strand Road'): continue
-        p = np.array(s['pts'])
-        top = np.stack([p[:, 0], p[:, 1] - 6], 1); bot = np.stack([p[:, 0], p[:, 2] + 6], 1)[::-1]
-        cv2.fillPoly(cob, [np.concatenate([top, bot]).astype(np.int32)], 1)
-    cob &= road
-    lane = road & (1 - cob)
-    # --- yards: packed earth
-    n1, n2, n3 = noise(H, W, 400, 4, 1), noise(H, W, 60, 3, 2), noise(H, W, 9, 2, 3)
-    earth = np.array([146, 124, 96], np.float32)
-    g = earth * (0.84 + 0.22 * n1[..., None]) * (0.93 + 0.12 * n2[..., None]) * (0.95 + 0.08 * n3[..., None])
-    soot = np.clip((noise(H, W, 50, 3, 4) - 0.6) * 2.5, 0, 1)[..., None] * 0.35
-    g = g * (1 - soot) + np.array([92, 82, 72], np.float32) * soot
-    # grass far from streets and buildings
-    occ = np.zeros((H, W), np.uint8)
-    for b in D['buildings']:
-        cv2.rectangle(occ, (int(b['x']), int(b['y'] - b['fd'])), (int(b['x'] + b['fw']), int(b['y'])), 1, -1)
-    away = cv2.distanceTransform(1 - np.clip(occ + road + river, 0, 1), cv2.DIST_L2, 5)
-    gr = np.clip((away - 60) / 120, 0, 1) * np.clip((noise(H, W, 140, 4, 5) - 0.35) * 2.4, 0, 1)
-    gr = gr * (0.75 + 0.25 * n3)
-    grass = np.array([112, 128, 70], np.float32) * (0.85 + 0.25 * noise(H, W, 20, 3, 6)[..., None])
-    g = g * (1 - gr[..., None]) + grass * gr[..., None]
-    # --- lanes: gravel and dirt with two ruts
-    gl = np.array([170, 152, 122], np.float32) * (0.86 + 0.2 * noise(H, W, 30, 3, 7)[..., None])
-    pebbles = (noise(H, W, 3, 1, 8) > 0.78)[..., None]
-    gl = np.where(pebbles, gl * 0.78, gl)
-    dl = cv2.distanceTransform(lane, cv2.DIST_L2, 5); width = cv2.dilate(dl, np.ones((61, 61), np.uint8))
-    rut = np.exp(-((dl - width * 0.45) ** 2) / 30.0) * (lane > 0)
-    gl *= (1 - 0.13 * rut[..., None])
-    # --- cobbles with a kerb
-    ct = tile_to(cobble_tile(), H, W); ft = tile_to(flag_tile(), H, W)
-    dc = cv2.distanceTransform(cob, cv2.DIST_L2, 5)
-    kerb = (cob > 0) & (dc < 10)
-    gc = np.where(kerb[..., None], ft * 0.95, ct)
-    # --- compose road edges softly (1-2 px blend)
-    soft = lambda m, s: cv2.GaussianBlur(m.astype(np.float32), (0, 0), s)
-    a_l = soft(lane, 2.0)[..., None]; a_c = soft(cob, 0.8)[..., None]
-    g = g * (1 - a_l) + gl * a_l
-    g = g * (1 - a_c) + gc * a_c
-    # --- river: shallows, deep, bank
-    dr = cv2.distanceTransform(river, cv2.DIST_L2, 5)
-    shore = cv2.distanceTransform(1 - river, cv2.DIST_L2, 5)
-    deep = np.clip(dr / 160, 0, 1)[..., None]
-    water = np.array([96, 150, 168], np.float32) * (1 - deep) + np.array([44, 92, 128], np.float32) * deep
-    rip = noise(H, W, 14, 2, 9)
-    water = water * (0.94 + 0.1 * rip[..., None])
-    bank = np.clip(1 - shore / 26, 0, 1) * (river == 0)
-    verge = np.clip(1 - np.abs(shore - 34) / 14, 0, 1) * (river == 0) * (road == 0)
-    g = g * (1 - bank[..., None]) + np.array([104, 90, 70], np.float32) * bank[..., None]
-    g = g * (1 - 0.6 * verge[..., None]) + np.array([100, 124, 62], np.float32) * 0.6 * verge[..., None]
-    a_w = soft(river, 1.5)[..., None]
-    g = g * (1 - a_w) + water * a_w
-    edge_line = np.clip(1 - np.abs(dr - 2) / 2, 0, 1) * river
-    g = g * (1 - 0.35 * edge_line[..., None]) + 255 * 0.35 * edge_line[..., None] * 0.8
-    # --- bridge deck where Bridge Street crosses the river
-    br = [s for s in D['streets'] if s['name'] == 'Bridge Street']
-    bridge = np.zeros((H, W), np.uint8)
-    for s in br:
-        p = np.array(s['pts'])
-        x0, x1 = int(p[:, 1].min()) - 10, int(p[:, 2].max()) + 10
-        ys = np.nonzero(river[:, (x0 + x1) // 2])[0]
-        if len(ys):
-            cv2.rectangle(bridge, (x0, int(ys.min()) - 20), (x1, int(ys.max()) + 20), 1, -1)
-    deck = ft * 1.02
-    g = np.where(bridge[..., None] > 0, deck, g)
-    par = (bridge > 0) & ((cv2.distanceTransform(bridge, cv2.DIST_L2, 3) < 7))
-    g = np.where(par[..., None], np.array([120, 112, 100], np.float32) * (0.9 + 0.2 * rip[..., None]), g)
-    # (no path in Kael's yard: the user asked for buildings and ground only)
-    g = np.clip(g, 0, 255).astype(np.uint8)
+    rng = np.random.default_rng(5)
     os.makedirs(OUTD, exist_ok=True)
     for f in os.listdir(OUTD):
-        if f.startswith('g_'): os.remove(os.path.join(OUTD, f))
+        if not f.endswith('.import'): os.remove(os.path.join(OUTD, f))
+
+    # ---------------------------------------------------------- where things are
+    bm = np.zeros((H, W), np.uint8); front = np.zeros((H, W), np.float32); smith = np.zeros((H, W), np.float32)
+    for b in D['buildings']:
+        x0, y0, x1, y1 = int(b['x']), int(b['y'] - b['fd']), int(b['x'] + b['fw']), int(b['y'])
+        cv2.rectangle(bm, (x0, y0), (x1, y1), 1, -1)
+        # the door side: a trodden fan in front of the building
+        d = b['dir']; fx, fy = (x0 + x1) / 2, (y0 + y1) / 2
+        ax, ay = (x1 - x0) * 0.42, 34
+        if d == 'S': c = (fx, y1 + 18)
+        elif d == 'N': c = (fx, y0 - 18)
+        elif d == 'E': c, ax, ay = (x1 + 22, fy), 30, (y1 - y0) * 0.42
+        else: c, ax, ay = (x0 - 22, fy), 30, (y1 - y0) * 0.42
+        cv2.ellipse(front, (int(c[0]), int(c[1])), (int(ax), int(ay)), 0, 0, 360, 1.0, -1)
+        if b['type'] in ('smithy', 'kael_smithy', 'coal'):
+            cv2.ellipse(smith, (int(c[0]), int(c[1])), (int(ax * 1.1), int(ay * 1.6)), 0, 0, 360, 1.0, -1)
+    k = D['kael_plot']; plot = np.zeros((H, W), np.uint8)
+    cv2.rectangle(plot, (int(k['x']), int(k['y'] - k['d'])), (int(k['x'] + k['w']), int(k['y'])), 1, -1)
+    front = cv2.GaussianBlur(front, (0, 0), 22); front /= max(front.max(), 1e-6); smith = cv2.GaussianBlur(smith, (0, 0), 10)
+    cob = np.zeros((H, W), np.uint8)
+    for s in D['streets']:
+        if s['kind'] == 'ew' and s['name'] in ('Tradeway', 'Strand Road'):
+            p = np.array(s['pts'])
+            poly = np.concatenate([np.stack([p[:, 0], p[:, 1] - 6], 1), np.stack([p[:, 0], p[:, 2] + 6], 1)[::-1]])
+            cv2.fillPoly(cob, [poly.astype(np.int32)], 1)
+    cob &= road; lane = road & (1 - cob)
+    dR, dB, dV = dist_out(road), dist_out(bm), dist_out(river)
+
+    # ---------------------------------------------------------- 1. dirt / grass split, mud, puddles
+    rag = noise(H, W, 6, 2, 11)                          # fine break-up along the edge
+    near_b = cv2.GaussianBlur(np.exp(-dB / 60), (0, 0), 30)       # round the buildings, without their rectangles
+    trod = np.clip(np.maximum.reduce([np.exp(-dR / 110), near_b * 1.05, front * 1.1, cv2.GaussianBlur(plot.astype(np.float32), (0, 0), 20) * 1.2]), 0, 1)
+    patchy = warped(H, W, 260, 12, 220)
+    dirt_f = trod * 0.95 + (patchy - 0.5) * 0.55 + (rag - 0.5) * 0.18
+    dirt = (dirt_f > 0.42) | (plot > 0) | (dR < 26)
+    dirt &= (river == 0)
+    bank = (dV < 34) & (river == 0)
+    dirt |= bank & (warped(H, W, 70, 13, 60) > 0.35)
+    dirt = cv2.morphologyEx(dirt.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
+    # mud: along the street edges (the gutters), in low spots, along the bank; never in Kael's yard
+    # mud: rounded wet patches where water gathers - by the street edges, in front of doors, along the bank
+    wet_near = np.clip(np.exp(-np.abs(dR - 22) / 40) * 0.6 + np.exp(-dV / 60) * 0.9 + front * 0.7, 0, 1) * (road == 0)
+    blobs = warped(H, W, 70, 14, 60) * 0.7 + warped(H, W, 24, 15, 18) * 0.3
+    mud_f = blobs * (0.35 + 0.65 * wet_near)
+    mud = dirt & (mud_f > 0.47) & (plot == 0) & (bm == 0) & (dV > 8)
+    mud = cv2.morphologyEx(mud.astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))) > 0
+    mud = cv2.morphologyEx(mud.astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))) > 0
+    mud = cv2.GaussianBlur(mud.astype(np.float32), (0, 0), 2.5) > 0.5          # rounded outlines
+    dM = dist_in(mud)
+    puddle = mud & (dM > 7) & (blobs > 0.66) & (warped(H, W, 18, 16, 14) > 0.42)
+    puddle = cv2.morphologyEx(puddle.astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))) > 0
+    puddle = cv2.GaussianBlur(puddle.astype(np.float32), (0, 0), 1.5) > 0.5
+    dust = dirt & ~mud & (trod > 0.86) & (warped(H, W, 60, 17, 50) > 0.45)
+    dust = cv2.morphologyEx(dust.astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))) > 0
+
+    # ---------------------------------------------------------- 2. dirt colours on the user's earth tiles
+    t_earth = [user_tile(n) for n in ('A12-worn-earth-1', 'A13-worn-earth-2', 'A14-worn-earth-3')]
+    t_dust = [user_tile(n) for n in ('A15-path-dust-1', 'A16-path-dust-2')]
+    sel = warped(H, W, 600, 18, 500)
+    E = np.zeros((H, W, 3), np.float32)
+    for i, t in enumerate(t_earth):
+        E += tile_to(t, H, W) * np.clip(1 - np.abs(sel * 2 - i), 0, 1)[..., None]
+    U = tile_to(t_dust[0], H, W) * (1 - sel[..., None]) + tile_to(t_dust[1], H, W) * sel[..., None]
+    # painted steps, as in pixel-art ground: the dirt's lightness is one smooth field (worn = lighter), cut into a
+    # few flat shades with ragged, crisp borders; the user's earth / dust tile marks give the texture inside each
+    STEPS = [hexc(h) for h in ('#6C5840', '#7A6548', '#8A7151', '#9A7F5C', '#AA9068', '#B9A076')]
+    v = smooth(warped(H, W, 220, 19, 200), 0.15, 0.85) * 0.45 + smooth(warped(H, W, 46, 25, 36), 0.2, 0.8) * 0.2 \
+        + cv2.GaussianBlur(dust.astype(np.float32), (0, 0), 10) * 0.45 + trod * 0.12
+    v = v + (noise(H, W, 4, 2, 27) - 0.5) * 0.10                                    # ragged step borders
+    lv = np.clip((v * (len(STEPS) - 0.01) / 1.05).astype(np.int32), 0, len(STEPS) - 1)
+    g = np.stack(STEPS)[lv]
+    dustw = (lv >= 4)[..., None].astype(np.float32)
+    g = g + E * 2.0 * (1 - dustw) + U * 1.8 * dustw                                  # the user's tile marks, clearly
+    # sandy grain: small clusters of pixels a shade lighter or darker, as a pixel artist dithers ground
+    gr = cv2.GaussianBlur(rng.random((H, W)).astype(np.float32), (0, 0), 0.7)
+    g[gr > 0.56] *= 1.06; g[gr < 0.44] *= 0.93
+    g[rng.random((H, W)) < 0.012] *= 0.82                                          # dark specks
+    # a one-pixel darker line under each lighter step (the lighter ground lies a touch higher)
+    step_edge = (lv > np.roll(lv, -1, 0)); g[step_edge] = g[step_edge] * 0.9
+    # soot in front of smithies and coal stores
+    soot = np.clip(smith * smooth(warped(H, W, 30, 22, 26), 0.3, 0.7), 0, 1)[..., None]
+    g = g * (1 - soot * 0.55) + hexc('#4E4740') * soot * 0.55
+    # mud: darker, smoother, a darker edge line, wet glints
+    MSTEPS = np.stack([hexc(h) for h in ('#66513B', '#584530', '#4A3A2A')])
+    ml = np.clip(((dM + (noise(H, W, 4, 2, 28) - 0.5) * 3) / 5).astype(np.int32), 0, 2)
+    mcol = MSTEPS[ml] + cv2.GaussianBlur(E, (0, 0), 1.2) * 0.4
+    g = np.where(mud[..., None], mcol, g)
+    edge_m = mud & (dM < 1.6); g[edge_m] = g[edge_m] * 0.80
+    dMo = dist_out(mud); dry_lip = (dMo > 0) & (dMo < 2.5) & dirt
+    g[dry_lip] = g[dry_lip] * 1.14                                                    # a dried, lighter crust round the mud
+    gloss = mud & (dM > 3) & (noise(H, W, 6, 2, 26) > 0.74); g[gloss] = g[gloss] * 1.16    # wet sheen
+    # boot prints pressed into the mud: little pairs of dark ovals
+    ys, xs = pick_points(np.where(mud & (dM > 3), 0.0025, 0), rng)
+    stamp(g, mud, ys, xs, [(0, 0, 0), (1, 0, 0), (2, 0, 0), (0, 3, 0), (1, 3, 0), (2, 3, 0), (-1, 3, 0)], np.array([hexc('#3A2C20')]))
+    # puddles: sky-tinted water, a dark rim outside, a light lip along the upper edge
+    dP = dist_in(puddle)
+    wat = hexc('#62767E') * (1 - np.clip(dP / 6, 0, 1)[..., None] * 0.3) + hexc('#71858B') * (noise(H, W, 10, 2, 24)[..., None] * 0.2)
+    g = np.where(puddle[..., None], wat, g)
+    dPo = dist_out(puddle)
+    rim = (dPo > 0) & (dPo < 1.8) & mud; g[rim] = hexc('#3E3024')
+    lip = puddle & (np.roll(puddle, 2, 0) == 0); g[lip] = hexc('#A9B6B4')
+
+    # ---------------------------------------------------------- 3. small marks
+    stone_c = np.array([hexc('#B7AC98'), hexc('#8F8472'), hexc('#6A5E4E'), hexc('#CFC6B4')])
+    dry = dirt & ~mud & ~puddle
+    ys, xs = pick_points(np.where(dry, 0.003 + 0.005 * trod, 0), rng)                  # pebbles: light top, dark foot
+    stamp(g, dry, ys, xs, [(0, 0, 3), (0, 1, 0), (1, 0, 1), (1, 1, 1), (2, 0, 2), (2, 1, 2)], stone_c)
+    ys, xs = pick_points(np.where(dry, 0.006, 0), rng)                                 # grit
+    stamp(g, dry, ys, xs, [(0, 0, 0), (1, 0, 2)], stone_c)
+    ys, xs = pick_points(np.where(dry & (trod < 0.6), 0.0025, 0), rng)                 # grass shoots in the quieter dirt
+    stamp(g, dry, ys, xs, [(0, 0, 0), (-1, 0, 1), (-1, 1, 0)], np.array([hexc('#5E7E34'), hexc('#7C9C44')]))
+    ys, xs = pick_points(np.where(dry, 0.0008, 0), rng)                                 # a few bigger stones
+    stamp(g, dry, ys, xs, [(0, 0, 3), (0, 1, 0), (0, 2, 0), (1, -1, 1), (1, 0, 0), (1, 1, 0), (1, 2, 1), (2, 0, 2), (2, 1, 2)], stone_c)
+    clod_c = np.array([hexc('#6A5640'), hexc('#9C845E')])
+    ys, xs = pick_points(np.where(dry & ~dust, 0.0025, 0), rng)                         # clods
+    stamp(g, dry, ys, xs, [(0, 0, 1), (0, 1, 1), (1, 0, 0), (1, 1, 0), (1, 2, 0)], clod_c)
+    ys, xs = pick_points(np.where(dry, soot[..., 0] * 0.03, 0), rng)                    # coal crumbs
+    stamp(g, dry, ys, xs, [(0, 0, 0)], np.array([hexc('#2A2624')]))
+    for y, x in zip(*np.nonzero((rng.random((H, W)) < 0.00012) & dust)):               # hairline cracks
+        a = rng.uniform(0, np.pi)
+        for i in range(int(rng.integers(5, 16))):
+            a += rng.uniform(-0.6, 0.6); x += int(round(np.cos(a))); y += int(round(np.sin(a)))
+            if 0 <= y < H and 0 <= x < W and dust[y, x]: g[y, x] = g[y, x] * 0.68
+    ys, xs = pick_points(np.where(mud & ~puddle & (dM > 3), 0.004, 0), rng)             # wet glints
+    stamp(g, mud & ~puddle, ys, xs, [(0, 0, 0), (0, 1, 0)], np.array([hexc('#8C7A62')]))
+
+    # ---------------------------------------------------------- 4. the streets
+    ct = stones(512, 10, 7, 0.25, 3, [[150, 140, 124], [138, 130, 118], [160, 150, 132], [128, 122, 112], [146, 132, 112]], [84, 76, 66])
+    ft = stones(512, 18, 13, 0.2, 5, [[168, 158, 140], [156, 146, 128], [176, 166, 148]], [92, 84, 72], 0.1, 3.5)
+    dc = dist_in(cob)
+    gc = np.where(((cob > 0) & (dc < 10))[..., None], tile_to(ft, H, W), tile_to(ct, H, W))
+    dirty = np.clip(1 - dc / 30, 0, 1)[..., None] * 0.35                               # dirt in the joints by the edges
+    gc = gc * (1 - dirty) + hexc('#7C6648') * dirty
+    gl = hexc('#A08A66') * (0.86 + 0.2 * noise(H, W, 26, 3, 30)[..., None]) + E * 0.8    # gravel lanes
+    dl = dist_in(lane); wl = cv2.dilate(dl, np.ones((61, 61), np.uint8))
+    rd = np.abs(dl - wl * 0.42); rut = (rd < 3.0) & (lane > 0)
+    gl[(rd < 1.3) & (lane > 0)] = gl[(rd < 1.3) & (lane > 0)] * 0.72                 # the groove
+    ridge = (rd >= 1.3) & (rd < 2.4) & (lane > 0); gl[ridge] = gl[ridge] * 1.08     # pressed-up edges
+    ys, xs = pick_points(np.where(lane > 0, 0.02, 0), rng)
+    stamp(gl, lane > 0, ys, xs, [(0, 0, 0), (0, 1, 1)], stone_c)
+    # puddles lying in the ruts here and there: a mud oval with water in it, along the rut
+    ys, xs = np.nonzero((rd < 0.8) & (lane > 0) & (rng.random((H, W)) < 0.0035))
+    vert = cv2.Sobel(dl, cv2.CV_32F, 1, 0) ** 2 > cv2.Sobel(dl, cv2.CV_32F, 0, 1) ** 2   # rut runs up-down here
+    for y, x in zip(ys, xs):
+        L_, w_ = int(rng.integers(6, 13)), int(rng.integers(2, 4))
+        ax = (w_, L_) if vert[y, x] else (L_, w_)
+        mm = np.zeros((32, 32), np.uint8); cv2.ellipse(mm, (16, 16), ax, 0, 0, 360, 1, -1)
+        ww = np.zeros((32, 32), np.uint8); cv2.ellipse(ww, (16, 16), (max(1, ax[0] - 1), max(1, ax[1] - 1)), 0, 0, 360, 1, -1)
+        y0, x0 = y - 16, x - 16
+        if y0 < 0 or x0 < 0 or y0 + 32 > H or x0 + 32 > W: continue
+        sub = gl[y0:y0 + 32, x0:x0 + 32]; ok = lane[y0:y0 + 32, x0:x0 + 32] > 0
+        sub[(mm > 0) & ok] = hexc('#4E3D2C'); sub[(ww > 0) & ok] = hexc('#62767E')
+        top = (ww > 0) & (np.roll(ww, 1, 0) == 0) & ok; sub[top] = hexc('#A9B6B4')
+    g = np.where(lane[..., None] > 0, gl, g)
+    g = np.where(cob[..., None] > 0, gc, g)
+
+    # ---------------------------------------------------------- 5. river, bank, bridge
+    dr = dist_in(river)
+    deep = np.clip(dr / 160, 0, 1)[..., None]
+    water = hexc('#5F94A6') * (1 - deep) + hexc('#2C5C80') * deep
+    water = water * (0.94 + 0.1 * noise(H, W, 14, 2, 40)[..., None])
+    g = np.where(river[..., None] > 0, water, g)
+    g[(river > 0) & (dr < 5)] *= 0.82                                                # the water darker along the bank
+    lipw = (river > 0) & (dr < 1.5); g[lipw] = hexc('#B8D2D8')                        # a thin light line where it meets the bank
+    rip = (river > 0) & (dr > 8)
+    for col_, pr in ((hexc('#8CB6C4'), 0.0016), (hexc('#3A6A8C'), 0.0012)):           # ripples
+        ys, xs = pick_points(np.where(rip, pr, 0), rng)
+        for dx in range(int(rng.integers(3, 7))):
+            stamp(g, rip, ys, xs + dx, [(0, 0, 0)], np.array([col_]))
+    wetb = (river == 0) & (dV < 3) & dirt; g[wetb] = g[wetb] * 0.72                  # wet strip of bank
+    bridge = np.zeros((H, W), np.uint8)
+    for s in D['streets']:
+        if s['name'] != 'Bridge Street': continue
+        p = np.array(s['pts']); x0, x1 = int(p[:, 1].min()) - 10, int(p[:, 2].max()) + 10
+        yy = np.nonzero(river[:, (x0 + x1) // 2])[0]
+        if len(yy): cv2.rectangle(bridge, (x0, int(yy.min()) - 20), (x1, int(yy.max()) + 20), 1, -1)
+    g = np.where(bridge[..., None] > 0, tile_to(ft, H, W) * 1.02, g)
+    g[(bridge > 0) & (dist_in(bridge) < 7)] = hexc('#787064')
+
+    # ---------------------------------------------------------- 6. alpha, and grass tufts across the dirt's edge
+    cover = dirt | (road > 0) | (river > 0) | (bridge > 0)
+    alpha = cover.astype(np.float32)
+    soft_edge = cover & (dist_in(cover) < 2.2) & (road == 0) & (river == 0)
+    grass_c = np.array([hexc('#6E9A3C'), hexc('#88B04A'), hexc('#557A30')])
+    ys, xs = np.nonzero(soft_edge & (rng.random((H, W)) < 0.10))
+    for dy, dx, ci in [(-1, 0, 0), (-2, 0, 1), (-3, 1, 1), (-1, -1, 2), (-2, -2, 0), (0, 1, 2), (-1, 2, 0)]:
+        y, x = ys + dy, xs + dx; ok = (y >= 0) & (y < H) & (x >= 0) & (x < W); y, x = y[ok], x[ok]
+        keep = (road[y, x] == 0) & (river[y, x] == 0)
+        g[y[keep], x[keep]] = grass_c[ci]; alpha[y[keep], x[keep]] = 1.0
+    notch = soft_edge & (rng.random((H, W)) < 0.18) & (plot == 0)      # the grass comes into the dirt here
+    alpha[cv2.dilate(notch.astype(np.uint8), np.ones((2, 2), np.uint8)) > 0] = 0
+    g = np.clip(g, 0, 255).astype(np.uint8)
+    a8 = (np.clip(alpha, 0, 1) * 255).astype(np.uint8)
     chunks = []
     for cy in range(0, H, CH):
         for cx in range(0, W, CH):
-            Image.fromarray(g[cy:cy + CH, cx:cx + CH]).save(os.path.join(OUTD, 'g_%d_%d.webp' % (cx, cy)), quality=92)
+            a = a8[cy:cy + CH, cx:cx + CH]
+            if a.max() == 0: continue
+            Image.fromarray(np.dstack([g[cy:cy + CH, cx:cx + CH], a]), 'RGBA').save(
+                os.path.join(OUTD, 'o_%d_%d.webp' % (cx, cy)), quality=94, method=4)
             chunks.append([cx, cy])
-    D['ground_chunks'] = chunks; D['ground_chunk'] = CH
+
+    # ---------------------------------------------------------- 7. the green field's maps (ground_v3 shader)
+    qw, qh = (W + Q - 1) // Q, (H + Q - 1) // Q
+    nq = lambda cell, seed, amp: warped(qh, qw, max(2, cell // Q), seed, amp / Q)
+    golden = smooth(nq(2000, 3, 2000) * 0.6 + nq(700, 4, 600) * 0.4, 0.40, 0.64) * 0.6
+    deepg = smooth(nq(1400, 7, 1400) * 0.7 + nq(500, 8, 400) * 0.3, 0.60, 0.88) * 0.55
+    moss = smooth(nq(240, 9, 220), 0.72, 0.80) * 0.35
+    light = smooth(nq(2200, 61, 2400) * 0.5 + nq(700, 62, 650) * 0.3 + nq(240, 63, 200) * 0.2, 0.32, 0.68)
+    MEADOW, SUNNY, SHADE, DRY = hexc('#8DAA48'), hexc('#A8C25C'), hexc('#6C8E40'), hexc('#A6AC56')
+    col = MEADOW * (1 - np.abs(light - 0.5)[..., None] * 2) + np.where((light > 0.5)[..., None], SUNNY, SHADE) * (np.abs(light - 0.5)[..., None] * 2)
+    lerp = lambda a, b, t: a * (1 - t[..., None]) + b * t[..., None]
+    col = lerp(col, DRY, smooth(golden, 0.3, 0.7) * 0.6)
+    col = lerp(col, hexc('#5C8A38'), deepg * 0.6)
+    col = lerp(col, hexc('#7C8A40'), moss * 0.6)
+    col = cv2.GaussianBlur(col, (0, 0), 1.1)
+    sel_f = smooth(nq(1300, 71, 0), 0.0, 1.0)
+    to8 = lambda x: (np.clip(x, 0, 1) * 255 + 0.5).astype(np.uint8)
+    Image.fromarray(np.dstack([np.clip(col, 0, 255).astype(np.uint8), to8(sel_f)]), 'RGBA').save(os.path.join(OUTD, 'colour.png'))
+    Image.fromarray(np.dstack([to8(golden), to8(deepg), to8(moss), to8(np.zeros_like(golden))]), 'RGBA').save(os.path.join(OUTD, 'ctrl_a.png'))
+
+    D['ground'] = dict(q=Q, chunk=CH, overlay=chunks)
+    D.pop('ground_chunks', None); D.pop('ground_chunk', None)
     D['bridge'] = [list(map(int, cv2.boundingRect(bridge)))] if bridge.any() else []
-    # river collision without the bridge deck
     wet = (river > 0) & (bridge == 0)
     cs, _ = cv2.findContours(wet.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     D['river'] = [cv2.approxPolyDP(c, 3, True)[:, 0].tolist() for c in cs if cv2.contourArea(c) > 5000]
     json.dump(D, open(os.path.join(ROOT, 'data/anvil_row.json'), 'w'), indent=1)
-    Image.fromarray(g).resize((W // 4, H // 4), Image.LANCZOS).save('/tmp/anvil_ground_small.png')
-    make_props()
-    print('ground', W, H, 'chunks', len(chunks))
-
-
-def make_props():
-    """2x textures: low stone street wall (tiles across) and a wattle fence (tiles across), and one fence post"""
-    r = np.random.default_rng(21)
-    # stone wall: 64 x 36 px (32 x 18 world): cap on top, coursed stones, darker foot
-    w, h = 64, 36
-    img = np.zeros((h, w, 4), np.uint8)
-    L, de, n = voronoi_tile(64, 16, 9, 0.2, 31)
-    col = np.array([176, 168, 152], np.float32) * r.uniform(0.82, 1.06, (n, 1))
-    st = col[L[:h - 8]] * (0.65 + 0.35 * np.clip(de[:h - 8] / 2.5, 0, 1))[..., None]
-    st = np.where((de[:h - 8] < 1.1)[..., None], np.array([98, 90, 78], np.float32), st)
-    img[8:, :, :3] = np.clip(st, 0, 255); img[8:, :, 3] = 255
-    cap = np.array([196, 190, 176], np.float32) * (0.94 + 0.1 * noise(8, w, 3, 2, 32))[..., None]
-    img[:8, :, :3] = np.clip(cap, 0, 255); img[:8, :, 3] = 255; img[7, :, :3] = (120, 112, 100)
-    img[0, :, :3] = (150, 144, 132)
-    Image.fromarray(img).save(os.path.join(ROOT, 'art/game/anvil_row/wall_stone.png'))
-    # wattle fence: 64 x 40 px: woven withies between stakes every 32 px
-    w, h = 64, 40
-    img = np.zeros((h, w, 4), np.uint8)
-    for row in range(4, h - 2, 5):
-        for x in range(w):
-            ph = np.sin((x / 16.0 + row / 5.0) * np.pi)
-            y = row + int(round(ph * 1.2))
-            c = np.array([128, 96, 62]) * (0.85 + 0.25 * (ph * 0.5 + 0.5))
-            img[y:y + 3, x, :3] = c; img[y:y + 3, x, 3] = 255
-            img[y + 2, x, :3] = c * 0.7
-    for sx in (6, 38):
-        img[0:h, sx:sx + 5, :3] = (96, 70, 46); img[0:h, sx:sx + 5, 3] = 255
-        img[0:h, sx + 4, :3] = (70, 50, 34); img[0, sx:sx + 5, :3] = (130, 100, 70)
-    Image.fromarray(img).save(os.path.join(ROOT, 'art/game/anvil_row/fence_wattle.png'))
-    # a fence stake for the side fences (seen end-on in the 3/4 view): 10 x 44 px
-    img = np.zeros((44, 10, 4), np.uint8)
-    img[:, 2:8, :3] = (110, 82, 54); img[:, 2:8, 3] = 255; img[:, 7, :3] = (76, 56, 38); img[0:2, 2:8, :3] = (150, 118, 84)
-    for y in (12, 22, 32):
-        img[y:y + 3, 0:10, :3] = (128, 96, 62); img[y:y + 3, 0:10, 3] = 255
-    Image.fromarray(img).save(os.path.join(ROOT, 'art/game/anvil_row/fence_stake.png'))
+    base = cv2.resize(col, (W, H), interpolation=cv2.INTER_LINEAR)                       # flat preview
+    pv = (g * (a8[..., None] / 255.0) + base * (1 - a8[..., None] / 255.0)).astype(np.uint8)
+    Image.fromarray(pv).save('/tmp/anvil_ground_full.png')
+    print('overlay chunks', len(chunks), 'dirt %.2f mud %.3f puddles %.4f' % (dirt.mean(), mud.mean(), puddle.mean()))
 
 
 if __name__ == '__main__':

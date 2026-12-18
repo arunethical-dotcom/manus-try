@@ -1,7 +1,7 @@
 extends Node2D
 ## Anvil Row test map (scenes/AnvilRow.tscn): the smiths' district from the city plan, on its own until the city map
 ## is joined to the castle. Built from data/anvil_row.json (tools/anvil_row_layout.py, tools/anvil_row_ground.py):
-## ground chunks, the buildings (2x painted sprites, linear filtering), Kael's plot with its wall and fences, river and
+## the ground (the keep's green field shader + a painted dirt / mud / street overlay), the buildings (2x painted sprites, linear filtering), Kael's plot with its wall and fences, river and
 ## edge collision, and Kael. Buildings, plot props and Kael are children of one y-sorted node, each at its ground line.
 ## A building fades to 0.35 while Kael stands behind it (between the sprite's top and the footprint's back edge).
 ## Run it on its own: open the scene and press F6, or  godot --path . res://scenes/AnvilRow.tscn
@@ -31,6 +31,7 @@ func _ready() -> void:
 	_plot()
 	_collision()
 	_player()
+	_grade()
 
 func _inputs() -> void:
 	var map := {
@@ -46,13 +47,127 @@ func _inputs() -> void:
 				InputMap.action_add_event(act, e)
 
 func _ground() -> void:
-	var g := Node2D.new(); g.name = "Ground"; add_child(g)
-	for c in D["ground_chunks"]:
+	## 1. the green field: the keep's ground shader, tiles and wind blades, with Anvil Row's own colour / control maps,
+	##    drawn into a cached picture round the camera and shown with the living wind (as World.gd does)
+	## 2. the painted overlay: dirt, mud, puddles, streets, river (alpha where it covers)
+	var root := Node2D.new(); root.name = "Ground"; add_child(root)
+	var G: Dictionary = D["ground"]
+	var ws := Vector2(D["size"][0], D["size"][1])
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/ground_v3.gdshader")
+	m.set_shader_parameter("tiles", load("res://art/game/ground3/tiles.png"))
+	m.set_shader_parameter("noise_tex", load("res://art/game/ground3/noise.png"))
+	if ResourceLoader.exists("res://art/game/ground3/lawn.png"):
+		m.set_shader_parameter("lawn", load("res://art/game/ground3/lawn.png"))
+	m.set_shader_parameter("ctrl_a", load(DIR + "ground/ctrl_a.png"))
+	m.set_shader_parameter("colour_map", load(DIR + "ground/colour.png"))
+	m.set_shader_parameter("world_size", ws)
+	m.set_shader_parameter("tile_world", 512.0)
+	var base := ColorRect.new(); base.mouse_filter = Control.MOUSE_FILTER_IGNORE; base.size = ws; base.material = m
+	gc_live = base.duplicate(); gc_live.material = m; root.add_child(gc_live)
+	gc_vp = SubViewport.new(); gc_vp.disable_3d = true; gc_vp.transparent_bg = false
+	gc_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	root.add_child(gc_vp); gc_vp.add_child(base)
+	gc_cam = Camera2D.new(); gc_cam.anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT; gc_vp.add_child(gc_cam)
+	gc_sprite = Sprite2D.new(); gc_sprite.centered = false; gc_sprite.texture = gc_vp.get_texture()
+	gc_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	var wm := ShaderMaterial.new(); wm.shader = load("res://shaders/ground_cache_wind.gdshader")
+	wm.set_shader_parameter("ctrl_a", load(DIR + "ground/ctrl_a.png"))
+	wm.set_shader_parameter("colour_map", load(DIR + "ground/colour.png"))
+	if ResourceLoader.exists("res://art/game/ground3/blades.png"):
+		wm.set_shader_parameter("blades", load("res://art/game/ground3/blades.png"))
+		wm.set_shader_parameter("bend", load("res://art/game/ground3/bend.png"))
+	wm.set_shader_parameter("world_size", ws)
+	gc_sprite.material = wm; gc_sprite.visible = false; root.add_child(gc_sprite)
+	sway_mats.append(wm); gc_world = ws
+	for c in G["overlay"]:
 		var s := Sprite2D.new()
-		s.texture = load(DIR + "ground/g_%d_%d.webp" % [int(c[0]), int(c[1])])
+		s.texture = load(DIR + "ground/o_%d_%d.webp" % [int(c[0]), int(c[1])])
 		s.centered = false; s.position = Vector2(c[0], c[1])
-		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		g.add_child(s)
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		root.add_child(s)
+
+# ground cache (same as World.gd): the tile ground is drawn into gc_vp round the camera only when the camera nears
+# the edge of what is drawn
+var gc_vp: SubViewport
+var gc_cam: Camera2D
+var gc_sprite: Sprite2D
+var gc_live: ColorRect
+var gc_world := Vector2.ZERO
+var gc_rect := Rect2()
+var gc_frames := 0
+const GC_MARGIN := 256.0
+
+func _ground_cache_update() -> void:
+	var cam := get_viewport().get_camera_2d()
+	if gc_vp == null or cam == null:
+		return
+	var vis := get_viewport().get_visible_rect().size / cam.zoom
+	var c := cam.get_screen_center_position()
+	var need := Rect2(c - vis * 0.5, vis)
+	if gc_frames > 0:
+		gc_frames -= 1
+		if gc_frames == 0:
+			gc_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	if gc_rect.has_area() and gc_rect.grow(-GC_MARGIN * 0.35).encloses(need):
+		if not gc_sprite.visible and gc_frames == 0:
+			gc_sprite.visible = true
+		gc_live.visible = not gc_sprite.visible
+		return
+	var size := vis + Vector2(GC_MARGIN, GC_MARGIN) * 2.0
+	var sc: float = clamp(cam.zoom.x * float(get_window().size.x) / get_viewport().get_visible_rect().size.x, 0.5, 2.0)
+	sc = min(sc, 4096.0 / size.x, 4096.0 / size.y)
+	var org := ((c - size * 0.5) / 2.0).floor() * 2.0
+	org = org.clamp(Vector2.ZERO, (gc_world - size).max(Vector2.ZERO))
+	gc_rect = Rect2(org, size)
+	var px := Vector2i(ceil(size.x * sc), ceil(size.y * sc))
+	if gc_vp.size != px:
+		gc_vp.size = px
+		gc_sprite.visible = false
+		gc_live.visible = true
+	gc_cam.position = org; gc_cam.zoom = Vector2(sc, sc)
+	gc_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	gc_frames = 3
+	gc_sprite.position = org; gc_sprite.scale = Vector2.ONE / sc
+	(gc_sprite.material as ShaderMaterial).set_shader_parameter("cache_world", size)
+	(gc_sprite.material as ShaderMaterial).set_shader_parameter("cache_org", org)
+
+# one wind, as at the keep (World.gd _wind): the grass gets the surface wind
+const PX_PER_M := 15.0
+const WIND_PREVAIL := 0.35
+const WIND_ALOFT_MS := 6.5
+const SURFACE_FACTOR := 0.45
+const SURFACE_TURN := deg_to_rad(25.0)
+var wind_t := 0.0
+var grass_drift := Vector2.ZERO
+var sway_mats: Array = []
+
+func _wind(dt: float) -> void:
+	wind_t += dt
+	var t := wind_t
+	var aloft := WIND_PREVAIL + 0.22 * sin(t / 340.0) + 0.10 * sin(t / 97.0 + 1.7)
+	var speed := WIND_ALOFT_MS * PX_PER_M * (1.0 + 0.12 * sin(t / 150.0 + 0.6))
+	var surface := aloft - SURFACE_TURN
+	grass_drift += Vector2(cos(surface), sin(surface)) * speed * SURFACE_FACTOR * dt
+	for m in sway_mats:
+		m.set_shader_parameter("wind_angle", surface)
+		m.set_shader_parameter("drift", grass_drift)
+		m.set_shader_parameter("player_pos", player.global_position)
+		m.set_shader_parameter("player_vel", player.velocity)
+
+func _process(dt: float) -> void:
+	if player == null:
+		return
+	_ground_cache_update()
+	_wind(dt)
+
+func _grade() -> void:
+	## the keep's colour grade over everything, so both maps look alike
+	var cl := CanvasLayer.new(); cl.layer = 5; add_child(cl)
+	var r := ColorRect.new(); r.mouse_filter = Control.MOUSE_FILTER_IGNORE; r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var m := ShaderMaterial.new(); m.shader = load("res://shaders/grade.gdshader"); r.material = m
+	cl.add_child(r)
+	r.visible = not args.has("nograde")
 
 func _buildings() -> void:
 	for b in D["buildings"]:
