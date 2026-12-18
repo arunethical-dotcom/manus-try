@@ -6,7 +6,6 @@ Layers (no light direction and no cast shadows, as for the castle):
   - Tradeway and Strand Road: cobbles (a seamless Voronoi stone tile) with a kerb of bigger stones along each edge;
   - lanes (Smiths Lane, Hammer Lane, Anvil Lane, Bridge Street): gravel and packed dirt with two cart ruts;
   - the river: deep water, shallows, a muddy bank and a grass verge; the stone bridge where Bridge Street crosses it;
-  - Kael's yard: stepping-stone paths from the gate to the house door and to the smithy's side door.
 Also writes the two small textures for Kael's plot: the low street wall and the wattle fence (2x, tile across).
 
 Needs data/anvil_row.json and /tmp/anvil_row_masks.npz from tools/anvil_row_layout.py.
@@ -169,20 +168,7 @@ def main():
     g = np.where(bridge[..., None] > 0, deck, g)
     par = (bridge > 0) & ((cv2.distanceTransform(bridge, cv2.DIST_L2, 3) < 7))
     g = np.where(par[..., None], np.array([120, 112, 100], np.float32) * (0.9 + 0.2 * rip[..., None]), g)
-    # --- Kael's yard: stepping stones from the gate to the house door and to the smithy side door
-    k = D['kael_plot']; kx, ky = k['x'], k['y']
-    gate = (kx + (k['gate'][0] + k['gate'][1]) / 2, ky - 4)
-    for door in (k['house_door'], k['smithy_side_door']):
-        tx, ty = kx + door[0], ky + door[1] + 6
-        n = int(np.hypot(tx - gate[0], ty - gate[1]) / 15)
-        for i in range(n + 1):
-            t = i / max(n, 1)
-            cx = gate[0] + (tx - gate[0]) * t + rng.uniform(-3, 3); cy = gate[1] + (ty - gate[1]) * t + rng.uniform(-2, 2)
-            ax, ay = int(rng.uniform(7, 10)), int(rng.uniform(4, 6))
-            m = np.zeros((16, 24), np.uint8); cv2.ellipse(m, (12, 8), (ax, ay), 0, 0, 360, 1, -1)
-            yy, xx = np.nonzero(m); yy += int(cy) - 8; xx += int(cx) - 12
-            g[yy, xx] = np.array([186, 180, 166]) * rng.uniform(0.9, 1.05)
-            g[int(cy) + ay - 1:int(cy) + ay + 1, int(cx) - ax + 2:int(cx) + ax - 2] *= 0.75
+    # (no path in Kael's yard: the user asked for buildings and ground only)
     g = np.clip(g, 0, 255).astype(np.uint8)
     os.makedirs(OUTD, exist_ok=True)
     for f in os.listdir(OUTD):
