@@ -1,0 +1,365 @@
+{
+ "note": "2x transparent sprites from Anvil_Row_Complete_1.zip; E/W of the types in swapped were flipped and swapped so they match the S view",
+ "swapped": [
+  "01a_kael_house",
+  "01b_kael_smithy",
+  "06_house_small",
+  "10_coal_iron_store",
+  "11_smithy",
+  "12_ironmonger_shop"
+ ],
+ "sprites": [
+  {
+   "type": "01a_kael_house",
+   "dir": "S",
+   "file": "01a_kael_house_S.png",
+   "size": [
+    496,
+    572
+   ],
+   "base_y": 562,
+   "flipped_from": null
+  },
+  {
+   "type": "01a_kael_house",
+   "dir": "N",
+   "file": "01a_kael_house_N.png",
+   "size": [
+    496,
+    572
+   ],
+   "base_y": 562,
+   "flipped_from": null
+  },
+  {
+   "type": "01a_kael_house",
+   "dir": "E",
+   "file": "01a_kael_house_E.png",
+   "size": [
+    376,
+    696
+   ],
+   "base_y": 684,
+   "flipped_from": "W"
+  },
+  {
+   "type": "01a_kael_house",
+   "dir": "W",
+   "file": "01a_kael_house_W.png",
+   "size": [
+    376,
+    696
+   ],
+   "base_y": 684,
+   "flipped_from": "E"
+  },
+  {
+   "type": "01b_kael_smithy",
+   "dir": "S",
+   "file": "01b_kael_smithy_S.png",
+   "size": [
+    496,
+    504
+   ],
+   "base_y": 492,
+   "flipped_from": null
+  },
+  {
+   "type": "01b_kael_smithy",
+   "dir": "N",
+   "file": "01b_kael_smithy_N.png",
+   "size": [
+    496,
+    504
+   ],
+   "base_y": 492,
+   "flipped_from": null
+  },
+  {
+   "type": "01b_kael_smithy",
+   "dir": "E",
+   "file": "01b_kael_smithy_E.png",
+   "size": [
+    336,
+    652
+   ],
+   "base_y": 640,
+   "flipped_from": "W"
+  },
+  {
+   "type": "01b_kael_smithy",
+   "dir": "W",
+   "file": "01b_kael_smithy_W.png",
+   "size": [
+    336,
+    652
+   ],
+   "base_y": 640,
+   "flipped_from": "E"
+  },
+  {
+   "type": "02_house_medium",
+   "dir": "S",
+   "file": "02_house_medium_S.png",
+   "size": [
+    536,
+    594
+   ],
+   "base_y": 583,
+   "flipped_from": null
+  },
+  {
+   "type": "02_house_medium",
+   "dir": "N",
+   "file": "03_house_medium_N.png",
+   "size": [
+    536,
+    594
+   ],
+   "base_y": 583,
+   "flipped_from": null
+  },
+  {
+   "type": "02_house_medium",
+   "dir": "E",
+   "file": "04_house_medium_E.png",
+   "size": [
+    376,
+    696
+   ],
+   "base_y": 684,
+   "flipped_from": null
+  },
+  {
+   "type": "02_house_medium",
+   "dir": "W",
+   "file": "05_house_medium_W.png",
+   "size": [
+    376,
+    768
+   ],
+   "base_y": 756,
+   "flipped_from": null
+  },
+  {
+   "type": "06_house_small",
+   "dir": "S",
+   "file": "06_house_small_S.png",
+   "size": [
+    556,
+    442
+   ],
+   "base_y": 431,
+   "flipped_from": null
+  },
+  {
+   "type": "06_house_small",
+   "dir": "N",
+   "file": "07_house_small_N.png",
+   "size": [
+    532,
+    442
+   ],
+   "base_y": 431,
+   "flipped_from": null
+  },
+  {
+   "type": "06_house_small",
+   "dir": "E",
+   "file": "06_house_small_E.png",
+   "size": [
+    312,
+    626
+   ],
+   "base_y": 614,
+   "flipped_from": "W"
+  },
+  {
+   "type": "06_house_small",
+   "dir": "W",
+   "file": "06_house_small_W.png",
+   "size": [
+    312,
+    626
+   ],
+   "base_y": 614,
+   "flipped_from": "E"
+  },
+  {
+   "type": "08_house_large",
+   "dir": "S",
+   "file": "08_house_large_S.png",
+   "size": [
+    696,
+    620
+   ],
+   "base_y": 610,
+   "flipped_from": null
+  },
+  {
+   "type": "08_house_large",
+   "dir": "N",
+   "file": "08_house_large_N.png",
+   "size": [
+    696,
+    620
+   ],
+   "base_y": 610,
+   "flipped_from": null
+  },
+  {
+   "type": "08_house_large",
+   "dir": "E",
+   "file": "09_house_large_E.png",
+   "size": [
+    416,
+    800
+   ],
+   "base_y": 788,
+   "flipped_from": null
+  },
+  {
+   "type": "08_house_large",
+   "dir": "W",
+   "file": "08_house_large_W.png",
+   "size": [
+    416,
+    800
+   ],
+   "base_y": 788,
+   "flipped_from": null
+  },
+  {
+   "type": "10_coal_iron_store",
+   "dir": "S",
+   "file": "10_coal_iron_store_S.png",
+   "size": [
+    496,
+    276
+   ],
+   "base_y": 265,
+   "flipped_from": null
+  },
+  {
+   "type": "10_coal_iron_store",
+   "dir": "N",
+   "file": "10_coal_iron_store_N.png",
+   "size": [
+    496,
+    276
+   ],
+   "base_y": 265,
+   "flipped_from": null
+  },
+  {
+   "type": "10_coal_iron_store",
+   "dir": "E",
+   "file": "10_coal_iron_store_E.png",
+   "size": [
+    252,
+    424
+   ],
+   "base_y": 412,
+   "flipped_from": "W"
+  },
+  {
+   "type": "10_coal_iron_store",
+   "dir": "W",
+   "file": "10_coal_iron_store_W.png",
+   "size": [
+    252,
+    424
+   ],
+   "base_y": 412,
+   "flipped_from": "E"
+  },
+  {
+   "type": "11_smithy",
+   "dir": "S",
+   "file": "11_smithy_S.png",
+   "size": [
+    528,
+    504
+   ],
+   "base_y": 492,
+   "flipped_from": null
+  },
+  {
+   "type": "11_smithy",
+   "dir": "N",
+   "file": "11_smithy_N.png",
+   "size": [
+    528,
+    504
+   ],
+   "base_y": 492,
+   "flipped_from": null
+  },
+  {
+   "type": "11_smithy",
+   "dir": "E",
+   "file": "11_smithy_E.png",
+   "size": [
+    336,
+    652
+   ],
+   "base_y": 640,
+   "flipped_from": "W"
+  },
+  {
+   "type": "11_smithy",
+   "dir": "W",
+   "file": "11_smithy_W.png",
+   "size": [
+    336,
+    652
+   ],
+   "base_y": 640,
+   "flipped_from": "E"
+  },
+  {
+   "type": "12_ironmonger_shop",
+   "dir": "S",
+   "file": "12_ironmonger_shop_S.png",
+   "size": [
+    476,
+    404
+   ],
+   "base_y": 393,
+   "flipped_from": null
+  },
+  {
+   "type": "12_ironmonger_shop",
+   "dir": "N",
+   "file": "12_ironmonger_shop_N.png",
+   "size": [
+    476,
+    404
+   ],
+   "base_y": 393,
+   "flipped_from": null
+  },
+  {
+   "type": "12_ironmonger_shop",
+   "dir": "E",
+   "file": "12_ironmonger_shop_E.png",
+   "size": [
+    292,
+    564
+   ],
+   "base_y": 552,
+   "flipped_from": "W"
+  },
+  {
+   "type": "12_ironmonger_shop",
+   "dir": "W",
+   "file": "12_ironmonger_shop_W.png",
+   "size": [
+    292,
+    564
+   ],
+   "base_y": 552,
+   "flipped_from": "E"
+  }
+ ]
+}
