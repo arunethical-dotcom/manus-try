@@ -12,9 +12,9 @@ Two layers, so the grass is the keep's own and the town's dirt is drawn with car
      Its base is the user's worn-earth / path-dust tiles (art/source/ground/v3 A12-A16) tinted to the town's browns;
      on it: pebbles, clods, hairline cracks in the dry parts, soot and coal crumbs in front of the smithies and coal
      stores, the dirt's edge broken by grass tufts;
-   - mud: wet, darker, smoother patches along the street edges, in low spots and along the river bank, with a few
-     puddles (sky-tinted water, a dark rim, a light lip);
-   - the streets: cobbled Tradeway and Strand Road with a kerb, gravel lanes with two muddy cart ruts;
+   - mud: wet, darker, smoother patches along the street edges, in low spots and along the river bank (no puddles:
+     the user asked for no standing water);
+   - the streets: cobbled Tradeway and Strand Road with a kerb, gravel lanes with two cart ruts;
    - the river with its bank, and the stone bridge.
 No light direction and no cast shadows (the user: day and night come later). No paths in the yards (the user).
 Deterministic.
@@ -185,6 +185,7 @@ def main():
     puddle = mud & (dM > 7) & (blobs > 0.66) & (warped(H, W, 18, 16, 14) > 0.42)
     puddle = cv2.morphologyEx(puddle.astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))) > 0
     puddle = cv2.GaussianBlur(puddle.astype(np.float32), (0, 0), 1.5) > 0.5
+    puddle[:] = False                                   # no standing water (the user: remove the waters)
     dust = dirt & ~mud & (trod > 0.86) & (warped(H, W, 60, 17, 50) > 0.45)
     dust = cv2.morphologyEx(dust.astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))) > 0
 
@@ -274,7 +275,7 @@ def main():
     ys, xs = pick_points(np.where(lane > 0, 0.02, 0), rng)
     stamp(gl, lane > 0, ys, xs, [(0, 0, 0), (0, 1, 1)], stone_c)
     # puddles lying in the ruts here and there: a mud oval with water in it, along the rut
-    ys, xs = np.nonzero((rd < 0.8) & (lane > 0) & (rng.random((H, W)) < 0.0035))
+    ys, xs = np.nonzero((rd < 0.8) & (lane > 0) & (rng.random((H, W)) < 0.0035) & False)
     vert = cv2.Sobel(dl, cv2.CV_32F, 1, 0) ** 2 > cv2.Sobel(dl, cv2.CV_32F, 0, 1) ** 2   # rut runs up-down here
     for y, x in zip(ys, xs):
         L_, w_ = int(rng.integers(6, 13)), int(rng.integers(2, 4))
