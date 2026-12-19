@@ -1,0 +1,109 @@
+{
+ "note": "Market_2x_Complete.zip transparent sprites halved (the pack is a 2x enlargement) so they match batch 1: 2 png px per world px; the stalls split into three",
+ "sprites": [
+  {
+   "file": "11_guildhall_S.png",
+   "size": [
+    1096,
+    786
+   ],
+   "base_y": 773
+  },
+  {
+   "file": "12_royal_mint_S.png",
+   "size": [
+    736,
+    632
+   ],
+   "base_y": 622
+  },
+  {
+   "file": "13_town_house_S.png",
+   "size": [
+    456,
+    688
+   ],
+   "base_y": 678
+  },
+  {
+   "file": "14_town_house_N.png",
+   "size": [
+    456,
+    688
+   ],
+   "base_y": 678
+  },
+  {
+   "file": "15_town_house_E.png",
+   "size": [
+    356,
+    770
+   ],
+   "base_y": 759
+  },
+  {
+   "file": "16_town_house_W.png",
+   "size": [
+    356,
+    764
+   ],
+   "base_y": 752
+  },
+  {
+   "file": "17_town_house_narrow_S.png",
+   "size": [
+    356,
+    670
+   ],
+   "base_y": 660
+  },
+  {
+   "file": "18_inn_S.png",
+   "size": [
+    816,
+    638
+   ],
+   "base_y": 628
+  },
+  {
+   "file": "19_bathhouse_S.png",
+   "size": [
+    656,
+    568
+   ],
+   "base_y": 555
+  },
+  {
+   "file": "20_market_stall_1.png",
+   "size": [
+    168,
+    128
+   ],
+   "base_y": 126
+  },
+  {
+   "file": "20_market_stall_2.png",
+   "size": [
+    168,
+    128
+   ],
+   "base_y": 126
+  },
+  {
+   "file": "20_market_stall_3.png",
+   "size": [
+    168,
+    129
+   ],
+   "base_y": 127
+  },
+  {
+   "file": "21_market_shop_S.png",
+   "size": [
+    456,
+    408
+   ],
+   "base_y": 397
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 extends Node2D
-## Anvil Row test map (scenes/AnvilRow.tscn): the smiths' district from the city plan, on its own until the city map
+## City test maps: Anvil Row (scenes/AnvilRow.tscn) and the Market (scenes/Market.tscn), from the city plan, on their own until the city map
 ## is joined to the castle. Built from data/anvil_row.json (tools/anvil_row_layout.py, tools/anvil_row_ground.py):
 ## the ground (the keep's green field shader + a painted dirt / mud / street overlay), the buildings (2x painted sprites, linear filtering), Kael's plot with its wall and fences, river and
 ## edge collision, and Kael. Buildings, plot props and Kael are children of one y-sorted node, each at its ground line.
@@ -9,7 +9,8 @@ extends Node2D
 
 const FADE_TO := 0.35
 const FADE_TIME := 0.2
-const DIR := "res://art/game/anvil_row/"
+@export var data_path := "res://data/anvil_row.json"     # the Market map uses the same script (scenes/Market.tscn)
+var DIR := "res://art/game/anvil_row/"
 
 var D: Dictionary
 var depth: Node2D
@@ -23,12 +24,14 @@ func _ready() -> void:
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	_inputs()
-	D = JSON.parse_string(FileAccess.get_file_as_string("res://data/anvil_row.json"))
+	D = JSON.parse_string(FileAccess.get_file_as_string(data_path))
+	DIR = str(D.get("art_dir", DIR))
 	_ground()
 	depth = Node2D.new(); depth.name = "Depth"; depth.y_sort_enabled = true; depth.z_index = 3
 	add_child(depth)
 	_buildings()
-	_plot()
+	if D.has("kael_plot"):
+		_plot()
 	_collision()
 	_player()
 	_grade()
@@ -177,7 +180,10 @@ func _buildings() -> void:
 		var s := Sprite2D.new()
 		s.texture = load(DIR + b["sprite"])
 		s.centered = false; s.scale = Vector2(0.5, 0.5)
-		s.offset = Vector2(-28, -float(b["base"]) * 2.0)  # eaves 14 world px left of the footprint
+		var eaves := float(b.get("eaves", 14))
+		s.offset = Vector2(-eaves * 2.0, -float(b["base"]) * 2.0)  # the eaves stick out left of the footprint
+		if b.get("flip", false):                           # a mirrored house, for variety
+			s.flip_h = true
 		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		h.add_child(s)
 		var body := StaticBody2D.new()
@@ -254,8 +260,11 @@ func _player() -> void:
 	cam.limit_left = 0; cam.limit_top = 0; cam.limit_right = int(sz[0]); cam.limit_bottom = int(sz[1])
 	if args.has("zoom"): cam.zoom = Vector2.ONE * float(args["zoom"])
 	player.add_child(cam)
-	var k: Dictionary = D["kael_plot"]
-	player.position = Vector2(k["x"] + k["house_door"][0], k["y"] + k["house_door"][1] + 26)
+	if D.has("kael_plot"):
+		var k: Dictionary = D["kael_plot"]
+		player.position = Vector2(k["x"] + k["house_door"][0], k["y"] + k["house_door"][1] + 26)
+	elif D.has("spawn"):
+		player.position = Vector2(D["spawn"][0], D["spawn"][1])
 	if args.has("pos"):
 		var q := str(args["pos"]).split(",")
 		player.position = Vector2(float(q[0]), float(q[1]))

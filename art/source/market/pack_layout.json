@@ -1,0 +1,447 @@
+{
+  "scale_relative_to_supplied_png": 2,
+  "background": "#FF00FF",
+  "coordinates": "pixels from top left",
+  "assets": [
+    {
+      "id": "11",
+      "width": 2192,
+      "height": 1572,
+      "scale": 2,
+      "sprite": "11_guildhall_S.png",
+      "quarters": [
+        {
+          "file": "quarters/11_guildhall_S/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 1096,
+          "height": 786
+        },
+        {
+          "file": "quarters/11_guildhall_S/02_top_right.png",
+          "x": 1096,
+          "y": 0,
+          "width": 1096,
+          "height": 786
+        },
+        {
+          "file": "quarters/11_guildhall_S/03_bottom_left.png",
+          "x": 0,
+          "y": 786,
+          "width": 1096,
+          "height": 786
+        },
+        {
+          "file": "quarters/11_guildhall_S/04_bottom_right.png",
+          "x": 1096,
+          "y": 786,
+          "width": 1096,
+          "height": 786
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/11_guildhall_S.png",
+      "transparent": "transparent/11_guildhall_S.png"
+    },
+    {
+      "id": "12",
+      "width": 1472,
+      "height": 1264,
+      "scale": 2,
+      "sprite": "12_royal_mint_S.png",
+      "quarters": [
+        {
+          "file": "quarters/12_royal_mint_S/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 736,
+          "height": 632
+        },
+        {
+          "file": "quarters/12_royal_mint_S/02_top_right.png",
+          "x": 736,
+          "y": 0,
+          "width": 736,
+          "height": 632
+        },
+        {
+          "file": "quarters/12_royal_mint_S/03_bottom_left.png",
+          "x": 0,
+          "y": 632,
+          "width": 736,
+          "height": 632
+        },
+        {
+          "file": "quarters/12_royal_mint_S/04_bottom_right.png",
+          "x": 736,
+          "y": 632,
+          "width": 736,
+          "height": 632
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/12_royal_mint_S.png",
+      "transparent": "transparent/12_royal_mint_S.png"
+    },
+    {
+      "id": "13",
+      "width": 912,
+      "height": 1376,
+      "scale": 2,
+      "sprite": "13_town_house_S.png",
+      "quarters": [
+        {
+          "file": "quarters/13_town_house_S/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 456,
+          "height": 688
+        },
+        {
+          "file": "quarters/13_town_house_S/02_top_right.png",
+          "x": 456,
+          "y": 0,
+          "width": 456,
+          "height": 688
+        },
+        {
+          "file": "quarters/13_town_house_S/03_bottom_left.png",
+          "x": 0,
+          "y": 688,
+          "width": 456,
+          "height": 688
+        },
+        {
+          "file": "quarters/13_town_house_S/04_bottom_right.png",
+          "x": 456,
+          "y": 688,
+          "width": 456,
+          "height": 688
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/13_town_house_S.png",
+      "transparent": "transparent/13_town_house_S.png"
+    },
+    {
+      "id": "14",
+      "width": 912,
+      "height": 1376,
+      "scale": 2,
+      "sprite": "14_town_house_N.png",
+      "quarters": [
+        {
+          "file": "quarters/14_town_house_N/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 456,
+          "height": 688
+        },
+        {
+          "file": "quarters/14_town_house_N/02_top_right.png",
+          "x": 456,
+          "y": 0,
+          "width": 456,
+          "height": 688
+        },
+        {
+          "file": "quarters/14_town_house_N/03_bottom_left.png",
+          "x": 0,
+          "y": 688,
+          "width": 456,
+          "height": 688
+        },
+        {
+          "file": "quarters/14_town_house_N/04_bottom_right.png",
+          "x": 456,
+          "y": 688,
+          "width": 456,
+          "height": 688
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/14_town_house_N.png",
+      "transparent": "transparent/14_town_house_N.png"
+    },
+    {
+      "id": "15",
+      "width": 712,
+      "height": 1540,
+      "scale": 2,
+      "sprite": "15_town_house_E.png",
+      "quarters": [
+        {
+          "file": "quarters/15_town_house_E/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 356,
+          "height": 770
+        },
+        {
+          "file": "quarters/15_town_house_E/02_top_right.png",
+          "x": 356,
+          "y": 0,
+          "width": 356,
+          "height": 770
+        },
+        {
+          "file": "quarters/15_town_house_E/03_bottom_left.png",
+          "x": 0,
+          "y": 770,
+          "width": 356,
+          "height": 770
+        },
+        {
+          "file": "quarters/15_town_house_E/04_bottom_right.png",
+          "x": 356,
+          "y": 770,
+          "width": 356,
+          "height": 770
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/15_town_house_E.png",
+      "transparent": "transparent/15_town_house_E.png"
+    },
+    {
+      "id": "16",
+      "width": 712,
+      "height": 1528,
+      "scale": 2,
+      "sprite": "16_town_house_W.png",
+      "quarters": [
+        {
+          "file": "quarters/16_town_house_W/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 356,
+          "height": 764
+        },
+        {
+          "file": "quarters/16_town_house_W/02_top_right.png",
+          "x": 356,
+          "y": 0,
+          "width": 356,
+          "height": 764
+        },
+        {
+          "file": "quarters/16_town_house_W/03_bottom_left.png",
+          "x": 0,
+          "y": 764,
+          "width": 356,
+          "height": 764
+        },
+        {
+          "file": "quarters/16_town_house_W/04_bottom_right.png",
+          "x": 356,
+          "y": 764,
+          "width": 356,
+          "height": 764
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/16_town_house_W.png",
+      "transparent": "transparent/16_town_house_W.png"
+    },
+    {
+      "id": "17",
+      "width": 712,
+      "height": 1340,
+      "scale": 2,
+      "sprite": "17_town_house_narrow_S.png",
+      "quarters": [
+        {
+          "file": "quarters/17_town_house_narrow_S/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 356,
+          "height": 670
+        },
+        {
+          "file": "quarters/17_town_house_narrow_S/02_top_right.png",
+          "x": 356,
+          "y": 0,
+          "width": 356,
+          "height": 670
+        },
+        {
+          "file": "quarters/17_town_house_narrow_S/03_bottom_left.png",
+          "x": 0,
+          "y": 670,
+          "width": 356,
+          "height": 670
+        },
+        {
+          "file": "quarters/17_town_house_narrow_S/04_bottom_right.png",
+          "x": 356,
+          "y": 670,
+          "width": 356,
+          "height": 670
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/17_town_house_narrow_S.png",
+      "transparent": "transparent/17_town_house_narrow_S.png"
+    },
+    {
+      "id": "18",
+      "width": 1632,
+      "height": 1276,
+      "scale": 2,
+      "sprite": "18_inn_S.png",
+      "quarters": [
+        {
+          "file": "quarters/18_inn_S/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 816,
+          "height": 638
+        },
+        {
+          "file": "quarters/18_inn_S/02_top_right.png",
+          "x": 816,
+          "y": 0,
+          "width": 816,
+          "height": 638
+        },
+        {
+          "file": "quarters/18_inn_S/03_bottom_left.png",
+          "x": 0,
+          "y": 638,
+          "width": 816,
+          "height": 638
+        },
+        {
+          "file": "quarters/18_inn_S/04_bottom_right.png",
+          "x": 816,
+          "y": 638,
+          "width": 816,
+          "height": 638
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/18_inn_S.png",
+      "transparent": "transparent/18_inn_S.png"
+    },
+    {
+      "id": "19",
+      "width": 1312,
+      "height": 1136,
+      "scale": 2,
+      "sprite": "19_bathhouse_S.png",
+      "quarters": [
+        {
+          "file": "quarters/19_bathhouse_S/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 656,
+          "height": 568
+        },
+        {
+          "file": "quarters/19_bathhouse_S/02_top_right.png",
+          "x": 656,
+          "y": 0,
+          "width": 656,
+          "height": 568
+        },
+        {
+          "file": "quarters/19_bathhouse_S/03_bottom_left.png",
+          "x": 0,
+          "y": 568,
+          "width": 656,
+          "height": 568
+        },
+        {
+          "file": "quarters/19_bathhouse_S/04_bottom_right.png",
+          "x": 656,
+          "y": 568,
+          "width": 656,
+          "height": 568
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/19_bathhouse_S.png",
+      "transparent": "transparent/19_bathhouse_S.png"
+    },
+    {
+      "id": "20",
+      "width": 1160,
+      "height": 304,
+      "scale": 2,
+      "sprite": "20_market_stalls.png",
+      "quarters": [
+        {
+          "file": "quarters/20_market_stalls/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 580,
+          "height": 152
+        },
+        {
+          "file": "quarters/20_market_stalls/02_top_right.png",
+          "x": 580,
+          "y": 0,
+          "width": 580,
+          "height": 152
+        },
+        {
+          "file": "quarters/20_market_stalls/03_bottom_left.png",
+          "x": 0,
+          "y": 152,
+          "width": 580,
+          "height": 152
+        },
+        {
+          "file": "quarters/20_market_stalls/04_bottom_right.png",
+          "x": 580,
+          "y": 152,
+          "width": 580,
+          "height": 152
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/20_market_stalls.png",
+      "transparent": "transparent/20_market_stalls.png"
+    },
+    {
+      "id": "21",
+      "width": 912,
+      "height": 816,
+      "scale": 2,
+      "sprite": "21_market_shop_S.png",
+      "quarters": [
+        {
+          "file": "quarters/21_market_shop_S/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 456,
+          "height": 408
+        },
+        {
+          "file": "quarters/21_market_shop_S/02_top_right.png",
+          "x": 456,
+          "y": 0,
+          "width": 456,
+          "height": 408
+        },
+        {
+          "file": "quarters/21_market_shop_S/03_bottom_left.png",
+          "x": 0,
+          "y": 408,
+          "width": 456,
+          "height": 408
+        },
+        {
+          "file": "quarters/21_market_shop_S/04_bottom_right.png",
+          "x": 456,
+          "y": 408,
+          "width": 456,
+          "height": 408
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/21_market_shop_S.png",
+      "transparent": "transparent/21_market_shop_S.png"
+    }
+  ]
+}
