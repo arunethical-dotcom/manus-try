@@ -32,6 +32,7 @@ func _ready() -> void:
 	_buildings()
 	if D.has("kael_plot"):
 		_plot()
+	_walls()
 	_collision()
 	_player()
 	_grade()
@@ -178,7 +179,7 @@ func _buildings() -> void:
 		h.name = "%s_%d_%d" % [b["sprite"].get_basename(), int(b["x"]), int(b["y"])]
 		h.position = Vector2(b["x"], b["y"])             # base-left corner of the footprint, on the ground line
 		var s := Sprite2D.new()
-		s.texture = load(DIR + b["sprite"])
+		s.texture = load(str(b.get("art", DIR)) + b["sprite"])
 		s.centered = false; s.scale = Vector2(0.5, 0.5)
 		var eaves := float(b.get("eaves", 14))
 		s.offset = Vector2(-eaves * 2.0, -float(b["base"]) * 2.0)  # the eaves stick out left of the footprint
@@ -236,6 +237,20 @@ func _plot() -> void:
 		var side := Node2D.new(); add_child(side)
 		_wall(side, Rect2(o.x + sx - 3, o.y - d, 6, d))
 
+func _walls() -> void:
+	## low stone walls (e.g. round Temple Rise's graveyard): [x, y, length] along the ground line y; walls_v are the
+	## walls running north-south, seen end-on, collision and a row of wall caps
+	var stone: Texture2D = load("res://art/game/anvil_row/wall_stone.png")
+	for w in D.get("walls", []):
+		_strip(stone, Vector2(w[0], w[1]), float(w[2]), 6)
+	var side := Node2D.new(); add_child(side)
+	for w in D.get("walls_v", []):
+		_wall(side, Rect2(float(w[0]) - 3, w[1], 6, w[2]))
+		var y := float(w[1]) + 10.0
+		while y < float(w[1]) + float(w[2]):
+			_strip(stone, Vector2(float(w[0]) - 4, y), 8, 0)
+			y += 12.0
+
 func _collision() -> void:
 	var sz: Array = D["size"]
 	var edges := Node2D.new(); edges.name = "Edges"; add_child(edges)
@@ -259,6 +274,8 @@ func _player() -> void:
 	var sz: Array = D["size"]
 	cam.limit_left = 0; cam.limit_top = 0; cam.limit_right = int(sz[0]); cam.limit_bottom = int(sz[1])
 	if args.has("zoom"): cam.zoom = Vector2.ONE * float(args["zoom"])
+	if args.has("nolimits"):
+		cam.limit_left = -100000; cam.limit_top = -100000; cam.limit_right = 100000; cam.limit_bottom = 100000
 	player.add_child(cam)
 	if D.has("kael_plot"):
 		var k: Dictionary = D["kael_plot"]
@@ -269,6 +286,8 @@ func _player() -> void:
 		var q := str(args["pos"]).split(",")
 		player.position = Vector2(float(q[0]), float(q[1]))
 	player.collision_mask = 1
+	if args.has("hideplayer"):
+		sp.visible = false
 	depth.add_child(player)
 	if args.has("walk"):
 		Input.action_press("move_" + str(args["walk"]))
@@ -278,7 +297,7 @@ func _physics_process(dt: float) -> void:
 	var step := (1.0 - FADE_TO) / FADE_TIME * dt
 	for f in fades:
 		var s: Sprite2D = f[0]
-		var target := FADE_TO if (f[1] as Rect2).has_point(p) else 1.0
+		var target := FADE_TO if (f[1] as Rect2).has_point(p) and not args.has("nofade") else 1.0
 		if not is_equal_approx(s.modulate.a, target):
 			s.modulate.a = move_toward(s.modulate.a, target, step)
 	frame += 1

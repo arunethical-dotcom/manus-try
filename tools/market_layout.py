@@ -28,7 +28,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLAN = os.path.join(ROOT, 'art/source/anvil_row/city_plan.png')
 SPR = os.path.join(ROOT, 'art/game/market')
 OUT = os.path.join(ROOT, 'data/market.json')
-PX0, PY0, PX1, PY1 = 1430, 1015, 1800, 1525
+PX0, PY0, PX1, PY1 = 1430, 1015, 1860, 1525         # x to 1860: room for Temple Rise's graveyard
 K = 10
 W, H = (PX1 - PX0) * K, (PY1 - PY0) * K
 CITY_OFFSET = (PX0 * K, PY0 * K)
@@ -39,12 +39,16 @@ EAVES = 8                                                         # roof overhan
 random.seed(19)
 
 META = {s['file'][:-4]: s for s in json.load(open(os.path.join(SPR, 'sprites.json')))['sprites']}
+TSPR = os.path.join(ROOT, 'art/game/temple')                     # batch 3
+for s_ in json.load(open(os.path.join(TSPR, 'sprites.json')))['sprites']:
+    s_['art'] = 'res://art/game/temple/'; META[s_['file'][:-4]] = s_
 
 
 def info(stem, fd=None):
     m = META[stem]; w = m['size'][0] / 2
     fw = w - 2 * EAVES
-    return dict(stem=stem, w=w, h=m['size'][1] / 2, base=m['base_y'] / 2, fw=round(fw), fd=round(fd if fd else min(200, max(60, 0.45 * fw))))
+    return dict(stem=stem, w=w, h=m['size'][1] / 2, base=m['base_y'] / 2, fw=round(fw), fd=round(fd if fd else min(200, max(60, 0.45 * fw))),
+                art=m.get('art'))
 
 
 TH_S, TH_E = META['13_town_house_S']['size'][0] / 2 - 2 * EAVES, META['15_town_house_E']['size'][0] / 2 - 2 * EAVES
@@ -55,10 +59,21 @@ INFO = {
     ('shop', 'S'): info('21_market_shop_S'), ('inn', 'S'): info('18_inn_S'), ('guildhall', 'S'): info('11_guildhall_S'),
     ('mint', 'S'): info('12_royal_mint_S'), ('bath', 'S'): info('19_bathhouse_S'),
 }
+OLD_S = META['24_old_house_S']['size'][0] / 2 - 2 * EAVES
+INFO.update({                                                     # batch 3: Hillfoot and Temple Rise
+    ('old', 'S'): info('24_old_house_S', 170), ('old', 'N'): info('25_old_house_N', 170),
+    ('old', 'E'): info('26_old_house_E', 0.7 * OLD_S), ('old', 'W'): info('27_old_house_W', 0.7 * OLD_S),
+    ('cottage', 'S'): info('28_stone_cottage_S', 130), ('temple', 'S'): info('21_high_temple_S', 260),
+    ('hospice', 'S'): info('22_hospice_S', 170), ('priests', 'S'): info('23_priests_house_S', 150),
+    ('lychgate', 'S'): info('29_lychgate_S', 24), ('chandler', 'S'): info('30_chandler_shop_S', 130),
+})
+HILL_Y = 12300 - CITY_OFFSET[1]          # Hillfoot: the Kingsway from the castle gate down to here, and its side lanes
+C = lambda x, y: (x - CITY_OFFSET[0], y - CITY_OFFSET[1])          # city world px -> this map
 for i in (1, 2, 3):
     INFO[('stall%d' % i, 'S')] = info('20_market_stall_%d' % i, 30)
     INFO[('stall%d' % i, 'S')]['fw'] = 76
-WIDTH = {'Kingsway': 200, 'Tradeway': 170, 'Crown Street': 120, 'Lane': 84}
+WIDTH = {'Kingsway': 200, 'Tradeway': 170, 'Crown Street': 120, 'Lane': 84, 'Temple Lane': 84}
+KX = 1920.0                                                       # the Kingsway's centre line here (gate at city x 16220)
 
 
 # ------------------------------------------------------------------ the plan (as in anvil_row_layout)
@@ -117,7 +132,8 @@ class Occ:
 
 def building(t, d, x, yb, street=None, flip=False):
     i = INFO[(t, d)]
-    return dict(type=t, dir=d, sprite=i['stem'] + '.png', x=round(float(x), 1), y=round(float(yb), 1), fw=i['fw'], fd=i['fd'],
+    extra = {'art': i['art']} if i.get('art') else {}
+    return dict(**extra, type=t, dir=d, sprite=i['stem'] + '.png', x=round(float(x), 1), y=round(float(yb), 1), fw=i['fw'], fd=i['fd'],
                 sw=i['w'], sh=i['h'], base=i['base'], eaves=EAVES, street=street, flip=flip)
 
 
@@ -140,6 +156,13 @@ def along(occ, B, s, side, name):
     c = lo + random.uniform(0, 30); run = 0; alley_at = random.randint(3, 5); last = None
     while c < hi:
         t = 'narrow' if d == 'S' and random.random() < 0.22 and last != 'narrow' else 'town'
+        # Hillfoot (batch 3): old stone houses along the Kingsway and near it in the side lanes, cottages further out
+        if s['kind'] == 'ns' and name == 'Kingsway' and c < HILL_Y:
+            t = 'old'
+        elif s['kind'] == 'ew' and np.mean([(p[1] + p[2]) / 2 for p in s['pts']]) < HILL_Y:
+            far = abs(c + 120 - KX)
+            if far < 800: t = 'old'
+            elif far < 1300: t = 'cottage' if d == 'S' else 'old'
         i = INFO[(t, d)]; sb = random.uniform(0, 16)
         span = np.arange(c, c + i['fw'] + 1, 4)
         if span[-1] > hi: break
@@ -153,11 +176,30 @@ def along(occ, B, s, side, name):
         if place(occ, B, t, d, r, name, flip=(d in 'SN' and random.random() < 0.5)):
             last = t; run += 1
             step = (r[2] - r[0]) if s['kind'] == 'ew' else (r[3] - r[1])
-            if run >= alley_at: gap = random.uniform(32, 48); run = 0; alley_at = random.randint(3, 5)
+            if t == 'old' and name == 'Kingsway': gap = random.uniform(150, 260)   # 8-12 old houses along the Kingsway, staggered
+            elif t in ('old', 'cottage'): gap = random.uniform(16, 32)      # the guide: 16-32 px between old houses
+            elif run >= alley_at: gap = random.uniform(32, 48); run = 0; alley_at = random.randint(3, 5)
             else: gap = random.uniform(0, 6)
             c += step + gap
         else:
             c += 16
+
+
+TSQ = (*C(17200, 11000), *C(17950, 11410))                       # the temple square
+TEMPLE_ZONE = (*C(16650, 10150), *C(18600, 11800))                # Temple Rise: only its own buildings
+GRAVE = (*C(17950, 10450), *C(18550, 10900))                      # the graveyard, north-east of the temple
+
+
+def temple_rise(occ, B):
+    """batch 3's Temple Rise, at the user's positions (city world px; the point given is the building's front-left
+    corner on the ground)"""
+    for t, (x, y), flip in (('temple', C(17300, 11000), False), ('lychgate', C(17980, 10900), False),
+                            ('hospice', C(16700, 11150), False), ('priests', C(18000, 11250), False),
+                            ('chandler', C(17450, 11700), True)):
+        i = INFO[(t, 'S')]
+        if not place(occ, B, t, 'S', (x, y - i['fd'], x + i['fw'], y), 'Temple Rise', flip=flip, m=1):
+            print(t, 'did not fit; placed anyway'); occ.take((x, y - i['fd'], x + i['fw'], y)); B.append(building(t, 'S', x, y, 'Temple Rise', flip))
+    occ.take(TEMPLE_ZONE)
 
 
 def main():
@@ -183,6 +225,10 @@ def main():
         pts = sorted([p for s in kp for p in s['pts']], key=lambda p: p[0])
         k1 = dict(kind='ns', c0=pts[0][0] - K / 2, c1=pts[-1][0] + K / 2, pts=pts)
         S = [s for s in S if names[id(s)] != 'Kingsway'] + [k1]; names[id(k1)] = 'Kingsway'
+    # Temple Lane (batch 3): from the Kingsway east into the temple square, south of the hospice
+    kwe = max(p[2] for s in S if names[id(s)] == 'Kingsway' for p in s['pts'] if abs(p[0] - 1054) < 30)
+    tl = dict(kind='ew', c0=kwe - 40, c1=TSQ[0] + 20, pts=[[float(x), 1012.0, 1096.0] for x in np.arange(kwe - 40, TSQ[0] + 21, 10)])
+    S.append(tl); names[id(tl)] = 'Temple Lane'
     road_w = np.zeros((H, W), np.uint8)
     for s in S:
         wd = WIDTH[names[id(s)]] / 2
@@ -194,7 +240,9 @@ def main():
         if s['kind'] == 'ns': a = a[:, ::-1]
         cv2.fillPoly(road_w, [a.round().astype(np.int32)], 1)
     sq = np.zeros((H, W), np.uint8); cv2.rectangle(sq, SQUARE[:2], SQUARE[2:], 1, -1)
+    cv2.rectangle(sq, TSQ[:2], TSQ[2:], 1, -1)
     occ = Occ(np.clip(road_w + sq, 0, 1)); B = []
+    temple_rise(occ, B)
 
     # --- the square: stalls in rows, four quarters round the crossing (Kingsway and Tradeway kept clear)
     kw = [s for s in S if names[id(s)] == 'Kingsway'][0]; kf = edge_fn(kw)
@@ -255,6 +303,8 @@ def main():
         while x < W - 60:
             d = 'S' if random.random() < 0.7 else 'N'
             t = 'narrow' if d == 'S' and random.random() < 0.2 else 'town'
+            if yb < HILL_Y and abs(x + 120 - KX) < 1300:                 # Hillfoot's back lanes: old houses, cottages
+                t = 'cottage' if (d == 'S' and random.random() < 0.4) else 'old'
             i = INFO[(t, d)]; r = (x, yb - i['fd'], x + i['fw'], yb)
             if place(occ, B, t, d, r, None, flip=random.random() < 0.5, m=34): x += i['fw'] + random.uniform(60, 160)
             else: x += 24
@@ -262,10 +312,15 @@ def main():
     for b in B:
         b['fade'] = [b['x'] - EAVES, b['y'] - b['base'], b['x'] - EAVES + b['sw'], b['y'] - b['fd']]
     streets_out = [dict(name=names[id(s)], kind=s['kind'], pts=s['pts'][::2]) for s in S]
+    lg = [b for b in B if b['type'] == 'lychgate'][0]
+    gx0, gy0, gx1, gy1 = GRAVE
+    walls = [[gx0, gy0, gx1 - gx0], [lg['x'] + lg['fw'], gy1, gx1 - lg['x'] - lg['fw']]]    # north wall; south wall east of the gate
+    walls_v = [[gx1, gy0, gy1 - gy0], [gx0, gy0, lg['y'] - lg['fd'] - gy0]]                 # east and west walls (collision)
     data = dict(name='market', size=[W, H], city_offset=list(CITY_OFFSET), plan_box=[PX0, PY0, PX1, PY1],
-                art_dir='res://art/game/market/', streets=streets_out, squares=[list(SQUARE)],
+                art_dir='res://art/game/market/', streets=streets_out, squares=[list(SQUARE), list(TSQ)],
+                walls=walls, walls_v=walls_v, graveyard=list(GRAVE),
                 cobbled=['Kingsway', 'Tradeway', 'Crown Street'], river=[],
-                spawn=[float(kx), float(SQUARE[1] + 60)], buildings=sorted(B, key=lambda b: b['y']))
+                spawn=[KX, 140.0], buildings=sorted(B, key=lambda b: b['y']))
     json.dump(data, open(OUT, 'w'), indent=1, default=float)
     np.savez_compressed('/tmp/market_masks.npz', road=road_w, river=np.zeros_like(road_w), square=sq)
     from collections import Counter

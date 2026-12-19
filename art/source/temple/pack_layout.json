@@ -1,0 +1,409 @@
+{
+  "scale_relative_to_supplied_png": 2,
+  "sprite2d_scale": 0.25,
+  "sprite2d_centered": false,
+  "background": "#FF00FF for quarters and magenta sprites",
+  "coordinates": "pixels from top left",
+  "assets": [
+    {
+      "id": "21",
+      "width": 2584,
+      "height": 3256,
+      "scale": 2,
+      "sprite": "21_high_temple_S.png",
+      "quarters": [
+        {
+          "file": "quarters/21_high_temple_S/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 1292,
+          "height": 1628
+        },
+        {
+          "file": "quarters/21_high_temple_S/02_top_right.png",
+          "x": 1292,
+          "y": 0,
+          "width": 1292,
+          "height": 1628
+        },
+        {
+          "file": "quarters/21_high_temple_S/03_bottom_left.png",
+          "x": 0,
+          "y": 1628,
+          "width": 1292,
+          "height": 1628
+        },
+        {
+          "file": "quarters/21_high_temple_S/04_bottom_right.png",
+          "x": 1292,
+          "y": 1628,
+          "width": 1292,
+          "height": 1628
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/21_high_temple_S.png",
+      "transparent": "transparent/21_high_temple_S.png"
+    },
+    {
+      "id": "22",
+      "width": 1848,
+      "height": 1376,
+      "scale": 2,
+      "sprite": "22_hospice_S.png",
+      "quarters": [
+        {
+          "file": "quarters/22_hospice_S/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 924,
+          "height": 688
+        },
+        {
+          "file": "quarters/22_hospice_S/02_top_right.png",
+          "x": 924,
+          "y": 0,
+          "width": 924,
+          "height": 688
+        },
+        {
+          "file": "quarters/22_hospice_S/03_bottom_left.png",
+          "x": 0,
+          "y": 688,
+          "width": 924,
+          "height": 688
+        },
+        {
+          "file": "quarters/22_hospice_S/04_bottom_right.png",
+          "x": 924,
+          "y": 688,
+          "width": 924,
+          "height": 688
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/22_hospice_S.png",
+      "transparent": "transparent/22_hospice_S.png"
+    },
+    {
+      "id": "23",
+      "width": 1136,
+      "height": 1256,
+      "scale": 2,
+      "sprite": "23_priests_house_S.png",
+      "quarters": [
+        {
+          "file": "quarters/23_priests_house_S/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 568,
+          "height": 628
+        },
+        {
+          "file": "quarters/23_priests_house_S/02_top_right.png",
+          "x": 568,
+          "y": 0,
+          "width": 568,
+          "height": 628
+        },
+        {
+          "file": "quarters/23_priests_house_S/03_bottom_left.png",
+          "x": 0,
+          "y": 628,
+          "width": 568,
+          "height": 628
+        },
+        {
+          "file": "quarters/23_priests_house_S/04_bottom_right.png",
+          "x": 568,
+          "y": 628,
+          "width": 568,
+          "height": 628
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/23_priests_house_S.png",
+      "transparent": "transparent/23_priests_house_S.png"
+    },
+    {
+      "id": "24",
+      "width": 1040,
+      "height": 1256,
+      "scale": 2,
+      "sprite": "24_old_house_S.png",
+      "quarters": [
+        {
+          "file": "quarters/24_old_house_S/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 520,
+          "height": 628
+        },
+        {
+          "file": "quarters/24_old_house_S/02_top_right.png",
+          "x": 520,
+          "y": 0,
+          "width": 520,
+          "height": 628
+        },
+        {
+          "file": "quarters/24_old_house_S/03_bottom_left.png",
+          "x": 0,
+          "y": 628,
+          "width": 520,
+          "height": 628
+        },
+        {
+          "file": "quarters/24_old_house_S/04_bottom_right.png",
+          "x": 520,
+          "y": 628,
+          "width": 520,
+          "height": 628
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/24_old_house_S.png",
+      "transparent": "transparent/24_old_house_S.png"
+    },
+    {
+      "id": "25",
+      "width": 1040,
+      "height": 1264,
+      "scale": 2,
+      "sprite": "25_old_house_N.png",
+      "quarters": [
+        {
+          "file": "quarters/25_old_house_N/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 520,
+          "height": 632
+        },
+        {
+          "file": "quarters/25_old_house_N/02_top_right.png",
+          "x": 520,
+          "y": 0,
+          "width": 520,
+          "height": 632
+        },
+        {
+          "file": "quarters/25_old_house_N/03_bottom_left.png",
+          "x": 0,
+          "y": 632,
+          "width": 520,
+          "height": 632
+        },
+        {
+          "file": "quarters/25_old_house_N/04_bottom_right.png",
+          "x": 520,
+          "y": 632,
+          "width": 520,
+          "height": 632
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/25_old_house_N.png",
+      "transparent": "transparent/25_old_house_N.png"
+    },
+    {
+      "id": "26",
+      "width": 844,
+      "height": 1736,
+      "scale": 2,
+      "sprite": "26_old_house_E.png",
+      "quarters": [
+        {
+          "file": "quarters/26_old_house_E/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 422,
+          "height": 868
+        },
+        {
+          "file": "quarters/26_old_house_E/02_top_right.png",
+          "x": 422,
+          "y": 0,
+          "width": 422,
+          "height": 868
+        },
+        {
+          "file": "quarters/26_old_house_E/03_bottom_left.png",
+          "x": 0,
+          "y": 868,
+          "width": 422,
+          "height": 868
+        },
+        {
+          "file": "quarters/26_old_house_E/04_bottom_right.png",
+          "x": 422,
+          "y": 868,
+          "width": 422,
+          "height": 868
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/26_old_house_E.png",
+      "transparent": "transparent/26_old_house_E.png"
+    },
+    {
+      "id": "27",
+      "width": 844,
+      "height": 1736,
+      "scale": 2,
+      "sprite": "27_old_house_W.png",
+      "quarters": [
+        {
+          "file": "quarters/27_old_house_W/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 422,
+          "height": 868
+        },
+        {
+          "file": "quarters/27_old_house_W/02_top_right.png",
+          "x": 422,
+          "y": 0,
+          "width": 422,
+          "height": 868
+        },
+        {
+          "file": "quarters/27_old_house_W/03_bottom_left.png",
+          "x": 0,
+          "y": 868,
+          "width": 422,
+          "height": 868
+        },
+        {
+          "file": "quarters/27_old_house_W/04_bottom_right.png",
+          "x": 422,
+          "y": 868,
+          "width": 422,
+          "height": 868
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/27_old_house_W.png",
+      "transparent": "transparent/27_old_house_W.png"
+    },
+    {
+      "id": "28",
+      "width": 840,
+      "height": 992,
+      "scale": 2,
+      "sprite": "28_stone_cottage_S.png",
+      "quarters": [
+        {
+          "file": "quarters/28_stone_cottage_S/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 420,
+          "height": 496
+        },
+        {
+          "file": "quarters/28_stone_cottage_S/02_top_right.png",
+          "x": 420,
+          "y": 0,
+          "width": 420,
+          "height": 496
+        },
+        {
+          "file": "quarters/28_stone_cottage_S/03_bottom_left.png",
+          "x": 0,
+          "y": 496,
+          "width": 420,
+          "height": 496
+        },
+        {
+          "file": "quarters/28_stone_cottage_S/04_bottom_right.png",
+          "x": 420,
+          "y": 496,
+          "width": 420,
+          "height": 496
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/28_stone_cottage_S.png",
+      "transparent": "transparent/28_stone_cottage_S.png"
+    },
+    {
+      "id": "29",
+      "width": 1080,
+      "height": 640,
+      "scale": 2,
+      "sprite": "29_lychgate_S.png",
+      "quarters": [
+        {
+          "file": "quarters/29_lychgate_S/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 540,
+          "height": 320
+        },
+        {
+          "file": "quarters/29_lychgate_S/02_top_right.png",
+          "x": 540,
+          "y": 0,
+          "width": 540,
+          "height": 320
+        },
+        {
+          "file": "quarters/29_lychgate_S/03_bottom_left.png",
+          "x": 0,
+          "y": 320,
+          "width": 540,
+          "height": 320
+        },
+        {
+          "file": "quarters/29_lychgate_S/04_bottom_right.png",
+          "x": 540,
+          "y": 320,
+          "width": 540,
+          "height": 320
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/29_lychgate_S.png",
+      "transparent": "transparent/29_lychgate_S.png"
+    },
+    {
+      "id": "30",
+      "width": 1008,
+      "height": 1096,
+      "scale": 2,
+      "sprite": "30_chandler_shop_S.png",
+      "quarters": [
+        {
+          "file": "quarters/30_chandler_shop_S/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 504,
+          "height": 548
+        },
+        {
+          "file": "quarters/30_chandler_shop_S/02_top_right.png",
+          "x": 504,
+          "y": 0,
+          "width": 504,
+          "height": 548
+        },
+        {
+          "file": "quarters/30_chandler_shop_S/03_bottom_left.png",
+          "x": 0,
+          "y": 548,
+          "width": 504,
+          "height": 548
+        },
+        {
+          "file": "quarters/30_chandler_shop_S/04_bottom_right.png",
+          "x": 504,
+          "y": 548,
+          "width": 504,
+          "height": 548
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/30_chandler_shop_S.png",
+      "transparent": "transparent/30_chandler_shop_S.png"
+    }
+  ]
+}

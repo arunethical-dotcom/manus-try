@@ -1,0 +1,95 @@
+{
+ "note": "Temple_2x_Complete.zip transparent sprites halved (pack sprite2d_scale 0.25) to 2 png px per world px, like batches 1 and 2",
+ "sprites": [
+  {
+   "file": "21_high_temple_S.png",
+   "size": [
+    1292,
+    1628
+   ],
+   "base_y": 1620,
+   "edge_pink_removed": 0
+  },
+  {
+   "file": "22_hospice_S.png",
+   "size": [
+    924,
+    688
+   ],
+   "base_y": 681,
+   "edge_pink_removed": 0
+  },
+  {
+   "file": "23_priests_house_S.png",
+   "size": [
+    568,
+    628
+   ],
+   "base_y": 623,
+   "edge_pink_removed": 0
+  },
+  {
+   "file": "24_old_house_S.png",
+   "size": [
+    520,
+    628
+   ],
+   "base_y": 622,
+   "edge_pink_removed": 0
+  },
+  {
+   "file": "25_old_house_N.png",
+   "size": [
+    520,
+    632
+   ],
+   "base_y": 621,
+   "edge_pink_removed": 0
+  },
+  {
+   "file": "26_old_house_E.png",
+   "size": [
+    422,
+    868
+   ],
+   "base_y": 862,
+   "edge_pink_removed": 0
+  },
+  {
+   "file": "27_old_house_W.png",
+   "size": [
+    422,
+    868
+   ],
+   "base_y": 863,
+   "edge_pink_removed": 0
+  },
+  {
+   "file": "28_stone_cottage_S.png",
+   "size": [
+    420,
+    496
+   ],
+   "base_y": 481,
+   "edge_pink_removed": 0
+  },
+  {
+   "file": "29_lychgate_S.png",
+   "size": [
+    540,
+    320
+   ],
+   "base_y": 307,
+   "edge_pink_removed": 0
+  },
+  {
+   "file": "30_chandler_shop_S.png",
+   "size": [
+    504,
+    548
+   ],
+   "base_y": 534,
+   "edge_pink_removed": 0
+  }
+ ]
+}
