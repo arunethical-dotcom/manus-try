@@ -220,9 +220,9 @@ func _plot() -> void:
 	var k: Dictionary = D["kael_plot"]
 	var o := Vector2(k["x"], k["y"]); var w: float = k["w"]; var d: float = k["d"]
 	var g0: float = k["gate"][0]; var g1: float = k["gate"][1]
-	var stone: Texture2D = load(DIR + "wall_stone.png")
-	var wattle: Texture2D = load(DIR + "fence_wattle.png")
-	var stake: Texture2D = load(DIR + "fence_stake.png")
+	var stone: Texture2D = load("res://art/game/anvil_row/wall_stone.png")
+	var wattle: Texture2D = load("res://art/game/anvil_row/fence_wattle.png")
+	var stake: Texture2D = load("res://art/game/anvil_row/fence_stake.png")
 	_strip(stone, o, g0, 6)
 	_strip(stone, o + Vector2(g1, 0), w - g1, 6)
 	_strip(wattle, o + Vector2(0, -d), w, 5)
