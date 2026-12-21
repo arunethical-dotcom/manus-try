@@ -240,16 +240,28 @@ func _plot() -> void:
 func _walls() -> void:
 	## low stone walls (e.g. round Temple Rise's graveyard): [x, y, length] along the ground line y; walls_v are the
 	## walls running north-south, seen end-on, collision and a row of wall caps
+	## a 4th entry "fence" draws a wattle fence (pens) instead of stone
 	var stone: Texture2D = load("res://art/game/anvil_row/wall_stone.png")
+	var wattle: Texture2D = load("res://art/game/anvil_row/fence_wattle.png")
+	var stake: Texture2D = load("res://art/game/anvil_row/fence_stake.png")
 	for w in D.get("walls", []):
-		_strip(stone, Vector2(w[0], w[1]), float(w[2]), 6)
+		var fence: bool = w.size() > 3 and str(w[3]) == "fence"
+		_strip(wattle if fence else stone, Vector2(w[0], w[1]), float(w[2]), 5 if fence else 6)
 	var side := Node2D.new(); add_child(side)
 	for w in D.get("walls_v", []):
+		var fence: bool = w.size() > 3 and str(w[3]) == "fence"
 		_wall(side, Rect2(float(w[0]) - 3, w[1], 6, w[2]))
-		var y := float(w[1]) + 10.0
+		var y := float(w[1]) + (22.0 if fence else 10.0)
 		while y < float(w[1]) + float(w[2]):
-			_strip(stone, Vector2(float(w[0]) - 4, y), 8, 0)
-			y += 12.0
+			if fence:
+				var h := Node2D.new(); h.position = Vector2(w[0], y)
+				var sp := Sprite2D.new(); sp.texture = stake; sp.centered = false; sp.scale = Vector2(0.5, 0.5)
+				sp.offset = Vector2(-5, -stake.get_height()); sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+				h.add_child(sp); depth.add_child(h)
+				y += 22.0
+			else:
+				_strip(stone, Vector2(float(w[0]) - 4, y), 8, 0)
+				y += 12.0
 
 func _collision() -> void:
 	var sz: Array = D["size"]

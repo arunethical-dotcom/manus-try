@@ -1,0 +1,409 @@
+{
+  "scale_relative_to_supplied_png": 2,
+  "sprite2d_scale": 0.25,
+  "sprite2d_centered": false,
+  "background": "#FF00FF for quarters and magenta sprites",
+  "coordinates": "pixels from top left",
+  "assets": [
+    {
+      "id": "31",
+      "width": 1552,
+      "height": 1440,
+      "scale": 2,
+      "sprite": "31_wheatgate_inn_S.png",
+      "quarters": [
+        {
+          "file": "quarters/31_wheatgate_inn_S/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 776,
+          "height": 720
+        },
+        {
+          "file": "quarters/31_wheatgate_inn_S/02_top_right.png",
+          "x": 776,
+          "y": 0,
+          "width": 776,
+          "height": 720
+        },
+        {
+          "file": "quarters/31_wheatgate_inn_S/03_bottom_left.png",
+          "x": 0,
+          "y": 720,
+          "width": 776,
+          "height": 720
+        },
+        {
+          "file": "quarters/31_wheatgate_inn_S/04_bottom_right.png",
+          "x": 776,
+          "y": 720,
+          "width": 776,
+          "height": 720
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/31_wheatgate_inn_S.png",
+      "transparent": "transparent/31_wheatgate_inn_S.png"
+    },
+    {
+      "id": "32",
+      "width": 1264,
+      "height": 1256,
+      "scale": 2,
+      "sprite": "32_brewery_S.png",
+      "quarters": [
+        {
+          "file": "quarters/32_brewery_S/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 632,
+          "height": 628
+        },
+        {
+          "file": "quarters/32_brewery_S/02_top_right.png",
+          "x": 632,
+          "y": 0,
+          "width": 632,
+          "height": 628
+        },
+        {
+          "file": "quarters/32_brewery_S/03_bottom_left.png",
+          "x": 0,
+          "y": 628,
+          "width": 632,
+          "height": 628
+        },
+        {
+          "file": "quarters/32_brewery_S/04_bottom_right.png",
+          "x": 632,
+          "y": 628,
+          "width": 632,
+          "height": 628
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/32_brewery_S.png",
+      "transparent": "transparent/32_brewery_S.png"
+    },
+    {
+      "id": "33",
+      "width": 1080,
+      "height": 1312,
+      "scale": 2,
+      "sprite": "33_granary_S.png",
+      "quarters": [
+        {
+          "file": "quarters/33_granary_S/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 540,
+          "height": 656
+        },
+        {
+          "file": "quarters/33_granary_S/02_top_right.png",
+          "x": 540,
+          "y": 0,
+          "width": 540,
+          "height": 656
+        },
+        {
+          "file": "quarters/33_granary_S/03_bottom_left.png",
+          "x": 0,
+          "y": 656,
+          "width": 540,
+          "height": 656
+        },
+        {
+          "file": "quarters/33_granary_S/04_bottom_right.png",
+          "x": 540,
+          "y": 656,
+          "width": 540,
+          "height": 656
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/33_granary_S.png",
+      "transparent": "transparent/33_granary_S.png"
+    },
+    {
+      "id": "34",
+      "width": 1440,
+      "height": 1300,
+      "scale": 2,
+      "sprite": "34_corn_exchange_S.png",
+      "quarters": [
+        {
+          "file": "quarters/34_corn_exchange_S/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 720,
+          "height": 650
+        },
+        {
+          "file": "quarters/34_corn_exchange_S/02_top_right.png",
+          "x": 720,
+          "y": 0,
+          "width": 720,
+          "height": 650
+        },
+        {
+          "file": "quarters/34_corn_exchange_S/03_bottom_left.png",
+          "x": 0,
+          "y": 650,
+          "width": 720,
+          "height": 650
+        },
+        {
+          "file": "quarters/34_corn_exchange_S/04_bottom_right.png",
+          "x": 720,
+          "y": 650,
+          "width": 720,
+          "height": 650
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/34_corn_exchange_S.png",
+      "transparent": "transparent/34_corn_exchange_S.png"
+    },
+    {
+      "id": "35",
+      "width": 1776,
+      "height": 1100,
+      "scale": 2,
+      "sprite": "35_cattle_byre_S.png",
+      "quarters": [
+        {
+          "file": "quarters/35_cattle_byre_S/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 888,
+          "height": 550
+        },
+        {
+          "file": "quarters/35_cattle_byre_S/02_top_right.png",
+          "x": 888,
+          "y": 0,
+          "width": 888,
+          "height": 550
+        },
+        {
+          "file": "quarters/35_cattle_byre_S/03_bottom_left.png",
+          "x": 0,
+          "y": 550,
+          "width": 888,
+          "height": 550
+        },
+        {
+          "file": "quarters/35_cattle_byre_S/04_bottom_right.png",
+          "x": 888,
+          "y": 550,
+          "width": 888,
+          "height": 550
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/35_cattle_byre_S.png",
+      "transparent": "transparent/35_cattle_byre_S.png"
+    },
+    {
+      "id": "36",
+      "width": 1440,
+      "height": 1656,
+      "scale": 2,
+      "sprite": "36_playhouse_S.png",
+      "quarters": [
+        {
+          "file": "quarters/36_playhouse_S/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 720,
+          "height": 828
+        },
+        {
+          "file": "quarters/36_playhouse_S/02_top_right.png",
+          "x": 720,
+          "y": 0,
+          "width": 720,
+          "height": 828
+        },
+        {
+          "file": "quarters/36_playhouse_S/03_bottom_left.png",
+          "x": 0,
+          "y": 828,
+          "width": 720,
+          "height": 828
+        },
+        {
+          "file": "quarters/36_playhouse_S/04_bottom_right.png",
+          "x": 720,
+          "y": 828,
+          "width": 720,
+          "height": 828
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/36_playhouse_S.png",
+      "transparent": "transparent/36_playhouse_S.png"
+    },
+    {
+      "id": "37",
+      "width": 1144,
+      "height": 1136,
+      "scale": 2,
+      "sprite": "37_bakery_S.png",
+      "quarters": [
+        {
+          "file": "quarters/37_bakery_S/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 572,
+          "height": 568
+        },
+        {
+          "file": "quarters/37_bakery_S/02_top_right.png",
+          "x": 572,
+          "y": 0,
+          "width": 572,
+          "height": 568
+        },
+        {
+          "file": "quarters/37_bakery_S/03_bottom_left.png",
+          "x": 0,
+          "y": 568,
+          "width": 572,
+          "height": 568
+        },
+        {
+          "file": "quarters/37_bakery_S/04_bottom_right.png",
+          "x": 572,
+          "y": 568,
+          "width": 572,
+          "height": 568
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/37_bakery_S.png",
+      "transparent": "transparent/37_bakery_S.png"
+    },
+    {
+      "id": "38",
+      "width": 1464,
+      "height": 1056,
+      "scale": 2,
+      "sprite": "38_cooper_S.png",
+      "quarters": [
+        {
+          "file": "quarters/38_cooper_S/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 732,
+          "height": 528
+        },
+        {
+          "file": "quarters/38_cooper_S/02_top_right.png",
+          "x": 732,
+          "y": 0,
+          "width": 732,
+          "height": 528
+        },
+        {
+          "file": "quarters/38_cooper_S/03_bottom_left.png",
+          "x": 0,
+          "y": 528,
+          "width": 732,
+          "height": 528
+        },
+        {
+          "file": "quarters/38_cooper_S/04_bottom_right.png",
+          "x": 732,
+          "y": 528,
+          "width": 732,
+          "height": 528
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/38_cooper_S.png",
+      "transparent": "transparent/38_cooper_S.png"
+    },
+    {
+      "id": "39",
+      "width": 960,
+      "height": 1384,
+      "scale": 2,
+      "sprite": "39_timber_house_S.png",
+      "quarters": [
+        {
+          "file": "quarters/39_timber_house_S/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 480,
+          "height": 692
+        },
+        {
+          "file": "quarters/39_timber_house_S/02_top_right.png",
+          "x": 480,
+          "y": 0,
+          "width": 480,
+          "height": 692
+        },
+        {
+          "file": "quarters/39_timber_house_S/03_bottom_left.png",
+          "x": 0,
+          "y": 692,
+          "width": 480,
+          "height": 692
+        },
+        {
+          "file": "quarters/39_timber_house_S/04_bottom_right.png",
+          "x": 480,
+          "y": 692,
+          "width": 480,
+          "height": 692
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/39_timber_house_S.png",
+      "transparent": "transparent/39_timber_house_S.png"
+    },
+    {
+      "id": "40",
+      "width": 880,
+      "height": 1736,
+      "scale": 2,
+      "sprite": "40_timber_house_E.png",
+      "quarters": [
+        {
+          "file": "quarters/40_timber_house_E/01_top_left.png",
+          "x": 0,
+          "y": 0,
+          "width": 440,
+          "height": 868
+        },
+        {
+          "file": "quarters/40_timber_house_E/02_top_right.png",
+          "x": 440,
+          "y": 0,
+          "width": 440,
+          "height": 868
+        },
+        {
+          "file": "quarters/40_timber_house_E/03_bottom_left.png",
+          "x": 0,
+          "y": 868,
+          "width": 440,
+          "height": 868
+        },
+        {
+          "file": "quarters/40_timber_house_E/04_bottom_right.png",
+          "x": 440,
+          "y": 868,
+          "width": 440,
+          "height": 868
+        }
+      ],
+      "verified_pixel_mismatches": 0,
+      "magenta": "magenta/40_timber_house_E.png",
+      "transparent": "transparent/40_timber_house_E.png"
+    }
+  ]
+}

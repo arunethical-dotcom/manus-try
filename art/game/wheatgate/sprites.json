@@ -1,0 +1,115 @@
+{
+ "note": "Wheatgate_2x_Complete.zip halved to 2 png px per world px; eaves and base (world px) from its offsets.json",
+ "sprites": [
+  {
+   "file": "31_wheatgate_inn_S.png",
+   "size": [
+    776,
+    720
+   ],
+   "base_y": 702,
+   "eaves": 28.0,
+   "base": 351.0,
+   "edge_pink_removed": 0
+  },
+  {
+   "file": "32_brewery_S.png",
+   "size": [
+    632,
+    628
+   ],
+   "base_y": 612,
+   "eaves": 20.0,
+   "base": 306.0,
+   "edge_pink_removed": 0
+  },
+  {
+   "file": "33_granary_S.png",
+   "size": [
+    540,
+    656
+   ],
+   "base_y": 640,
+   "eaves": 20.0,
+   "base": 320.0,
+   "edge_pink_removed": 0
+  },
+  {
+   "file": "34_corn_exchange_S.png",
+   "size": [
+    720,
+    650
+   ],
+   "base_y": 634,
+   "eaves": 20.0,
+   "base": 317.0,
+   "edge_pink_removed": 0
+  },
+  {
+   "file": "35_cattle_byre_S.png",
+   "size": [
+    888,
+    550
+   ],
+   "base_y": 532,
+   "eaves": 72.0,
+   "base": 266.0,
+   "edge_pink_removed": 0
+  },
+  {
+   "file": "36_playhouse_S.png",
+   "size": [
+    720,
+    828
+   ],
+   "base_y": 812,
+   "eaves": 30.0,
+   "base": 406.0,
+   "edge_pink_removed": 0
+  },
+  {
+   "file": "37_bakery_S.png",
+   "size": [
+    572,
+    568
+   ],
+   "base_y": 552,
+   "eaves": 20.0,
+   "base": 276.0,
+   "edge_pink_removed": 0
+  },
+  {
+   "file": "38_cooper_S.png",
+   "size": [
+    732,
+    528
+   ],
+   "base_y": 512,
+   "eaves": 50.0,
+   "base": 256.0,
+   "edge_pink_removed": 0
+  },
+  {
+   "file": "39_timber_house_S.png",
+   "size": [
+    480,
+    692
+   ],
+   "base_y": 676,
+   "eaves": 20.0,
+   "base": 338.0,
+   "edge_pink_removed": 0
+  },
+  {
+   "file": "40_timber_house_E.png",
+   "size": [
+    440,
+    868
+   ],
+   "base_y": 852,
+   "eaves": 30.0,
+   "base": 426.0,
+   "edge_pink_removed": 0
+  }
+ ]
+}

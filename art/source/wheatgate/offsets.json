@@ -1,0 +1,102 @@
+[
+  {
+    "name": "31_wheatgate_inn_S",
+    "png_w": 1552,
+    "png_h": 1440,
+    "godot_offset": [
+      -112,
+      -1404
+    ],
+    "note": "Sprite2D centered=false, scale 0.25, offset as given; origin = front-left corner of footprint on the ground line. Evenly lit, no baked sun shadow: place with any facing."
+  },
+  {
+    "name": "32_brewery_S",
+    "png_w": 1264,
+    "png_h": 1256,
+    "godot_offset": [
+      -80,
+      -1224
+    ],
+    "note": "Sprite2D centered=false, scale 0.25, offset as given; origin = front-left corner of footprint on the ground line. Evenly lit, no baked sun shadow: place with any facing."
+  },
+  {
+    "name": "33_granary_S",
+    "png_w": 1080,
+    "png_h": 1312,
+    "godot_offset": [
+      -80,
+      -1280
+    ],
+    "note": "Sprite2D centered=false, scale 0.25, offset as given; origin = front-left corner of footprint on the ground line. Evenly lit, no baked sun shadow: place with any facing."
+  },
+  {
+    "name": "34_corn_exchange_S",
+    "png_w": 1440,
+    "png_h": 1300,
+    "godot_offset": [
+      -80,
+      -1268
+    ],
+    "note": "Sprite2D centered=false, scale 0.25, offset as given; origin = front-left corner of footprint on the ground line. Evenly lit, no baked sun shadow: place with any facing."
+  },
+  {
+    "name": "35_cattle_byre_S",
+    "png_w": 1776,
+    "png_h": 1100,
+    "godot_offset": [
+      -288,
+      -1064
+    ],
+    "note": "Sprite2D centered=false, scale 0.25, offset as given; origin = front-left corner of footprint on the ground line. Evenly lit, no baked sun shadow: place with any facing."
+  },
+  {
+    "name": "36_playhouse_S",
+    "png_w": 1440,
+    "png_h": 1656,
+    "godot_offset": [
+      -120,
+      -1624
+    ],
+    "note": "Sprite2D centered=false, scale 0.25, offset as given; origin = front-left corner of footprint on the ground line. Evenly lit, no baked sun shadow: place with any facing."
+  },
+  {
+    "name": "37_bakery_S",
+    "png_w": 1144,
+    "png_h": 1136,
+    "godot_offset": [
+      -80,
+      -1104
+    ],
+    "note": "Sprite2D centered=false, scale 0.25, offset as given; origin = front-left corner of footprint on the ground line. Evenly lit, no baked sun shadow: place with any facing."
+  },
+  {
+    "name": "38_cooper_S",
+    "png_w": 1464,
+    "png_h": 1056,
+    "godot_offset": [
+      -200,
+      -1024
+    ],
+    "note": "Sprite2D centered=false, scale 0.25, offset as given; origin = front-left corner of footprint on the ground line. Evenly lit, no baked sun shadow: place with any facing."
+  },
+  {
+    "name": "39_timber_house_S",
+    "png_w": 960,
+    "png_h": 1384,
+    "godot_offset": [
+      -80,
+      -1352
+    ],
+    "note": "Sprite2D centered=false, scale 0.25, offset as given; origin = front-left corner of footprint on the ground line. Evenly lit, no baked sun shadow: place with any facing."
+  },
+  {
+    "name": "40_timber_house_E",
+    "png_w": 880,
+    "png_h": 1736,
+    "godot_offset": [
+      -120,
+      -1704
+    ],
+    "note": "Sprite2D centered=false, scale 0.25, offset as given; origin = front-left corner of footprint on the ground line. Evenly lit, no baked sun shadow: place with any facing."
+  }
+]
