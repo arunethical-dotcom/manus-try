@@ -304,7 +304,7 @@ import garden_hd_build
 _g = garden_hd_build.build()
 data = {**{k: v for k, v in _g.items() if k.startswith('hg_floor')}, **data, **{k: v for k, v in _g.items() if not k.startswith('hg_floor')}}
 json.dump(data, open(os.path.join(ROOT, 'data/keep_buildings.json'), 'w'), indent=1)
-import keep_footprints; keep_footprints.main()     # block whole bodies of low/mid buildings
+import keep_collision; keep_collision.main()     # hand-measured ground boundaries, depth lines, see-through masks
 import hires_buildings; hires_buildings.run()      # full-quality art (up to 2x the world size) for every building
 # (after a rebuild, refresh art/game/keep/_clean from these new sprites, then run tools/base_grass.py)
 for k, v in data.items():
