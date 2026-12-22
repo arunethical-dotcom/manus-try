@@ -107,6 +107,7 @@ func _process(dt: float) -> void:
 	_update_fade(foot, ey, dt)
 	_update_access(foot)
 	_update_keep(foot)
+	_update_keep_fade(foot, dt)
 
 ## Kael in the depth group: a copy of his sprite, sorted by the ground line he stands on (raised on the wall-walk),
 func _update_kael_view(foot: Vector2, ey: float) -> void:
@@ -670,7 +671,7 @@ func _player() -> void:
 	player.position = Vector2(sp0[0], sp0[1])
 	if Engine.has_meta("from_holdfast"):
 		Engine.remove_meta("from_holdfast")
-		player.position = HOLDFAST_DOOR + Vector2(0, 30)
+		player.position = HOLDFAST_DOOR + Vector2(90, 0)   # on the drawbridge, walking out
 	if Engine.has_meta("from_keep") and keep_sprite:
 		Engine.remove_meta("from_keep")
 		player.position = keep_door + Vector2(0, 40)
@@ -1010,6 +1011,19 @@ func _keep_exterior() -> void:
 		else:
 			_in_depth(sp, float(b["z_line"]))
 		keep_sprites.append([sp, float(b["z_line"])])
+		var fade_group: Array = [[sp, float(b["z_line"])]]
+		for part in b.get("parts", []):              # a piece of the picture with its own depth line (Throne Hall front)
+			var q: Array = part["rect"]
+			var ps := Sprite2D.new()
+			ps.name = String(id) + "_part"
+			ps.texture = sp.texture; ps.scale = sp.scale; ps.texture_filter = sp.texture_filter; ps.centered = false
+			ps.region_enabled = true
+			ps.region_rect = Rect2(Vector2(q[0], q[1]) / sp.scale, Vector2(q[2], q[3]) / sp.scale)
+			ps.position = bp + Vector2(q[0], q[1])
+			_in_depth(ps, float(part["z_line"]))
+			fade_group.append([ps, float(part["z_line"])])
+		if b.has("mask"):
+			keep_fades.append({"pos": bp, "size": Vector2(b["size"][0], b["size"][1]), "mask": b["mask"], "cell": float(b["mask_cell"]), "group": fade_group})
 		if b.has("flames"):                          # animated fire in the braziers / glow in lanterns
 			for fl in b["flames"]:
 				_add_flame(sp, Vector2(fl[0], fl[1]) - bp, float(fl[2]), String(fl[3]))
@@ -1025,6 +1039,38 @@ func _keep_exterior() -> void:
 		if b.has("door"):
 			keep_door = Vector2(b["door"][0], b["door"][1])
 			keep_sprite = sp
+
+## a building turns see-through while it hides Kael (he stands north of its depth line, behind the picture)
+var keep_fades: Array = []            # {pos, size, mask, cell, group: [[Sprite2D, z_line], ...]}
+const KEEP_FADE_TO := 0.4
+func _update_keep_fade(foot: Vector2, dt: float) -> void:
+	for f in keep_fades:
+		var hidden := false
+		var l: Vector2 = foot - f["pos"]
+		if level == 0 and not args.has("nofade") and Rect2(Vector2.ZERO, f["size"]).grow(28).has_point(l):
+			var south := -1e9
+			for g in f["group"]:
+				south = maxf(south, g[1])
+			# the depth line that counts here: the front part only covers its own rectangle
+			var z: float = f["group"][0][1]
+			for i in range(1, f["group"].size()):
+				var ps: Sprite2D = f["group"][i][0]
+				if Rect2(ps.region_rect.position * ps.scale, ps.region_rect.size * ps.scale).has_point(l - Vector2(0, 14)):
+					z = south
+			if foot.y < z:
+				var n := 0
+				for oy in [-5.0, -14.0, -22.0]:
+					var c: Vector2 = ((l + Vector2(0, oy)) / float(f["cell"])).floor()
+					var m: Array = f["mask"]
+					if c.x >= 0 and c.y >= 0 and c.y < m.size() and c.x < String(m[int(c.y)]).length() and String(m[int(c.y)])[int(c.x)] == "1":
+						n += 1
+				hidden = n >= 2
+		var to := KEEP_FADE_TO if hidden else 1.0
+		var sp0: Sprite2D = f["group"][0][0]
+		if sp0.modulate.a != to:
+			var a := move_toward(sp0.modulate.a, to, (1000.0 if args.has("capture") else 3.0) * dt)
+			for g in f["group"]:
+				(g[0] as Sprite2D).modulate.a = a
 
 var HOLDFAST_DOOR := Vector2(2489, 2443)         # foot of the Holdfast portal steps (data/keep_buildings.json "enter")
 var near_holdfast := false
