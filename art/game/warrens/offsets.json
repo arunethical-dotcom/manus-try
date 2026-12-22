@@ -1,0 +1,178 @@
+{
+ "41_warren_hovel_S": {
+  "w": 235.0,
+  "h": 161.5,
+  "x0": -42.5,
+  "y0": -160.19766528772317,
+  "godot_sprite_offset": [
+   -85.0,
+   -320.39533057544634
+  ],
+  "effects_to_animate": [
+   {
+    "kind": "smoke",
+    "x": 110,
+    "y": -157.2,
+    "height": 70
+   }
+  ]
+ },
+ "42_warren_tenement_S": {
+  "w": 222.0,
+  "h": 294.0,
+  "x0": -39.5,
+  "y0": -292.5,
+  "godot_sprite_offset": [
+   -79.0,
+   -585.0
+  ],
+  "effects_to_animate": [
+   {
+    "kind": "smoke",
+    "x": 96,
+    "y": -289.5,
+    "height": 70
+   }
+  ]
+ },
+ "43_warren_tenement_E": {
+  "w": 191.0,
+  "h": 322.5,
+  "x0": -21.5,
+  "y0": -321.5,
+  "godot_sprite_offset": [
+   -43.0,
+   -643.0
+  ],
+  "effects_to_animate": [
+   {
+    "kind": "smoke",
+    "x": 60.0,
+    "y": -318.0,
+    "height": 70
+   }
+  ]
+ },
+ "44_lodging_house_S": {
+  "w": 245.5,
+  "h": 240.5,
+  "x0": -19.5,
+  "y0": -222.0,
+  "godot_sprite_offset": [
+   -39.0,
+   -444.0
+  ],
+  "effects_to_animate": [
+   {
+    "kind": "smoke",
+    "x": 150,
+    "y": -219.0,
+    "height": 70
+   }
+  ]
+ },
+ "45_tannery_S": {
+  "w": 459.0,
+  "h": 288.0,
+  "x0": -52.0,
+  "y0": -284.75,
+  "godot_sprite_offset": [
+   -104.0,
+   -569.5
+  ],
+  "effects_to_animate": []
+ },
+ "46_hide_drying_shed_S": {
+  "w": 430.0,
+  "h": 193.0,
+  "x0": -74.0,
+  "y0": -191.85000000000002,
+  "godot_sprite_offset": [
+   -148.0,
+   -383.70000000000005
+  ],
+  "effects_to_animate": []
+ },
+ "47_bark_store_S": {
+  "w": 265.0,
+  "h": 159.5,
+  "x0": -12.5,
+  "y0": -157.5,
+  "godot_sprite_offset": [
+   -25.0,
+   -315.0
+  ],
+  "effects_to_animate": []
+ },
+ "48_tanning_pits_S": {
+  "w": 341.5,
+  "h": 145.5,
+  "x0": -24.5,
+  "y0": -125.5,
+  "godot_sprite_offset": [
+   -49.0,
+   -251.0
+  ],
+  "effects_to_animate": []
+ },
+ "49_glue_boiler_S": {
+  "w": 293.5,
+  "h": 192.5,
+  "x0": -8.5,
+  "y0": -183.9052735608886,
+  "godot_sprite_offset": [
+   -17.0,
+   -367.8105471217772
+  ],
+  "effects_to_animate": [
+   {
+    "kind": "flame",
+    "x": 107,
+    "y": -26.8,
+    "width": 14,
+    "height": 12
+   },
+   {
+    "kind": "steam",
+    "x": 107,
+    "y": -53.9,
+    "width": 26
+   },
+   {
+    "kind": "steam",
+    "x": 170,
+    "y": -32.4,
+    "width": 16.0
+   },
+   {
+    "kind": "firelight",
+    "x": 107,
+    "y": -31.3,
+    "radius": 34
+   },
+   {
+    "kind": "smoke",
+    "x": 108,
+    "y": -176.4,
+    "height": 112
+   },
+   {
+    "kind": "smoke",
+    "x": 197,
+    "y": -186.4,
+    "height": 70
+   }
+  ]
+ },
+ "50_poor_chapel_S": {
+  "w": 255.0,
+  "h": 234.0,
+  "x0": -75.5,
+  "y0": -226.55264776138222,
+  "godot_sprite_offset": [
+   -151.0,
+   -453.10529552276444
+  ],
+  "effects_to_animate": []
+ }
+}

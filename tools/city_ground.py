@@ -7,6 +7,7 @@ core is kept.
 
     python3 tools/city_ground.py maps            # the green field's colour / control maps (small, whole map)
     python3 tools/city_ground.py tiles 0 2       # windows 0, 2, 4, ... (run 'tiles 1 2' alongside on a 2nd core)
+    python3 tools/city_ground.py tiles 0 1 x0,y0,x1,y1     # only the windows that touch this rectangle
     python3 tools/city_ground.py finish          # list the chunks in data/city.json, write a preview
 """
 import json, os, sys
@@ -91,7 +92,7 @@ def paint(D, M, y0, x0, h, w):
         bx0, by0, bx1, by1 = b['x'], b['y'] - b['fd'], b['x'] + b['fw'], b['y']
         if bx1 < x0 - 200 or bx0 > x0 + w + 200 or by1 < y0 - 200 or by0 > y0 + h + 200: continue
         X0, Y0 = int(bx0 - x0), int(by0 - y0); X1, Y1 = int(bx1 - x0), int(by1 - y0)
-        cv2.rectangle(bm, (X0, Y0), (X1, Y1), 1, -1)
+        if 'parts' not in b: cv2.rectangle(bm, (X0, Y0), (X1, Y1), 1, -1)       # (the tanning pits are a yard, not a house)
         d = b['dir']; fx, fy = (X0 + X1) / 2, (Y0 + Y1) / 2; ax, ay = (X1 - X0) * 0.42, 34
         if d == 'S': c = (fx, Y1 + 18)
         elif d == 'N': c = (fx, Y0 - 18)
@@ -126,6 +127,10 @@ def paint(D, M, y0, x0, h, w):
     near_b = cv2.GaussianBlur(np.exp(-dB / 60), (0, 0), 30)
     trod = np.clip(np.maximum.reduce([np.exp(-dR / 110), near_b * 1.05, front * 1.1,
                                       cv2.GaussianBlur(plot.astype(np.float32), (0, 0), 20) * 1.2]), 0, 1)
+    yard = np.zeros((H, W), np.uint8)                      # work yards (Tanners' Reach): trodden bare all over
+    for q in D.get('yards', []): cv2.fillPoly(yard, [T(q)], 1)
+    if yard.any():
+        yard = cv2.GaussianBlur(yard.astype(np.float32), (0, 0), 26); trod = np.maximum(trod, yard * 0.74)
     dirt_f = trod * 0.95 + (WP(260, 12, 220) - 0.5) * 0.55 + (rag - 0.5) * 0.18
     dirt = (dirt_f > 0.42) | (plot > 0) | (dR < 26)
     dirt = cv2.morphologyEx(dirt.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
@@ -255,9 +260,11 @@ def main():
         print('maps', qw, qh)
     elif mode == 'tiles':
         k, n = int(sys.argv[2]), int(sys.argv[3])
+        only = list(map(int, sys.argv[4].split(','))) if len(sys.argv) > 4 else None
         M = np.load('/tmp/city_masks.npz')
         M = {'road': M['road']}
-        for i, (ty, tx) in enumerate(windows(W, H)):
+        wins = [w for w in windows(W, H) if only is None or (w[1] < only[2] and w[1] + CORE > only[0] and w[0] < only[3] and w[0] + CORE > only[1])]
+        for i, (ty, tx) in enumerate(wins):
             if i % n != k: continue
             g, a = paint(D, M, ty - MARGIN, tx - MARGIN, CORE + 2 * MARGIN, CORE + 2 * MARGIN)
             g, a = g[MARGIN:MARGIN + CORE, MARGIN:MARGIN + CORE], a[MARGIN:MARGIN + CORE, MARGIN:MARGIN + CORE]

@@ -10,6 +10,7 @@ extends Node2D
 const FADE_TO := 0.35
 const FADE_TIME := 0.2
 @export var data_path := "res://data/anvil_row.json"     # the Market map uses the same script (scenes/Market.tscn)
+@export var start_at := Vector2.ZERO                     # where Kael starts (scenes/Warrens.tscn, TannersReach.tscn: the city, started there)
 var DIR := "res://art/game/anvil_row/"
 
 var D: Dictionary
@@ -178,23 +179,41 @@ func _buildings() -> void:
 		var h := Node2D.new()
 		h.name = "%s_%d_%d" % [b["sprite"].get_basename(), int(b["x"]), int(b["y"])]
 		h.position = Vector2(b["x"], b["y"])             # base-left corner of the footprint, on the ground line
-		var s := Sprite2D.new()
-		s.texture = load(str(b.get("art", DIR)) + b["sprite"])
-		s.centered = false; s.scale = Vector2(0.5, 0.5)
+		var tex: Texture2D = load(str(b.get("art", DIR)) + b["sprite"])
 		var eaves := float(b.get("eaves", 14))
-		s.offset = Vector2(-eaves * 2.0, -float(b["base"]) * 2.0)  # the eaves stick out left of the footprint
-		if b.get("flip", false):                           # a mirrored house, for variety
-			s.flip_h = true
-		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		h.add_child(s)
-		var body := StaticBody2D.new()
-		var cs := CollisionShape2D.new(); var rs := RectangleShape2D.new()
-		rs.size = Vector2(b["fw"], b["fd"]); cs.shape = rs
-		cs.position = Vector2(float(b["fw"]) / 2.0, -float(b["fd"]) / 2.0)
-		body.add_child(cs); h.add_child(body)
-		depth.add_child(h)
 		var f: Array = b["fade"]
-		fades.append([s, Rect2(f[0], f[1], f[2] - f[0], f[3] - f[1])])
+		var fr := Rect2(f[0], f[1], f[2] - f[0], f[3] - f[1])
+		if b.has("parts"):
+			# a picture cut into depth slices, each with its own ground line: [x, y, w, h, z] in world px from the
+			# corner (the tanning pits: hide racks, back row, front row - Kael walks between them)
+			for q in b["parts"]:
+				var hp := Node2D.new(); hp.position = h.position + Vector2(0, q[4])
+				var ps := _bsprite(tex)
+				ps.region_enabled = true
+				ps.region_rect = Rect2((float(q[0]) + eaves) * 2.0, (float(q[1]) + float(b["base"])) * 2.0, float(q[2]) * 2.0, float(q[3]) * 2.0)
+				ps.offset = Vector2(float(q[0]) * 2.0, (float(q[1]) - float(q[4])) * 2.0)
+				hp.add_child(ps); depth.add_child(hp)
+				if q == b["parts"][0]:
+					fades.append([ps, fr])
+		else:
+			var s := _bsprite(tex)
+			s.offset = Vector2(-eaves * 2.0, -float(b["base"]) * 2.0)  # the eaves stick out left of the footprint
+			if b.get("flip", false):                           # a mirrored house, for variety
+				s.flip_h = true
+			h.add_child(s)
+			fades.append([s, fr])
+		if b.has("solids"):                                    # measured ground shapes: [x0, y0, x1, y1] from the corner
+			for r in b["solids"]:
+				_wall(h, Rect2(r[0], r[1], float(r[2]) - float(r[0]), float(r[3]) - float(r[1])))
+		else:
+			_wall(h, Rect2(0, -float(b["fd"]), b["fw"], b["fd"]))
+		depth.add_child(h)
+
+func _bsprite(tex: Texture2D) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = tex; s.centered = false; s.scale = Vector2(0.5, 0.5)
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return s
 
 func _strip(tex: Texture2D, from: Vector2, length: float, block: float) -> void:
 	## a horizontal run of a 2x texture tiled across, standing on the line y = from.y
@@ -289,7 +308,9 @@ func _player() -> void:
 	if args.has("nolimits"):
 		cam.limit_left = -100000; cam.limit_top = -100000; cam.limit_right = 100000; cam.limit_bottom = 100000
 	player.add_child(cam)
-	if D.has("kael_plot"):
+	if start_at != Vector2.ZERO:
+		player.position = start_at
+	elif D.has("kael_plot"):
 		var k: Dictionary = D["kael_plot"]
 		player.position = Vector2(k["x"] + k["house_door"][0], k["y"] + k["house_door"][1] + 26)
 	elif D.has("spawn"):
