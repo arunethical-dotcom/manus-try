@@ -287,6 +287,8 @@ def plant():
     trees.sort(key=lambda t: (t['y'], t['x']))
     for i, t in enumerate(trees):
         t['id'] = i
+    old = os.path.join(ROOT, 'data/trees.json')                # the garden's own trees belong to tools/garden_v3.py: keep them
+    trees += [dict(t, id=len(trees) + i) for i, t in enumerate(q for q in json.load(open(old))['trees'] if q.get('zone') == 'garden')] if os.path.exists(old) else []
     out = dict(kinds={k: dict(trunk_r=v['r'], scale=v['scale']) for k, v in KINDS.items()},
                sprites={nm: dict(size=[s['W'], s['H']], base=s['base'], crown=s['crown'], pts=s['pts'], roots=s['roots'],
                                  branches='res://art/game/trees/%s_branches.png' % nm,

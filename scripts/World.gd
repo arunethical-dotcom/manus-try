@@ -108,6 +108,7 @@ func _process(dt: float) -> void:
 	_update_access(foot)
 	_update_keep(foot)
 	_update_keep_fade(foot, dt)
+	_update_spots(foot, dt)
 
 ## Kael in the depth group: a copy of his sprite, sorted by the ground line he stands on (raised on the wall-walk),
 func _update_kael_view(foot: Vector2, ey: float) -> void:
@@ -314,6 +315,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			return
 		if near_holdfast:
 			get_tree().change_scene_to_file("res://scenes/HoldfastGF.tscn")
+			return
+		if near_spot >= 0:
+			_show_spot()
 			return
 		_use_access()
 	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_G:
@@ -715,6 +719,9 @@ func _capture(mm) -> void:
 	for i in int(args.get("frames", "8")):
 		await get_tree().physics_frame
 		await get_tree().process_frame
+	if args.has("use") and near_spot >= 0:         # --use: press E at a garden spot
+		_show_spot()
+		for i in 4: await get_tree().process_frame
 	if args.has("walk"):
 		print("WALKED_TO ", player.position)
 	await RenderingServer.frame_post_draw
@@ -783,12 +790,10 @@ func _test() -> void:
 			var pts: Array = P["points"]
 			places["path end: %s" % P["name"]] = Vector2(pts[-1][0], pts[-1][1])
 			places["path start: %s" % P["name"]] = Vector2(pts[0][0], pts[0][1])
-	places["garden: gate"] = Vector2(7620, 2530)
-	places["garden: fountain front"] = Vector2(7616, 2180)
-	places["garden: pavilion terrace"] = Vector2(7616, 1650)
-	places["garden: red-rose arbor table"] = Vector2(6480, 1800)
-	places["garden: wisteria arbor"] = Vector2(7110, 2440)
-	places["garden: white-rose arbor"] = Vector2(8100, 2440)
+	for g in [["gate", 7617, 2530], ["fountain front", 7617, 2200], ["pavilion terrace", 7617, 1735], ["oak lawn", 7142, 1890], ["west seat", 7064, 2190],
+			["east seat", 7212, 2190], ["rose walk", 7100, 2390], ["Hand's cabinet", 8150, 2436], ["weeping tree", 8150, 1884], ["listening place", 8150, 2276],
+			["Hand's walk", 8452, 1900], ["wicket", 8482, 2330], ["postern", 8424, 1484], ["gardener's door", 6768, 1911], ["orchard", 6600, 1740]]:
+		places["garden: %s" % g[0]] = Vector2(g[1], g[2])
 	for k in places:
 		var d := _near(seen, start, places[k])
 		var ok := d < 40.0
@@ -975,6 +980,7 @@ func _keep_exterior() -> void:
 	if not FileAccess.file_exists("res://data/keep_buildings.json"):
 		return
 	var B: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/keep_buildings.json"))
+	_garden_spots()
 	# ground pieces (floor) first, so a yard floor can never be drawn over a wall or a building listed before it
 	var order: Array = []
 	for id in B:
@@ -1071,6 +1077,48 @@ func _update_keep_fade(foot: Vector2, dt: float) -> void:
 			var a := move_toward(sp0.modulate.a, to, (1000.0 if args.has("capture") else 3.0) * dt)
 			for g in f["group"]:
 				(g[0] as Sprite2D).modulate.a = a
+
+## the Hand's Garden: places Kael can examine (data/garden_spots.json, written by tools/garden_v3.py): E shows the text
+var garden_spots: Array = []
+var near_spot := -1
+var spot_panel: PanelContainer
+var spot_text: Label
+var spot_left := 0.0
+func _garden_spots() -> void:
+	if FileAccess.file_exists("res://data/garden_spots.json"):
+		garden_spots = JSON.parse_string(FileAccess.get_file_as_string("res://data/garden_spots.json"))
+
+func _update_spots(foot: Vector2, dt: float) -> void:
+	near_spot = -1
+	if level == 0:
+		for i in garden_spots.size():
+			var g: Dictionary = garden_spots[i]
+			if foot.distance_to(Vector2(g["pos"][0], g["pos"][1])) < float(g["r"]):
+				near_spot = i
+	if near_spot >= 0 and hint and not hint.visible:
+		hint.visible = true
+		hint.text = garden_spots[near_spot]["hint"]
+	if spot_left > 0.0:
+		spot_left -= dt
+		spot_panel.modulate.a = clampf(spot_left * 2.0, 0.0, 1.0)
+		spot_panel.visible = spot_left > 0.0
+
+func _show_spot() -> void:
+	if spot_panel == null:
+		var cl := CanvasLayer.new(); cl.layer = 20; add_child(cl)
+		spot_panel = PanelContainer.new()
+		var st := StyleBoxFlat.new()
+		st.bg_color = Color(0.08, 0.07, 0.06, 0.88); st.border_color = Color(0.78, 0.62, 0.32); st.set_border_width_all(1)
+		st.set_corner_radius_all(4); st.set_content_margin_all(12)
+		spot_panel.add_theme_stylebox_override("panel", st)
+		spot_text = Label.new(); spot_text.add_theme_font_size_override("font_size", 16)
+		spot_text.add_theme_color_override("font_color", Color(0.95, 0.91, 0.82))
+		spot_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; spot_text.custom_minimum_size = Vector2(430, 0)
+		spot_panel.add_child(spot_text); cl.add_child(spot_panel)
+		spot_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 60)
+		spot_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH; spot_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	spot_text.text = garden_spots[near_spot]["text"]
+	spot_left = 5.0; spot_panel.visible = true; spot_panel.modulate.a = 1.0
 
 var HOLDFAST_DOOR := Vector2(2489, 2443)         # foot of the Holdfast portal steps (data/keep_buildings.json "enter")
 var near_holdfast := false

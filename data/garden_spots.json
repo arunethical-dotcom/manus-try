@@ -1,0 +1,92 @@
+[
+ {
+  "name": "fountain",
+  "pos": [
+   7617,
+   2196
+  ],
+  "r": 34,
+  "hint": "E: stand by the water",
+  "text": "The falling water drowns every word spoken beside it."
+ },
+ {
+  "name": "signal urn",
+  "pos": [
+   7671,
+   2336
+  ],
+  "r": 24,
+  "hint": "E: look at the urn",
+  "text": "The urn stands a little turned on its foot. Someone wants to be met."
+ },
+ {
+  "name": "letter drop",
+  "pos": [
+   7164,
+   1816
+  ],
+  "r": 26,
+  "hint": "E: feel between the roots",
+  "text": "A dry hollow under the root, just wide enough for a folded letter. It is empty."
+ },
+ {
+  "name": "west seat",
+  "pos": [
+   7064,
+   2188
+  ],
+  "r": 26,
+  "hint": "E: sit and listen",
+  "text": "The hedge is thin here. Whoever sits on the other bench can be heard, but not seen."
+ },
+ {
+  "name": "east seat",
+  "pos": [
+   7212,
+   2188
+  ],
+  "r": 26,
+  "hint": "E: sit and listen",
+  "text": "The hedge is thin here. Whoever sits on the other bench can be heard, but not seen."
+ },
+ {
+  "name": "listening place",
+  "pos": [
+   8150,
+   2272
+  ],
+  "r": 26,
+  "hint": "E: hold your breath",
+  "text": "Behind this hedge stands the Hand's table. Every voice there carries."
+ },
+ {
+  "name": "Hand's table",
+  "pos": [
+   8150,
+   2428
+  ],
+  "r": 30,
+  "hint": "E: look at the table",
+  "text": "The Hand's table. Four chairs, no scribe, no record."
+ },
+ {
+  "name": "physic bed",
+  "pos": [
+   6630,
+   1822
+  ],
+  "r": 28,
+  "hint": "E: look at the flowers",
+  "text": "Foxglove. A little steadies the heart. A little more stops it."
+ },
+ {
+  "name": "postern",
+  "pos": [
+   8424,
+   1500
+  ],
+  "r": 24,
+  "hint": "E: look at the postern",
+  "text": "The grass is worn here. Someone comes this way at night."
+ }
+]
