@@ -99,7 +99,8 @@ func setup(world: Node2D) -> void:
 	if W.args.has("season"):
 		season = maxi(0, SEASONS.find(String(W.args["season"])))
 		from = season
-	for T in D["trees"]:
+	var own = W.get("tree_list")              # a city map plants its own (data/<map>.json "trees"), same trees
+	for T in (own if own != null else D["trees"]):
 		var nm: String = T["name"]
 		var S: Dictionary = D["sprites"][nm]
 		var sz := Vector2(S["size"][0], S["size"][1])
@@ -295,7 +296,7 @@ func _process(dt: float) -> void:
 		var cr: Rect2 = T["crect"]
 		var tk: Rect2 = T["trunk"]
 		var body := foot + Vector2(0, -14)
-		var hidden: bool = behind and (cr.grow(6.0).has_point(body) or tk.has_point(body))
+		var hidden: bool = behind and not W.args.has("nofade") and (cr.grow(6.0).has_point(body) or tk.has_point(body))
 		var fd: float = move_toward(float(T["fade"]), 0.0 if hidden else 1.0, dt * 4.0)
 		if fd != float(T["fade"]):
 			T["fade"] = fd

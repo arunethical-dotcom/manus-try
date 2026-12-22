@@ -1,0 +1,168 @@
+{
+ "51_noble_townhouse_S": {
+  "w": 192.0,
+  "h": 334.5,
+  "godot_sprite_offset": [
+   -19,
+   -624
+  ],
+  "effects_to_animate": [
+   {
+    "kind": "smoke",
+    "x": 12,
+    "y": -262,
+    "height": 70
+   },
+   {
+    "kind": "smoke",
+    "x": 158,
+    "y": -262,
+    "height": 70
+   }
+  ],
+  "footprint_depth_approx": 96
+ },
+ "52_noble_mansion_S": {
+  "w": 393.5,
+  "h": 348.5,
+  "godot_sprite_offset": [
+   -34,
+   -635
+  ],
+  "effects_to_animate": [
+   {
+    "kind": "smoke",
+    "x": 120,
+    "y": -260,
+    "height": 70
+   },
+   {
+    "kind": "smoke",
+    "x": 240,
+    "y": -260,
+    "height": 70
+   }
+  ],
+  "footprint_depth_approx": 120
+ },
+ "53_noble_townhouse_E": {
+  "w": 196.5,
+  "h": 398.0,
+  "godot_sprite_offset": [
+   -58,
+   -772
+  ],
+  "effects_to_animate": [],
+  "footprint_depth_approx": 130
+ },
+ "54_noble_stables_S": {
+  "w": 359.0,
+  "h": 257.0,
+  "godot_sprite_offset": [
+   -77,
+   -475
+  ],
+  "effects_to_animate": [],
+  "footprint_depth_approx": 80
+ },
+ "55_guard_lodge_S": {
+  "w": 249.0,
+  "h": 316.5,
+  "godot_sprite_offset": [
+   -82,
+   -585
+  ],
+  "effects_to_animate": [],
+  "footprint_depth_approx": 90
+ },
+ "56_college_great_hall_S": {
+  "w": 276.5,
+  "h": 464.5,
+  "godot_sprite_offset": [
+   -26,
+   -869
+  ],
+  "effects_to_animate": [],
+  "footprint_depth_approx": 140
+ },
+ "57_college_library_S": {
+  "w": 314.0,
+  "h": 277.5,
+  "godot_sprite_offset": [
+   -18,
+   -514
+  ],
+  "effects_to_animate": [],
+  "footprint_depth_approx": 92
+ },
+ "58_scholars_lodging_S": {
+  "w": 313.5,
+  "h": 346.5,
+  "godot_sprite_offset": [
+   -25,
+   -651
+  ],
+  "effects_to_animate": [
+   {
+    "kind": "smoke",
+    "x": 112,
+    "y": -246,
+    "height": 70
+   },
+   {
+    "kind": "smoke",
+    "x": 196,
+    "y": -236,
+    "height": 70
+   }
+  ],
+  "footprint_depth_approx": 84
+ },
+ "59_college_gatehouse_S": {
+  "w": 272.5,
+  "h": 340.0,
+  "godot_sprite_offset": [
+   -65,
+   -633
+  ],
+  "effects_to_animate": [],
+  "footprint_depth_approx": 70
+ },
+ "60_observatory_tower_S": {
+  "w": 161.0,
+  "h": 436.5,
+  "godot_sprite_offset": [
+   -88,
+   -806
+  ],
+  "effects_to_animate": [],
+  "footprint_depth_approx": 100
+ },
+ "prop_tree_round": {
+  "w": 154.0,
+  "h": 177.5,
+  "godot_sprite_offset": [
+   -154,
+   -351
+  ],
+  "effects_to_animate": []
+ },
+ "prop_tree_autumn": {
+  "w": 143.5,
+  "h": 164.5,
+  "godot_sprite_offset": [
+   -143,
+   -325
+  ],
+  "effects_to_animate": []
+ },
+ "prop_cypress": {
+  "w": 28.0,
+  "h": 181.0,
+  "godot_sprite_offset": [
+   -28,
+   -361
+  ],
+  "effects_to_animate": []
+ }
+}

@@ -146,6 +146,7 @@ def main():
     # ---------------------------------------------------------- where things are
     bm = np.zeros((H, W), np.uint8); front = np.zeros((H, W), np.float32); smith = np.zeros((H, W), np.float32)
     for b in D['buildings']:
+        if b.get('prop'): continue                       # trees and the like stand in the grass
         x0, y0, x1, y1 = int(b['x']), int(b['y'] - b['fd']), int(b['x'] + b['fw']), int(b['y'])
         cv2.rectangle(bm, (x0, y0), (x1, y1), 1, -1)
         # the door side: a trodden fan in front of the building
@@ -171,6 +172,7 @@ def main():
             poly = np.concatenate([np.stack([p[:, 0], p[:, 1] - 6], 1), np.stack([p[:, 0], p[:, 2] + 6], 1)[::-1]])
             if s['kind'] == 'ns': poly = poly[:, ::-1]
             cv2.fillPoly(cob, [poly.astype(np.int32)], 1)
+    for q, wd in D.get('cobble_lines', []): cv2.polylines(cob, [np.array(q).round().astype(np.int32)], False, 1, int(wd))
     cob &= road; lane = road & (1 - cob)
     road = np.clip(road + square, 0, 1).astype(np.uint8)          # the dirt and grass keep off the square too
     dR, dB, dV = dist_out(road), dist_out(bm), dist_out(river)
@@ -180,8 +182,12 @@ def main():
     near_b = cv2.GaussianBlur(np.exp(-dB / 60), (0, 0), 30)       # round the buildings, without their rectangles
     trod = np.clip(np.maximum.reduce([np.exp(-dR / 110), near_b * 1.05, front * 1.1, cv2.GaussianBlur(plot.astype(np.float32), (0, 0), 20) * 1.2]), 0, 1)
     patchy = warped(H, W, 260, 12, 220)
-    dirt_f = trod * 0.95 + (patchy - 0.5) * 0.55 + (rag - 0.5) * 0.18
-    dirt = (dirt_f > 0.42) | (plot > 0) | (dR < 26)
+    lawn = np.zeros((H, W), np.uint8)                    # kept lawns (High Terrace, the college court, the park): no dirt but a worn rim
+    for q in D.get('lawns', []): cv2.fillPoly(lawn, [np.array(q).round().astype(np.int32)], 1)
+    ten = float(D.get('tended', 0))                      # a tended quarter: less bare earth everywhere
+    dirt_f = trod * (0.95 - 0.28 * ten) + (patchy - 0.5) * 0.55 + (rag - 0.5) * 0.18
+    if lawn.any(): dirt_f -= cv2.GaussianBlur(lawn.astype(np.float32), (0, 0), 14) * 0.62
+    dirt = (dirt_f > 0.42) | (plot > 0) | ((dR < 26) if not lawn.any() else ((dR < 26 - 22 * lawn) & (dR < 26 - 14 * ten * rag * 2)))
     dirt &= (river == 0)
     bank = (dV < 34) & (river == 0)
     dirt |= bank & (warped(H, W, 70, 13, 60) > 0.35)
@@ -191,10 +197,11 @@ def main():
     wet_near = np.clip(np.exp(-np.abs(dR - 22) / 40) * 0.6 + np.exp(-dV / 60) * 0.9 + front * 0.7, 0, 1) * (road == 0)
     blobs = warped(H, W, 70, 14, 60) * 0.7 + warped(H, W, 24, 15, 18) * 0.3
     mud_f = blobs * (0.35 + 0.65 * wet_near)
-    mud = dirt & (mud_f > 0.47) & (plot == 0) & (bm == 0) & (dV > 8)
+    mud = dirt & (mud_f > 0.47 + 0.12 * ten) & (plot == 0) & (bm == 0) & (dV > 8)
     mud = cv2.morphologyEx(mud.astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))) > 0
     mud = cv2.morphologyEx(mud.astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))) > 0
     mud = cv2.GaussianBlur(mud.astype(np.float32), (0, 0), 2.5) > 0.5          # rounded outlines
+    if ten: mud[:] = False                              # a tended quarter has none
     dM = dist_in(mud)
     puddle = mud & (dM > 7) & (blobs > 0.66) & (warped(H, W, 18, 16, 14) > 0.42)
     puddle = cv2.morphologyEx(puddle.astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))) > 0

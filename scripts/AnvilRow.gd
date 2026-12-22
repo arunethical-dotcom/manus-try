@@ -36,7 +36,29 @@ func _ready() -> void:
 	_walls()
 	_collision()
 	_player()
+	_trees()
 	_grade()
+
+## the castle's wind trees (scripts/Trees.gd) where the map has a "trees" list; F6 steps the season, as at the keep
+var trees: Node2D
+var tree_list = null
+var walls_body: StaticBody2D
+var level := 0
+var wind_strength := 1.0
+var wind_dir_x := 1.0
+func _trees() -> void:
+	if not D.has("trees") or args.has("notrees"):
+		return
+	tree_list = D["trees"]
+	walls_body = StaticBody2D.new(); add_child(walls_body)
+	trees = Node2D.new(); trees.name = "Trees"; trees.y_sort_enabled = true
+	trees.set_script(load("res://scripts/Trees.gd"))
+	depth.add_child(trees)
+	trees.setup(self)
+
+func _unhandled_input(e: InputEvent) -> void:
+	if trees and e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_F6:
+		trees.next_season()
 
 func _inputs() -> void:
 	var map := {
@@ -90,6 +112,10 @@ func _ground() -> void:
 		s.texture = load(DIR + "ground/o_%d_%d.webp" % [int(c[0]), int(c[1])])
 		s.centered = false; s.position = Vector2(c[0], c[1])
 		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		root.add_child(s)
+	for f in D.get("floors", []):                         # painted 2x floors (the terrace's and the college's paving)
+		var s := _bsprite(load(f["image"]))
+		s.position = Vector2(f["pos"][0], f["pos"][1])
 		root.add_child(s)
 
 # ground cache (same as World.gd): the tile ground is drawn into gc_vp round the camera only when the camera nears
@@ -153,6 +179,8 @@ func _wind(dt: float) -> void:
 	var aloft := WIND_PREVAIL + 0.22 * sin(t / 340.0) + 0.10 * sin(t / 97.0 + 1.7)
 	var speed := WIND_ALOFT_MS * PX_PER_M * (1.0 + 0.12 * sin(t / 150.0 + 0.6))
 	var surface := aloft - SURFACE_TURN
+	wind_dir_x = cos(surface)
+	wind_strength = float(args["wind"]) if args.has("wind") else speed * SURFACE_FACTOR / PX_PER_M / 2.9 * (0.8 + 0.45 * sin(t / 53.0 + 1.1) * sin(t / 131.0 + 0.4))
 	grass_drift += Vector2(cos(surface), sin(surface)) * speed * SURFACE_FACTOR * dt
 	for m in sway_mats:
 		m.set_shader_parameter("wind_angle", surface)
