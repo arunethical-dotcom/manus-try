@@ -1,0 +1,542 @@
+{
+ "wall_S": {
+  "offset": [
+   -260,
+   -468
+  ],
+  "size": [
+   520,
+   525
+  ]
+ },
+ "wall_SE": {
+  "offset": [
+   -253,
+   -550
+  ],
+  "size": [
+   506,
+   691
+  ]
+ },
+ "wall_E": {
+  "offset": [
+   -103,
+   -552
+  ],
+  "size": [
+   205,
+   697
+  ]
+ },
+ "wall_NE": {
+  "offset": [
+   -253,
+   -550
+  ],
+  "size": [
+   506,
+   691
+  ]
+ },
+ "wall_N": {
+  "offset": [
+   -260,
+   -468
+  ],
+  "size": [
+   520,
+   525
+  ]
+ },
+ "wall_NW": {
+  "offset": [
+   -253,
+   -550
+  ],
+  "size": [
+   506,
+   691
+  ]
+ },
+ "wall_W": {
+  "offset": [
+   -103,
+   -552
+  ],
+  "size": [
+   206,
+   697
+  ]
+ },
+ "wall_SW": {
+  "offset": [
+   -253,
+   -550
+  ],
+  "size": [
+   506,
+   691
+  ]
+ },
+ "tower_S": {
+  "offset": [
+   -158,
+   -754
+  ],
+  "size": [
+   316,
+   837
+  ]
+ },
+ "tower_SE": {
+  "offset": [
+   -158,
+   -754
+  ],
+  "size": [
+   316,
+   837
+  ]
+ },
+ "tower_E": {
+  "offset": [
+   -158,
+   -754
+  ],
+  "size": [
+   316,
+   837
+  ]
+ },
+ "tower_NE": {
+  "offset": [
+   -158,
+   -754
+  ],
+  "size": [
+   316,
+   837
+  ]
+ },
+ "tower_N": {
+  "offset": [
+   -158,
+   -754
+  ],
+  "size": [
+   316,
+   837
+  ]
+ },
+ "tower_NW": {
+  "offset": [
+   -158,
+   -754
+  ],
+  "size": [
+   316,
+   837
+  ]
+ },
+ "tower_W": {
+  "offset": [
+   -158,
+   -754
+  ],
+  "size": [
+   316,
+   837
+  ]
+ },
+ "tower_SW": {
+  "offset": [
+   -158,
+   -754
+  ],
+  "size": [
+   316,
+   837
+  ]
+ },
+ "tower_low_S": {
+  "offset": [
+   -154,
+   -642
+  ],
+  "size": [
+   308,
+   722
+  ]
+ },
+ "tower_low_SE": {
+  "offset": [
+   -154,
+   -642
+  ],
+  "size": [
+   308,
+   722
+  ]
+ },
+ "tower_low_E": {
+  "offset": [
+   -154,
+   -642
+  ],
+  "size": [
+   308,
+   722
+  ]
+ },
+ "tower_low_NE": {
+  "offset": [
+   -154,
+   -642
+  ],
+  "size": [
+   308,
+   722
+  ]
+ },
+ "tower_low_N": {
+  "offset": [
+   -154,
+   -642
+  ],
+  "size": [
+   308,
+   722
+  ]
+ },
+ "tower_low_NW": {
+  "offset": [
+   -154,
+   -642
+  ],
+  "size": [
+   308,
+   722
+  ]
+ },
+ "tower_low_W": {
+  "offset": [
+   -154,
+   -642
+  ],
+  "size": [
+   308,
+   722
+  ]
+ },
+ "tower_low_SW": {
+  "offset": [
+   -154,
+   -642
+  ],
+  "size": [
+   308,
+   722
+  ]
+ },
+ "tower_river_S": {
+  "offset": [
+   -212,
+   -826
+  ],
+  "size": [
+   424,
+   927
+  ]
+ },
+ "tower_river_SE": {
+  "offset": [
+   -214,
+   -826
+  ],
+  "size": [
+   428,
+   946
+  ]
+ },
+ "tower_river_E": {
+  "offset": [
+   -180,
+   -826
+  ],
+  "size": [
+   360,
+   945
+  ]
+ },
+ "tower_river_NE": {
+  "offset": [
+   -214,
+   -826
+  ],
+  "size": [
+   428,
+   946
+  ]
+ },
+ "tower_river_N": {
+  "offset": [
+   -212,
+   -826
+  ],
+  "size": [
+   424,
+   927
+  ]
+ },
+ "tower_river_NW": {
+  "offset": [
+   -214,
+   -826
+  ],
+  "size": [
+   428,
+   946
+  ]
+ },
+ "tower_river_W": {
+  "offset": [
+   -181,
+   -826
+  ],
+  "size": [
+   361,
+   945
+  ]
+ },
+ "tower_river_SW": {
+  "offset": [
+   -214,
+   -826
+  ],
+  "size": [
+   428,
+   946
+  ]
+ },
+ "gatehouse_S": {
+  "offset": [
+   -450,
+   -858
+  ],
+  "size": [
+   900,
+   943
+  ]
+ },
+ "gatehouse_SE": {
+  "offset": [
+   -366,
+   -970
+  ],
+  "size": [
+   732,
+   1167
+  ]
+ },
+ "gatehouse_E": {
+  "offset": [
+   -162,
+   -1017
+  ],
+  "size": [
+   324,
+   1260
+  ]
+ },
+ "gatehouse_NE": {
+  "offset": [
+   -366,
+   -970
+  ],
+  "size": [
+   732,
+   1167
+  ]
+ },
+ "gatehouse_N": {
+  "offset": [
+   -450,
+   -858
+  ],
+  "size": [
+   900,
+   943
+  ]
+ },
+ "gatehouse_NW": {
+  "offset": [
+   -366,
+   -970
+  ],
+  "size": [
+   732,
+   1167
+  ]
+ },
+ "gatehouse_W": {
+  "offset": [
+   -162,
+   -1017
+  ],
+  "size": [
+   324,
+   1260
+  ]
+ },
+ "gatehouse_SW": {
+  "offset": [
+   -366,
+   -970
+  ],
+  "size": [
+   732,
+   1167
+  ]
+ },
+ "gate_doors_S": {
+  "offset": [
+   -122,
+   -297
+  ],
+  "size": [
+   244,
+   305
+  ]
+ },
+ "gate_doors_SE": {
+  "offset": [
+   -92,
+   -342
+  ],
+  "size": [
+   184,
+   395
+  ]
+ },
+ "gate_doors_E": {
+  "offset": [
+   -11,
+   -358
+  ],
+  "size": [
+   22,
+   427
+  ]
+ },
+ "gate_doors_NE": {
+  "offset": [
+   -92,
+   -342
+  ],
+  "size": [
+   184,
+   395
+  ]
+ },
+ "gate_doors_N": {
+  "offset": [
+   -122,
+   -297
+  ],
+  "size": [
+   244,
+   305
+  ]
+ },
+ "gate_doors_NW": {
+  "offset": [
+   -92,
+   -342
+  ],
+  "size": [
+   184,
+   395
+  ]
+ },
+ "gate_doors_W": {
+  "offset": [
+   -11,
+   -358
+  ],
+  "size": [
+   22,
+   427
+  ]
+ },
+ "gate_doors_SW": {
+  "offset": [
+   -92,
+   -342
+  ],
+  "size": [
+   184,
+   395
+  ]
+ },
+ "portcullis_S": {
+  "offset": [
+   -121,
+   -296
+  ],
+  "size": [
+   242,
+   303
+  ]
+ },
+ "portcullis_SE": {
+  "offset": [
+   -90,
+   -341
+  ],
+  "size": [
+   180,
+   393
+  ]
+ },
+ "portcullis_NE": {
+  "offset": [
+   -90,
+   -341
+  ],
+  "size": [
+   180,
+   393
+  ]
+ },
+ "portcullis_N": {
+  "offset": [
+   -121,
+   -296
+  ],
+  "size": [
+   242,
+   303
+  ]
+ },
+ "portcullis_NW": {
+  "offset": [
+   -90,
+   -341
+  ],
+  "size": [
+   180,
+   393
+  ]
+ },
+ "portcullis_SW": {
+  "offset": [
+   -90,
+   -341
+  ],
+  "size": [
+   180,
+   393
+  ]
+ }
+}

@@ -17,7 +17,7 @@ import json, math, os, random, sys
 import numpy as np, cv2
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import market_layout as ML
+import market_layout as ML, city_wall_fit
 Image.MAX_IMAGE_PIXELS = None
 ROOT = ML.ROOT; SRC = os.path.join(ROOT, 'tools/city_src'); K = 10
 SX, SY = 8192, 8192                                          # where the old city's corner goes (whole 1024 px chunks)
@@ -34,8 +34,8 @@ def warp(x, y):
     """plan px -> this map: the plan opened up round the castle"""
     end = 1700 if y < 640 else 1385
     w = min(1, max(0, (end - x) / (end - 1235)))
-    west = -MN if y <= 590 else (-MN + (MN - MH) * (y - 590) / 50 if y < 640 else (-MH if y <= 1155 else -MH * max(0, 1 - (y - 1155) / 145)))
-    east = -MN * min(1, max(0, (1000 - y) / 400))
+    west = -MN if y <= 590 else (-MN + (MN - MH) * (y - 590) / 50 if y < 640 else -MH)
+    east = -MN * min(1, max(0, (1000 - y) / 300))
     v = min(1, max(0, (1385 - x) / 150))
     return x * K - OX - MW * w, y * K - OY + west * v + east * (1 - v)
 
@@ -47,7 +47,7 @@ Q = 4                                                                           
 # streets that the two maps did not have, traced on the plan: name, width, cobbled, centre line
 NEW = [
  ('High Street', 124, True, [(1200, 1140), (1240, 1155), (1290, 1173), (1340, 1188), (1392, 1199)]),
- ('Tradeway', 170, True, [(822, 1246), (875, 1249), (972, 1266), (1065, 1282), (1185, 1305), (1295, 1322), (1405, 1333.5)]),
+ ('Tradeway', 170, True, [(730, 1215), (775, 1231), (803, 1239), (822, 1242), (875, 1249), (972, 1266), (1065, 1282), (1185, 1305), (1295, 1322), (1405, 1333.5)]),
  ('Close Lane', 84, False, [(960, 1148), (964, 1190), (972, 1266), (968, 1330), (960, 1410), (952, 1490), (943, 1607)]),
  ('Park Row', 84, False, [(1163, 1116), (1169, 1150), (1177, 1230), (1185, 1305), (1186, 1410), (1181, 1500), (1177, 1617)]),
  ('Pond Lane', 84, False, [(1353, 1192), (1371, 1250), (1396, 1326)]),
@@ -58,22 +58,25 @@ NEW = [
  ('Wheat Street', 110, False, [(1082, 1867), (1215, 1872), (1305, 1867), (1388, 1854.5)]),
  ('Gatewell Lane', 78, False, [(1297, 1868), (1304, 1915), (1312, 1962)]),
  ('Castle Lane', 84, False, [(1392, 1032), (1393, 1090), (1387, 1150), (1383, 1198)]),
- ('Ring Lane', 84, False, [(985, 640), (1030, 606), (1100, 580), (1200, 560), (1330, 551), (1480, 546), (1622, 545), (1780, 548), (1900, 560), (2020, 590), (2130, 635), (2220, 672), (2300, 692)]),
- ('Hill Street', 110, True, [(2322, 680), (2300, 694), (2258, 722), (2222, 790), (2200, 880), (2177, 970), (2142, 1040), (2108, 1088), (2061, 1122.5)]),
+ ('Hill Street', 110, True, [(2309, 664), (2292, 694), (2258, 722), (2222, 790), (2200, 880), (2177, 970), (2142, 1040), (2108, 1088), (2061, 1122.5)]),
  ('Hill Street', 84, True, [(2061, 1122.5), (2020, 1143), (1960, 1168), (1884, 1190)]),
- ('Lantern Lane', 84, False, [(2318, 676), (2333, 740), (2347, 810), (2360, 885), (2372, 955), (2363, 1030), (2350, 1110), (2340, 1190), (2329, 1275)]),
+ ('Lantern Lane', 84, False, [(2300, 680), (2324, 716), (2333, 752), (2347, 810), (2360, 885), (2372, 955), (2363, 1030), (2350, 1110), (2340, 1190), (2329, 1275)]),
  ('Cross Lane', 84, False, [(2178, 970), (2265, 963), (2372, 955), (2430, 958), (2478, 967)]),
  ('Weir Lane', 78, False, [(2333, 1270), (2375, 1190), (2404, 1146), (2428, 1125)]),
  ('Weir Lane', 78, False, [(2470, 1122.5), (2545, 1123)]),
- ('Tradeway', 170, True, [(2470, 1263.5), (2520, 1254), (2572, 1248)]),
+ ('Tradeway', 170, True, [(2470, 1263.5), (2520, 1254), (2572, 1246), (2600, 1239), (2638, 1226)]),
  ('Smiths Lane', 96, False, [(2470, 1431.5), (2530, 1433), (2590, 1436)]),
  ('Strand Road', 140, True, [(2470, 1496), (2535, 1473), (2590, 1449)]),
  ('Wall Lane', 96, False, [(2470, 1791), (2495, 1781), (2517, 1772)]),
  ('Fishers Lane', 96, False, [(2470, 1655), (2510, 1649), (2560, 1640)]),
 ]
 NEW_AT = [                                                                        # and round the castle, in this map's own px
- ('North Road', 140, True, [(10640, 680), (10680, 1300), (10728, 1900), (10728, 2420)]),      # to the back gate
+ ('North Road', 140, True, [(10560, 10), (10592, 400), (10592, 800), (10650, 1500), (10728, 2000), (10728, 2420)]),      # to the back gate
  ('Castle Lane', 84, False, [(4780, 4618), (5080, 4660), (5190, 4900), (5215, 5600), (5180, 6400), (5160, 7000), (5290, 7480), (5650, 7840), (6300, 8150), (7000, 8250), (8300, 8262), (10728, 8262), (13000, 8272), (14700, 8300), (15840, 8440)]),
+ ('Ring Lane', 84, False, [(2640, 4040), (3060, 3760), (3560, 3340), (4350, 2640), (5150, 2060), (6050, 1740), (7250, 1540), (8650, 1430), (10630, 1390), (12200, 1410), (13600, 1550), (15000, 1910), (16100, 2380), (16900, 2800), (17380, 2990)]),
+ ('Gate Road', 110, True, [(2560, 4000), (2482, 3830), (2390, 3650), (2240, 3420), (1900, 3080), (1300, 2650), (600, 2280), (10, 2050)]),            # out through the North-West gate
+ ('East Way', 110, True, [(17360, 2800), (17483, 2589), (17640, 2330), (17980, 1950), (18700, 1450), (19700, 1000), (20780, 620)]),      # out through the North-East gate
+ ('South Road', 150, True, [(9934, 17900), (9920, 18150), (9900, 18435)]),
  ('Kingsway', 200, True, [(10728, 8160), (10690, 8280), (10622, 8420)]),
 ]
 SQUARES = [(895, 1285, 960, 1350), (2470, 1273, 2545, 1337)]                      # the plan's two light squares outside the old map
@@ -152,11 +155,17 @@ def main():
     hull, river, wood = city_wall()
     gw, gh = W // Q + 1, H // Q + 1
     gridof = lambda m: cv2.warpAffine(m, np.array([[K / Q, 0, -OX / Q], [0, K / Q, -OY / Q]], float), (gw, gh), flags=cv2.INTER_NEAREST)       # a plan mask on the occupancy grid
-    wallp = np.array([warp(*q) for q in np.array(hull, float)[np.arange(0, len(hull), 1)]])
-    dense = lambda P_: np.array([warp(*(a + (b - a) * t)) for a, b in zip(P_, np.roll(P_, -1, 0)) for t in np.linspace(0, 1, 12, endpoint=False)])
-    wallp = dense(np.array(hull, float)); town = np.zeros((gh, gw), np.uint8); cv2.fillPoly(town, [(wallp / Q).round().astype(np.int32)], 1)
+    WALL, _, line = city_wall_fit.fit(); wallp = np.array(line, float)                 # the user's measured wall, as it stands in the game
+    town = np.zeros((gh, gw), np.uint8); cv2.fillPoly(town, [(wallp / Q).round().astype(np.int32)], 1)
     grow = lambda m, px: cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * px // Q + 1,) * 2)); shrink = lambda m, px: 1 - grow(1 - m, px)
-    inside = shrink(town, 100); townw = grow(town, 130); river = gridof(river); woodg = gridof(wood)
+    wallg = np.zeros((gh, gw), np.uint8); hidden = wallg.copy()                     # its ground, and what it hides to the eye behind it
+    for s_ in WALL['solids']:
+        p_ = np.array(s_['poly'], float) + CASTLE if 'poly' in s_ else np.array([[s_['circle'][0] + CASTLE[0] + s_['r'] * dx, s_['circle'][1] + CASTLE[1] + s_['r'] * dy] for dx, dy in ((-1, -.55), (1, -.55), (1, .55), (-1, .55))])
+        cv2.fillPoly(wallg, [(p_ / Q).round().astype(np.int32)], 1)
+        for up_ in range(0, 260, 20): cv2.fillPoly(hidden, [((p_ - [0, up_]) / Q).round().astype(np.int32)], 1)
+    for t in WALL['towers']:
+        if t['sprite'] == 'gate_great': x_, y_ = np.array(t['pos']) + CASTLE; cv2.rectangle(wallg, (int(x_) // Q, int(y_ - 60) // Q), (int(x_ + 440) // Q, int(y_ + 10) // Q), 1, -1)
+    inside = shrink(town, 90); inside[grow(hidden, 40) > 0] = 0; townw = grow(town, 420); river = gridof(river); woodg = gridof(wood)
 
     # ---------------------------------------------------------------- streets
     road = np.zeros((H, W), np.uint8); old = np.zeros((H, W), np.uint8)
@@ -177,7 +186,14 @@ def main():
     wide = cv2.integral(newroad)
     hit = lambda R: (lambda a, b, c, d: wide[d, c] - wide[b, c] - wide[d, a] + wide[b, a])(max(0, int(R[0]) - 4), max(0, int(R[1]) - 4), min(W, int(R[2]) + 4), min(H, int(R[3]) + 4))
     insq = lambda R: any(R[0] < q[2] and R[2] > q[0] and R[1] < q[3] and R[3] > q[1] for q in squares[-2:])
-    gone = [b for b in B0 + BH if hit(solid(b)) > 60 or insq(solid(b))]                       # a few plain houses stood where the plan has these streets
+    def onwall(R, m, g=0): return m[max(0, int(R[1] - g)) // Q:int(R[3] + g) // Q + 1, max(0, int(R[0] - g)) // Q:int(R[2] + g) // Q + 1]
+    unseen = lambda b: hidden[int(b['y'] - 60) // Q, int(b['x']) // Q:int(b['x'] + b['fw']) // Q].mean() > .6      # its front wholly behind the wall
+    # the inn, bakery and cooper inside the South gate stood where the measured wall runs: one row further in, plain houses make way
+    up3 = [b for b in B0 if b['sprite'][:2] in ('31', '37', '38')]
+    for b in up3: b['y'] -= 330; b['fade'][1] -= 330; b['fade'][3] -= 330
+    lap = lambda p_, q_: p_[0] - 8 < q_[2] and p_[2] + 8 > q_[0] and p_[1] - 8 < q_[3] and p_[3] + 8 > q_[1]
+    B0 = [b for b in B0 if b in up3 or not any(lap(solid(b), solid(u)) for u in up3)]
+    gone = [b for b in B0 + BH if hit(solid(b)) > 60 or insq(solid(b)) or onwall(solid(b), wallg, 8).any() or unseen(b)]                       # a few plain houses stood where the plan has these streets
     kept = [b for b in B0 + BH if b not in gone]
     B = list(kept); del wide
     mv = lambda l, dx, dy: [[w[0] + dx, w[1] + dy] + list(w[2:]) for w in l]
@@ -194,6 +210,7 @@ def main():
     core_in = np.zeros_like(taken); cv2.rectangle(core_in, (SX // Q, SY // Q), ((SX + CW) // Q, (SY + CH_) // Q), 1, -1)
     ring = np.array(RING, float) + CASTLE; keepg = np.zeros_like(taken); cv2.fillPoly(keepg, [(ring / Q).round().astype(np.int32)], 1); keepg = grow(keepg, 150); taken |= keepg
     take(CASTLE[0] + 60, CASTLE[1] + 5200, CASTLE[0] + 11000, CASTLE[1] + 6690); take(CASTLE[0] + 60, CASTLE[1] + 1700, CASTLE[0] + 400, CASTLE[1] + 5600)     # open ground below the walls
+    for G_ in WALL['gates']: x_, y_ = np.array(G_['pos']) + CASTLE; take(x_ - 340, y_ - 260, x_ + 340, y_ + 460)          # room inside the gates: no roof in front of a gatehouse
     KT = json.load(open(os.path.join(ROOT, 'data/trees.json')))['trees']                                             # and its trees outside the wall
     for t in KT: take(t['x'] + CASTLE[0] - 110, t['y'] + CASTLE[1] - 290, t['x'] + CASTLE[0] + 110, t['y'] + CASTLE[1] + 24)
     px, py, prx, pry = POND; pc = L((px, py))[0]
@@ -293,7 +310,7 @@ def main():
     trees = ktrees + [dict(t, x=round(t['x'] + HX, 1), y=round(t['y'] + HY, 1)) for t in ht['trees']]; own = len(trees) - len(KT)
     busy = taken.copy(); busy[(inside == 0)] = 0; busy |= roadg
     for b in B: R = solid(b); cv2.rectangle(busy, (int(R[0]) // Q, int(R[1]) // Q), (int(R[2]) // Q, int(R[3]) // Q), 1, -1)
-    openg = roadg.copy()                                                          # no crown over a street or a square
+    openg = roadg.copy(); busy |= grow(wallg, 60)                                                          # no crown over a street or a square
     for q in squares: cv2.rectangle(openg, (int(q[0]) // Q, int(q[1]) // Q), (int(q[2]) // Q, int(q[3]) // Q), 1, -1)
     F = fronts[:nf]
     def tree(x, y, k, need, force=False):
@@ -350,7 +367,8 @@ def main():
     ch = cv2.dilate(ch, np.ones((211, 211), np.uint8)); ch[(cv2.resize(core_in, (gw, gh)) == 0)] = 1; c = 1024 // Q
     dirty = [[x * 1024, y * 1024] for y in range((H + 1023) // 1024) for x in range((W + 1023) // 1024) if ch[y * c:(y + 1) * c, x * c:(x + 1) * c].any()]
     json.dump(dirty, open('/tmp/city_dirty.json', 'w'))
-    print('map', W, H, 'at', OX, OY, '| old', len(B0), 'terrace', len(BH), 'gone', len(gone), [b['sprite'][:-4] for b in gone if b['sprite'][:2] > '28' or b['type'].startswith('kael')], '| along streets', along, 'behind', len(added) - along)
+    print('taken off for the wall:', [(b['sprite'][:-4], round(b['x']), round(b['y'])) for b in gone if onwall(solid(b), wallg, 8).any() or unseen(b)])
+    print('map', W, H, 'at', OX, OY, '| old', len(B0), 'terrace', len(BH), 'gone', 981 - len(kept), [b['sprite'][:-4] for b in gone if b['sprite'][:2] > '28' or b['type'].startswith('kael')], '| along streets', along, 'behind', len(added) - along)
     print('trees', own, 'park', n, 'gardens', g, 'woods', o, '| chunks to paint', len(dirty), 'of', ((H + 1023) // 1024) * ((W + 1023) // 1024))
     if len(sys.argv) > 1: preview(data, road, sys.argv[1])
 
@@ -367,6 +385,8 @@ def preview(D, road, path, s=8):
         if k not in C:
             a = np.asarray(Image.open(os.path.join(ROOT, f.replace('res://', ''))).convert('RGBa').resize((max(1, w), max(1, h)), Image.BOX)); C[k] = a[:, ::-1] if fl else a
         return C[k]
+    for p in json.load(open(os.path.join(ROOT, 'city_wall/city_wall.json')))['pieces']:
+        for q in p['polys']: cv2.fillPoly(im, [((np.array(q['pts']) + p['pos'] + CASTLE) / s).round().astype(np.int32)], dict(wall_outer=(224, 176, 96), wall_inner=(214, 166, 88), wall_walk=(120, 120, 124), wall_rear_crenels=(240, 200, 120))[q['tex']])
     L_ = [(b['y'], b['art'] + b['sprite'], b['x'] - b['eaves'], b['y'] - b['base'], b['sw'], b['sh'], b.get('flip', False)) for b in D['buildings']]
     for t in D['trees']:
         S = T[t['name']]; k = t['scale'] * .5; w, h = S['size']

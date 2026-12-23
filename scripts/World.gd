@@ -71,6 +71,15 @@ func _ready() -> void:
 		city.world = self
 		city.data_path = "res://data/city.json"
 		add_child(city)
+	# the city wall (node CityWall in the scene, city_wall/city_wall.gd at 0, 0): built by its own script, sorted here
+	# with everything else that stands on the ground. Without the city there is no wall either.
+	var cw := get_node_or_null("CityWall") as Node2D
+	if cw:
+		remove_child(cw)
+		if with_city:
+			depth.add_child(cw)
+		else:
+			cw.queue_free()
 	_wall_pieces()
 	_keep_exterior()
 	_base_grass()
@@ -707,7 +716,8 @@ func _player() -> void:
 	sp.self_modulate.a = 0.0                     # drawn by kael_view in the depth group instead
 	kael_view = Sprite2D.new(); kael_view.name = "KaelView"; kael_view.centered = false
 	depth.add_child(kael_view)
-	player.collision_layer = 0
+	player.add_to_group("player")
+	player.collision_layer = 1 if with_city else 0     # layer 1: the city wall's fade areas look for him there
 	player.collision_mask = 1
 	add_child(player)
 	if city:

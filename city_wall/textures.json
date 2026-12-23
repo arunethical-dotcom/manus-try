@@ -1,0 +1,100 @@
+{
+ "textures": {
+  "wall_outer": {
+   "px": [
+    512,
+    464
+   ],
+   "world": [
+    256,
+    232
+   ]
+  },
+  "wall_inner": {
+   "px": [
+    512,
+    464
+   ],
+   "world": [
+    256,
+    232
+   ]
+  },
+  "wall_rear_crenels": {
+   "px": [
+    512,
+    108
+   ],
+   "world": [
+    256,
+    54
+   ]
+  },
+  "wall_walk": {
+   "px": [
+    512,
+    512
+   ],
+   "world": [
+    256,
+    256
+   ]
+  }
+ },
+ "sprites": {
+  "wall_merlon": {
+   "offset": [
+    -19,
+    -51
+   ]
+  },
+  "chain_float": {
+   "offset": [
+    -31,
+    -18
+   ]
+  },
+  "tower_round": {
+   "offset": [
+    -154,
+    -783
+   ]
+  },
+  "tower_open": {
+   "offset": [
+    -150,
+    -670
+   ]
+  },
+  "tower_river": {
+   "offset": [
+    -210,
+    -874
+   ]
+  },
+  "gate_great": {
+   "offset": [
+    -6,
+    -888
+   ]
+  },
+  "prop_gate_door_left": {
+   "offset": [
+    323,
+    -285
+   ]
+  },
+  "prop_gate_door_right": {
+   "offset": [
+    439,
+    -285
+   ]
+  },
+  "prop_portcullis": {
+   "offset": [
+    323,
+    -285
+   ]
+  }
+ }
+}
