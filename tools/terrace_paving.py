@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The paved walks of the High Terrace estate and the college court at 2 px per world px: the castle garden's paving
 stone, a border course along the edge, grass creeping over it. Called by tools/terrace_layout.py.
-Writes art/game/high_terrace/paving_<n>.png, returns the 'floors' list for data/high_terrace.json."""
+Writes art/game/high_terrace/paving_<n>.png, returns the 'floors' list for tools/city_src/high_terrace.json."""
 import os
 import numpy as np, cv2
 from PIL import Image

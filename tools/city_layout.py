@@ -15,9 +15,10 @@ The map covers city-plan px x 1380-2480, y 1015-2040 (1 plan px = 10 world px), 
      inside the city wall (read off the plan). No river: the user asked for the water to go; where it ran is left
      as an open green strip.
 
-Writes data/city.json and /tmp/city_masks.npz (road, square) for tools/city_ground.py.
+Writes tools/city_src/core.json and core_road.png for tools/city_join.py, which puts it on the whole city's map
+(data/city.json), and /tmp/city_masks.npz for tools/warrens_layout.py.
 
-    python3 tools/city_layout.py && python3 tools/city_ground.py
+    python3 tools/city_layout.py && python3 tools/warrens_layout.py && python3 tools/city_join.py
 """
 import json, os, random, sys
 import numpy as np, cv2
@@ -251,9 +252,9 @@ def main():
                 districts={k: list(BOX[k]) for k in DISTRICTS}, city_wall=wall_poly.tolist(),
                 spawn=[float(D['market']['spawn'][0] + OFF['market'][0]), float(D['market']['spawn'][1] + OFF['market'][1])],
                 buildings=sorted(B, key=lambda b: b['y']))
-    os.makedirs(os.path.join(ROOT, 'art/game/city/ground'), exist_ok=True)
-    json.dump(data, open(os.path.join(ROOT, 'data/city.json'), 'w'), indent=1, default=float)
+    json.dump(data, open(os.path.join(ROOT, 'tools/city_src/core.json'), 'w'), indent=1, default=float)
     np.savez_compressed('/tmp/city_masks.npz', road=road_w, square=sq, inside=inside)
+    Image.fromarray(((road_w > 0) * 255).astype(np.uint8)).convert('1').save(os.path.join(ROOT, 'tools/city_src/core_road.png'))
     print('city', W, H, 'buildings', len(B), 'kept from districts', kept, 'added between', len(added))
     print('streets', sorted({s['name'] for s in S}))
 

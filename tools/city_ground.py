@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""The city's ground (data/city.json from tools/city_layout.py): the same look as tools/anvil_row_ground.py - the keep's
+"""The city's ground (data/city.json from tools/city_join.py): the same look as tools/anvil_row_ground.py - the keep's
 green field underneath, the painted dirt / mud / cobbles / flagstones on top - but painted in windows, so a map of
-11000 x 10250 px fits in memory. Every random field is a function of the world position (hashed value noise, per-pixel
+18744 x 16394 px fits in memory. Every random field is a function of the world position (hashed value noise, per-pixel
 hashes), so neighbouring windows agree and no seam shows; each window is painted with a 384 px margin and only its
 core is kept.
 
     python3 tools/city_ground.py maps            # the green field's colour / control maps (small, whole map)
-    python3 tools/city_ground.py tiles 0 2       # windows 0, 2, 4, ... (run 'tiles 1 2' alongside on a 2nd core)
+    python3 tools/city_ground.py tiles 0 2       # windows 0, 2, 4, ... (run 'tiles 1 2' alongside on a 2nd core);
+                                                 # only those with a chunk listed in /tmp/city_dirty.json, if it is there
     python3 tools/city_ground.py tiles 0 1 x0,y0,x1,y1     # only the windows that touch this rectangle
     python3 tools/city_ground.py finish          # list the chunks in data/city.json, write a preview
 """
@@ -83,12 +84,14 @@ def rand(y0, x0, h, w, seed):
 def paint(D, M, y0, x0, h, w):
     """paint the window (y0, x0, h, w) of the overlay; returns RGB uint8, alpha uint8"""
     H, W = h, w
+    ny, nx = y0 - NO[1], x0 - NO[0]                         # the random fields' own origin: where the old city's corner is
     road = M['road'][max(0, y0):y0 + h, max(0, x0):x0 + w]
     road = np.pad(road, ((max(0, -y0), h - road.shape[0] - max(0, -y0)), (max(0, -x0), w - road.shape[1] - max(0, -x0))))
     road = road.astype(np.uint8)
     T = lambda pts: (np.array(pts, float) - [x0, y0]).round().astype(np.int32)
     bm = np.zeros((H, W), np.uint8); front = np.zeros((H, W), np.float32); smith = np.zeros((H, W), np.float32)
     for b in D['buildings']:
+        if b.get('prop'): continue                            # trees and the like stand in the grass
         bx0, by0, bx1, by1 = b['x'], b['y'] - b['fd'], b['x'] + b['fw'], b['y']
         if bx1 < x0 - 200 or bx0 > x0 + w + 200 or by1 < y0 - 200 or by0 > y0 + h + 200: continue
         X0, Y0 = int(bx0 - x0), int(by0 - y0); X1, Y1 = int(bx1 - x0), int(by1 - y0)
@@ -115,12 +118,13 @@ def paint(D, M, y0, x0, h, w):
             poly = np.concatenate([np.stack([p[:, 0], p[:, 1] - 6], 1), np.stack([p[:, 0], p[:, 2] + 6], 1)[::-1]])
             if s['kind'] == 'ns': poly = poly[:, ::-1]
             cv2.fillPoly(cob, [T(poly)], 1)
+    for q, wd in D.get('cobble_lines', []): cv2.polylines(cob, [T(q)], False, 1, int(wd))
     cob &= road; lane = road & (1 - cob)
     road = np.clip(road + square, 0, 1).astype(np.uint8)
     dR, dB = dist_out(road), dist_out(bm)
-    N = lambda scale, oct, seed: noise(y0, x0, h, w, scale, oct, seed)
-    WP = lambda scale, seed, amp: warped(y0, x0, h, w, scale, seed, amp)
-    R = lambda seed: rand(y0, x0, h, w, seed)
+    N = lambda scale, oct, seed: noise(ny, nx, h, w, scale, oct, seed)
+    WP = lambda scale, seed, amp: warped(ny, nx, h, w, scale, seed, amp)
+    R = lambda seed: rand(ny, nx, h, w, seed)
 
     # 1. dirt, mud
     rag = N(6, 2, 11)
@@ -131,12 +135,19 @@ def paint(D, M, y0, x0, h, w):
     for q in D.get('yards', []): cv2.fillPoly(yard, [T(q)], 1)
     if yard.any():
         yard = cv2.GaussianBlur(yard.astype(np.float32), (0, 0), 26); trod = np.maximum(trod, yard * 0.74)
-    dirt_f = trod * 0.95 + (WP(260, 12, 220) - 0.5) * 0.55 + (rag - 0.5) * 0.18
-    dirt = (dirt_f > 0.42) | (plot > 0) | (dR < 26)
+    ten = np.zeros((H, W), np.float32)                     # tended quarters (High Terrace, the noble north): less bare earth, no mud
+    for ax0, ay0, ax1, ay1, tv in D.get('tended_areas', []):
+        ex = np.maximum(0, np.maximum(ax0 - np.arange(x0, x0 + w), np.arange(x0, x0 + w) - ax1)); ey = np.maximum(0, np.maximum(ay0 - np.arange(y0, y0 + h), np.arange(y0, y0 + h) - ay1))
+        ten = np.maximum(ten, tv * np.clip(1 - np.hypot(ex[None, :], ey[:, None]) / 320, 0, 1).astype(np.float32))
+    lawn = np.zeros((H, W), np.uint8)
+    for q in D.get('lawns', []): cv2.fillPoly(lawn, [T(q)], 1)
+    dirt_f = trod * (0.95 - 0.28 * ten) + (WP(260, 12, 220) - 0.5) * 0.55 + (rag - 0.5) * 0.18
+    if lawn.any(): dirt_f -= cv2.GaussianBlur(lawn.astype(np.float32), (0, 0), 14) * 0.62
+    dirt = (dirt_f > 0.42) | (plot > 0) | ((dR < 26 - 22 * lawn) & (dR < 26 - 28 * ten * rag))
     dirt = cv2.morphologyEx(dirt.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
     wet_near = np.clip(np.exp(-np.abs(dR - 22) / 40) * 0.6 + front * 0.7, 0, 1) * (road == 0)
     blobs = WP(70, 14, 60) * 0.7 + WP(24, 15, 18) * 0.3
-    mud = dirt & (blobs * (0.35 + 0.65 * wet_near) > 0.47) & (plot == 0) & (bm == 0)
+    mud = dirt & (blobs * (0.35 + 0.65 * wet_near) > 0.47 + 0.4 * ten) & (plot == 0) & (bm == 0)
     mud = cv2.morphologyEx(mud.astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))) > 0
     mud = cv2.morphologyEx(mud.astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))) > 0
     mud = cv2.GaussianBlur(mud.astype(np.float32), (0, 0), 2.5) > 0.5
@@ -146,7 +157,7 @@ def paint(D, M, y0, x0, h, w):
 
     # 2. dirt colours on the user's earth / dust tiles
     sel = WP(600, 18, 500)
-    tat = lambda t, ys, xs: t[(ys + y0) % t.shape[0], (xs + x0) % t.shape[1]]
+    tat = lambda t, ys, xs: t[(ys + ny) % t.shape[0], (xs + nx) % t.shape[1]]
 
     def earth_at(ys, xs):
         sv = sel[ys, xs]; e = np.zeros((len(ys), 3), np.float32)
@@ -196,7 +207,7 @@ def paint(D, M, y0, x0, h, w):
     stamp(g, dry, ys, xs, [(0, 0, 1), (0, 1, 1), (1, 0, 0), (1, 1, 0), (1, 2, 0)], np.array([hexc('#6A5640'), hexc('#9C845E')]))
     ys, xs = pick(np.where(dry, soot * 0.03, 0), 10); stamp(g, dry, ys, xs, [(0, 0, 0)], np.array([hexc('#2A2624')]))
     for y, x in zip(*np.nonzero((R(11) < 0.00012) & dust)):                       # hairline cracks
-        rr = np.random.default_rng(int(y + y0) * 100003 + int(x + x0)); a = rr.uniform(0, np.pi)
+        rr = np.random.default_rng(abs(int(y + ny) * 100003 + int(x + nx))); a = rr.uniform(0, np.pi)
         for _ in range(int(rr.integers(5, 16))):
             a += rr.uniform(-0.6, 0.6); x += int(round(np.cos(a))); y += int(round(np.sin(a)))
             if 0 <= y < H and 0 <= x < W and dust[y, x]: g[y, x] *= 0.68
@@ -240,7 +251,8 @@ def windows(W, H):
 
 def main():
     mode = sys.argv[1]
-    D = json.load(open(os.path.join(ROOT, 'data/city.json'))); W, H = D['size']
+    global NO
+    D = json.load(open(os.path.join(ROOT, 'data/city.json'))); W, H = D['size']; NO = D.get('noise_origin', [0, 0])
     os.makedirs(OUTD, exist_ok=True)
     if mode == 'maps':                                   # the green field (as anvil_row_ground section 7)
         qw, qh = (W + Q - 1) // Q, (H + Q - 1) // Q
@@ -261,9 +273,10 @@ def main():
     elif mode == 'tiles':
         k, n = int(sys.argv[2]), int(sys.argv[3])
         only = list(map(int, sys.argv[4].split(','))) if len(sys.argv) > 4 else None
-        M = np.load('/tmp/city_masks.npz')
-        M = {'road': M['road']}
+        M = {'road': np.load('/tmp/city_road.npy', mmap_mode='r')}
+        dirty = {tuple(c) for c in json.load(open('/tmp/city_dirty.json'))} if os.path.exists('/tmp/city_dirty.json') else None
         wins = [w for w in windows(W, H) if only is None or (w[1] < only[2] and w[1] + CORE > only[0] and w[0] < only[3] and w[0] + CORE > only[1])]
+        if dirty is not None and not only: wins = [w for w in wins if any((w[1] + a, w[0] + b) in dirty for a in (0, CH) for b in (0, CH))]
         for i, (ty, tx) in enumerate(wins):
             if i % n != k: continue
             g, a = paint(D, M, ty - MARGIN, tx - MARGIN, CORE + 2 * MARGIN, CORE + 2 * MARGIN)
@@ -277,7 +290,7 @@ def main():
                     if aa.max() == 0:
                         if os.path.exists(f): os.remove(f)
                         continue
-                    Image.fromarray(np.dstack([g[cy:cy + CH, cx:cx + CH][:H - Y, :W - X], aa]), 'RGBA').save(f, quality=94, method=4)
+                    Image.fromarray(np.dstack([g[cy:cy + CH, cx:cx + CH][:H - Y, :W - X], aa]), 'RGBA').save(f, quality=94, method=3)
             print('window', i, ty, tx, flush=True)
     elif mode == 'finish':
         chunks = sorted([list(map(int, f[2:-5].split('_'))) for f in os.listdir(OUTD) if f.startswith('o_') and f.endswith('.webp')], key=lambda c: (c[1], c[0]))
@@ -295,6 +308,7 @@ def main():
         print('chunks', len(chunks))
 
 
+NO = [0, 0]
 T_EARTH = [AG.user_tile(n) for n in ('A12-worn-earth-1', 'A13-worn-earth-2', 'A14-worn-earth-3')]
 T_DUST = [AG.user_tile(n) for n in ('A15-path-dust-1', 'A16-path-dust-2')]
 CT = AG.stones(512, 10, 7, 0.25, 3, [[150, 140, 124], [138, 130, 118], [160, 150, 132], [128, 122, 112], [146, 132, 112]], [84, 76, 66])

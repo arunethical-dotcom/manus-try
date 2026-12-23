@@ -12,7 +12,7 @@ Places (the user's map with two red boxes, matched to the plan):
 Every batch 6 sprite carries ground shapes measured on the picture ('solids'); the pack's ground line sits 2-9 px above
 the foot of the walls, corrected here ('s'). Trees are the castle's own wind trees (scripts/Trees.gd), cypresses the pack's.
 
-    python3 tools/terrace_layout.py && python3 tools/anvil_row_ground.py high_terrace
+    python3 tools/terrace_layout.py && python3 tools/city_join.py      # and then tools/city_ground.py
 """
 import json, math, os, random, sys
 import numpy as np, cv2
@@ -44,7 +44,7 @@ O['bench'] = dict(w=40.0, h=22.0, godot_sprite_offset=[-40.0, -44.0], effects_to
 T['bench'] = dict(f='bench', s=0, wall=(-18.0, 18.0), solids=[(-18.0, -8, 18.0, 0)])
 # houses of the earlier batches, with the numbers they have in the stitched city
 OLD = {}
-for b in json.load(open(os.path.join(ROOT, 'data/city.json')))['buildings']:
+for b in json.load(open(os.path.join(ROOT, 'tools/city_src/core.json')))['buildings']:
     if 'solids' not in b: OLD.setdefault(b['sprite'][:-4], b)
 # how often each kind of house may come, against the others
 NOBLE_S = {'townhouse': 6, '08_house_large_S': 5, '13_town_house_S': 3, '17_town_house_narrow_S': 2, '23_priests_house_S': 1.2}
@@ -235,9 +235,8 @@ def main():
                 squares=[], floors=terrace_paving.main(squares), lawns=[[[round(x, 1), round(y, 1)] for x, y in q] for q in lawns], tended=.55, cobbled=[], river=[], walls=walls, walls_v=walls_v, city_wall=wall.tolist(),
                 spawn=[MX, FR + 60], buildings=sorted(B, key=lambda q: q['y']), trees=trees,
                 districts=dict(high_terrace=[2620, 250, 4200, 1190], scholars_close=[1760, 4100, 2950, 5300]))
-    os.makedirs(os.path.join(ROOT, 'art/game/high_terrace/ground'), exist_ok=True)
-    json.dump(data, open(os.path.join(ROOT, 'data/high_terrace.json'), 'w'), indent=1, default=float)
-    np.savez_compressed('/tmp/high_terrace_masks.npz', road=road, river=np.zeros_like(road))
+    json.dump(data, open(os.path.join(ROOT, 'tools/city_src/high_terrace.json'), 'w'), indent=1, default=float)
+    Image.fromarray(((road > 0) * 255).astype(np.uint8)).convert('1').save(os.path.join(ROOT, 'tools/city_src/high_terrace_road.png'))
     from collections import Counter
     print(W, H, 'buildings', len(B), 'trees', len(trees), Counter(q['type'] for q in B).most_common())
     for n, q in enumerate(B):                                                     # overlaps, for the eye

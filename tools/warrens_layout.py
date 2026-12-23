@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Batch 5: the Warrens and Tanners' Reach, put straight into the stitched city (data/city.json from tools/city_layout.py).
+"""Batch 5: the Warrens and Tanners' Reach, put straight into the stitched city (tools/city_src/core.json from tools/city_layout.py).
 
 The city plan does not name them; they sit where it draws them (city-local world px):
   - the Warrens: the packed block of huts without streets between the south bank street and the southern street, east of
@@ -62,7 +62,7 @@ def extent(b):
 
 
 def main():
-    D = json.load(open(os.path.join(ROOT, 'data/city.json'))); W, H = D['size']
+    D = json.load(open(os.path.join(ROOT, 'tools/city_src/core.json'))); W, H = D['size']
     M = dict(np.load('/tmp/city_masks.npz')); road = M['road']
     if any(b['art'] == ART for b in D['buildings']): sys.exit('already in; run tools/city_layout.py first')
     B, walls, walls_v = D['buildings'], [], []
@@ -192,8 +192,9 @@ def main():
     D['buildings'] = sorted(B + N + Y, key=lambda b: b['y'])
     D['walls'] += walls; D['walls_v'] += walls_v; D['yards'] = yards
     D['districts'].update(warrens=[X0, 6850, X1, 8600], tanners_reach=[A, 5890, Z, 6700])
-    json.dump(D, open(os.path.join(ROOT, 'data/city.json'), 'w'), indent=1, default=float)
+    json.dump(D, open(os.path.join(ROOT, 'tools/city_src/core.json'), 'w'), indent=1, default=float)
     np.savez_compressed('/tmp/city_masks.npz', **M)
+    Image.fromarray(((M['road'] > 0) * 255).astype(np.uint8)).convert('1').save(os.path.join(ROOT, 'tools/city_src/core_road.png'))
     from collections import Counter
     print('Warrens: out', out_w, 'in', Counter(b['type'] for b in N)); print("Tanners' Reach: out", out_t, 'in', Counter(b['type'] for b in Y))
 

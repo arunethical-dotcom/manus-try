@@ -1,5 +1,5 @@
 extends Node2D
-## City test maps: Anvil Row (scenes/AnvilRow.tscn) and the Market (scenes/Market.tscn), from the city plan, on their own until the city map
+## The city (scenes/City.tscn, data/city.json from tools/city_join.py) and its district test maps (scenes/AnvilRow.tscn, Market.tscn ...), on their own until the city map
 ## is joined to the castle. Built from data/anvil_row.json (tools/anvil_row_layout.py, tools/anvil_row_ground.py):
 ## the ground (the keep's green field shader + a painted dirt / mud / street overlay), the buildings (2x painted sprites, linear filtering), Kael's plot with its wall and fences, river and
 ## edge collision, and Kael. Buildings, plot props and Kael are children of one y-sorted node, each at its ground line.
@@ -17,6 +17,9 @@ var D: Dictionary
 var depth: Node2D
 var player: CharacterBody2D
 var fades: Array = []                 # [sprite, Rect2]
+var fade_cells := {}                  # map square -> the entries of fades that touch it
+var fading: Array = []                # the ones see-through now, or coming back
+const FADE_CELL := 512.0
 var args := {}
 var frame := 0
 
@@ -107,16 +110,59 @@ func _ground() -> void:
 	wm.set_shader_parameter("world_size", ws)
 	gc_sprite.material = wm; gc_sprite.visible = false; root.add_child(gc_sprite)
 	sway_mats.append(wm); gc_world = ws
+	chunk_root = Node2D.new(); chunk_root.name = "Chunks"; root.add_child(chunk_root)
+	chunk_size = float(G.get("chunk", 1024))
 	for c in G["overlay"]:
-		var s := Sprite2D.new()
-		s.texture = load(DIR + "ground/o_%d_%d.webp" % [int(c[0]), int(c[1])])
-		s.centered = false; s.position = Vector2(c[0], c[1])
-		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		root.add_child(s)
+		chunks[Vector2i(int(c[0]), int(c[1]))] = null
 	for f in D.get("floors", []):                         # painted 2x floors (the terrace's and the college's paving)
 		var s := _bsprite(load(f["image"]))
 		s.position = Vector2(f["pos"][0], f["pos"][1])
 		root.add_child(s)
+
+# the painted ground is streamed: only the chunks round the camera are in memory (the whole city would be 1.2 GB of
+# textures). Chunks near the view are read in the background; one that is already in view is loaded at once.
+var chunks := {}                      # corner -> Sprite2D, or null while it is not loaded
+var chunk_wait := {}                  # corner -> path being read in the background
+var chunk_root: Node2D
+var chunk_size := 1024.0
+var chunk_at := Vector2(INF, INF)
+const CHUNK_AHEAD := 700.0            # start reading this far outside the view
+const CHUNK_KEEP := 1500.0            # let go beyond this
+
+func _stream_ground() -> void:
+	var cam := get_viewport().get_camera_2d()
+	if cam == null:
+		return
+	var vis := get_viewport().get_visible_rect().size / cam.zoom
+	var c := cam.get_screen_center_position()
+	if chunk_wait.is_empty() and c.distance_squared_to(chunk_at) < 64.0 * 64.0:
+		return
+	chunk_at = c
+	var view := Rect2(c - vis * 0.5, vis).grow(80.0)
+	for k: Vector2i in chunks:
+		var r := Rect2(Vector2(k), Vector2(chunk_size, chunk_size))
+		var s: Sprite2D = chunks[k]
+		if s != null:
+			if not r.intersects(view.grow(CHUNK_KEEP)):
+				s.queue_free(); chunks[k] = null
+			continue
+		var path := DIR + "ground/o_%d_%d.webp" % [k.x, k.y]
+		if r.intersects(view):
+			chunk_wait.erase(k)
+			_show_chunk(k, load(path))    # waits for the background read if there is one
+		elif r.intersects(view.grow(CHUNK_AHEAD)):
+			if not chunk_wait.has(k):
+				ResourceLoader.load_threaded_request(path); chunk_wait[k] = path
+			elif ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				chunk_wait.erase(k); _show_chunk(k, ResourceLoader.load_threaded_get(path))
+		elif chunk_wait.has(k) and ResourceLoader.load_threaded_get_status(chunk_wait[k]) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			ResourceLoader.load_threaded_get(chunk_wait[k]); chunk_wait.erase(k)      # turned away meanwhile: drop it
+
+func _show_chunk(k: Vector2i, tex: Texture2D) -> void:
+	var s := Sprite2D.new()
+	s.texture = tex; s.centered = false; s.position = Vector2(k)
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	chunk_root.add_child(s); chunks[k] = s
 
 # ground cache (same as World.gd): the tile ground is drawn into gc_vp round the camera only when the camera nears
 # the edge of what is drawn
@@ -191,6 +237,7 @@ func _wind(dt: float) -> void:
 func _process(dt: float) -> void:
 	if player == null:
 		return
+	_stream_ground()
 	_ground_cache_update()
 	_wind(dt)
 
@@ -199,6 +246,8 @@ func _grade() -> void:
 	var cl := CanvasLayer.new(); cl.layer = 5; add_child(cl)
 	var r := ColorRect.new(); r.mouse_filter = Control.MOUSE_FILTER_IGNORE; r.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/grade.gdshader"); r.material = m
+	if args.has("mosaic"):
+		m.set_shader_parameter("vignette", 0.0)
 	cl.add_child(r)
 	r.visible = not args.has("nograde")
 
@@ -350,17 +399,49 @@ func _player() -> void:
 	if args.has("hideplayer"):
 		sp.visible = false
 	depth.add_child(player)
+	if args.has("mosaic"):
+		_mosaic(cam)
 	if args.has("walk"):
 		Input.action_press("move_" + str(args["walk"]))
+
+func _mosaic(cam: Camera2D) -> void:
+	## --mosaic=/dir --zoom=z : photographs the whole map in overlapping screens (m_<row>_<column>.png) and quits
+	cam.top_level = true
+	cam.limit_left = -100000; cam.limit_top = -100000; cam.limit_right = 100000; cam.limit_bottom = 100000
+	await get_tree().process_frame
+	var vis := get_viewport().get_visible_rect().size / cam.zoom
+	var row := 0
+	var y := 0.0
+	while y < float(D["size"][1]):
+		var x := 0.0
+		var col := 0
+		while x < float(D["size"][0]):
+			cam.global_position = Vector2(x, y) + vis * 0.5
+			for i in 8: await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("%s/m_%d_%d.png" % [str(args["mosaic"]), row, col])
+			x += vis.x - 120.0; col += 1
+		y += vis.y - 120.0; row += 1
+	get_tree().quit()
 
 func _physics_process(dt: float) -> void:
 	var p := player.global_position
 	var step := (1.0 - FADE_TO) / FADE_TIME * dt
-	for f in fades:
-		var s: Sprite2D = f[0]
-		var target := FADE_TO if (f[1] as Rect2).has_point(p) and not args.has("nofade") else 1.0
-		if not is_equal_approx(s.modulate.a, target):
-			s.modulate.a = move_toward(s.modulate.a, target, step)
+	if fade_cells.is_empty():                             # which buildings can hide Kael, by map square
+		for f in fades:
+			var fr: Rect2 = f[1]
+			for cy in range(floori(fr.position.y / FADE_CELL), floori(fr.end.y / FADE_CELL) + 1):
+				for cx in range(floori(fr.position.x / FADE_CELL), floori(fr.end.x / FADE_CELL) + 1):
+					fade_cells.get_or_add(Vector2i(cx, cy), []).append(f)
+	for f in fade_cells.get(Vector2i((p / FADE_CELL).floor()), []):
+		if (f[1] as Rect2).has_point(p) and not args.has("nofade") and not f in fading:
+			fading.append(f)
+	for i in range(fading.size() - 1, -1, -1):
+		var s: Sprite2D = fading[i][0]
+		var target := FADE_TO if (fading[i][1] as Rect2).has_point(p) else 1.0
+		s.modulate.a = move_toward(s.modulate.a, target, step)
+		if target == 1.0 and is_equal_approx(s.modulate.a, 1.0):
+			fading.remove_at(i)
 	frame += 1
 	if args.has("shot") and frame == int(args.get("frames", "30")):
 		await RenderingServer.frame_post_draw
