@@ -15,6 +15,11 @@ extends Node2D
 ##                           --test   (collision flood-fill from the spawn)
 
 const TILE := 16
+## the city round the castle (scripts/AnvilRow.gd, data/city.json); --nocity leaves it out, the walk test runs without it
+var city: Node2D
+var with_city := false
+## where Kael starts when the scene is one of the city's places: city map px, Vector2.ZERO = his own door; INF = the castle
+@export var start_city := Vector2.INF
 ## baked static shadows (walls, buildings, player blob) are off: animated shadows will replace them
 const STATIC_SHADOWS := false
 var L: Dictionary
@@ -56,9 +61,16 @@ func _ready() -> void:
 	if not args.has("capture") and not args.has("test"):
 		_fit_window()
 	L = JSON.parse_string(FileAccess.get_file_as_string("res://data/layout.json"))
+	with_city = FileAccess.file_exists("res://data/city.json") and not args.has("nocity") and not args.has("test") and not args.has("oldground")
 	_ground()
 	_walls()
 	depth = Node2D.new(); depth.name = "Depth"; depth.z_index = 3; depth.y_sort_enabled = true; add_child(depth)
+	if with_city:
+		city = Node2D.new(); city.name = "City"
+		city.set_script(load("res://scripts/AnvilRow.gd"))
+		city.world = self
+		city.data_path = "res://data/city.json"
+		add_child(city)
 	_wall_pieces()
 	_keep_exterior()
 	_base_grass()
@@ -70,7 +82,11 @@ func _ready() -> void:
 	var mm = load("res://scripts/Minimap.gd").new()
 	mm.setup(self)
 	add_child(mm)
-	if args.has("capture"):
+	if args.has("mosaic") and city:
+		mm.visible = false
+		if args.has("zoom"): (player.get_node("Cam") as Camera2D).zoom = Vector2.ONE * float(args["zoom"])
+		city._mosaic(player.get_node("Cam"))
+	elif args.has("capture"):
 		_capture(mm)
 	elif args.has("test"):
 		_test()
@@ -224,6 +240,7 @@ var wind_t := 0.0
 var wind_strength := 1.0
 var wind_dir_x := 1.0
 var trees: Node2D
+var tree_list = null
 var plants: Node2D
 var cloud_drift := Vector2.ZERO
 var grass_drift := Vector2.ZERO
@@ -464,7 +481,9 @@ func _ground_v3() -> Node2D:
 	base.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	base.size = ws
 	base.material = m
-	if args.has("nocache"):
+	if with_city:
+		base.free()                       # the city's ground map carries the castle's grass too: one ground, no seam
+	elif args.has("nocache"):
 		root.add_child(base)
 		base.visible = not args.has("nobase")
 	else:
@@ -623,7 +642,7 @@ func _walls() -> void:
 	walls_body = _collider_level("GroundColliders", L["colliders"]["ground"], 1)
 	_collider_level("WallWalkColliders", L["colliders"]["walk"], 2)
 	var ws: Array = L["world"]
-	for e in [Rect2(-64, -64, ws[0] + 128, 64), Rect2(-64, ws[1], ws[0] + 128, 64), Rect2(-64, 0, 64, ws[1]), Rect2(ws[0], 0, 64, ws[1])]:
+	for e in [] if with_city else [Rect2(-64, -64, ws[0] + 128, 64), Rect2(-64, ws[1], ws[0] + 128, 64), Rect2(-64, 0, 64, ws[1]), Rect2(ws[0], 0, 64, ws[1])]:
 		_rect_col(walls_body, e)
 
 ## one StaticBody2D per level, one CollisionPolygon2D per section (tower / wall stretch piece)
@@ -670,9 +689,14 @@ func _player() -> void:
 	var cam := Camera2D.new(); cam.name = "Cam"; cam.position = Vector2(0, -14)
 	var ws: Array = L["world"]
 	cam.limit_left = 0; cam.limit_top = 0; cam.limit_right = int(ws[0]); cam.limit_bottom = int(ws[1])
+	if city:
+		cam.limit_left = int(city.position.x); cam.limit_top = int(city.position.y)
+		cam.limit_right = int(city.position.x + city.D["size"][0]); cam.limit_bottom = int(city.position.y + city.D["size"][1])
 	player.add_child(cam)
 	var sp0: Array = L["spawn"]
 	player.position = Vector2(sp0[0], sp0[1])
+	if city and start_city != Vector2.INF:
+		player.position = city.place(start_city)
 	if Engine.has_meta("from_holdfast"):
 		Engine.remove_meta("from_holdfast")
 		player.position = HOLDFAST_DOOR + Vector2(90, 0)   # on the drawbridge, walking out
@@ -686,6 +710,8 @@ func _player() -> void:
 	player.collision_layer = 0
 	player.collision_mask = 1
 	add_child(player)
+	if city:
+		city.player = player
 	var hl := CanvasLayer.new(); hl.layer = 11; add_child(hl)
 	hint = Label.new()
 	hint.add_theme_font_size_override("font_size", 14)
@@ -700,6 +726,9 @@ func _capture(mm) -> void:
 	if args.has("pos"):
 		var q := str(args["pos"]).split(",")
 		player.position = Vector2(float(q[0]), float(q[1]))
+	if args.has("city") and city:                    # --city=x,y: a place on the city map
+		var q := str(args["city"]).split(",")
+		player.position = city.place(Vector2(float(q[0]), float(q[1])))
 	if args.has("level"):
 		set_level(int(args["level"]))
 	if args.has("zoom"):
@@ -937,6 +966,11 @@ func _trees() -> void:
 	trees = Node2D.new()
 	trees.name = "Trees"
 	trees.set_script(load("res://scripts/Trees.gd"))
+	if city:                                     # one wood: the castle's trees and the city's
+		tree_list = JSON.parse_string(FileAccess.get_file_as_string("res://data/trees.json"))["trees"]
+		for T in city.D.get("trees", []):
+			T["x"] = float(T["x"]) + city.position.x; T["y"] = float(T["y"]) + city.position.y
+			tree_list.append(T)
 	trees.y_sort_enabled = true                  # its trees (and the plants) sort with the rest of the depth group
 	depth.add_child(trees)
 	trees.setup(self)

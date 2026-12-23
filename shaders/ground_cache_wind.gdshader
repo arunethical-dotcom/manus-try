@@ -17,6 +17,7 @@ uniform vec3 blade_ref = vec3(0.4052, 0.6289, 0.2214);           // lawn ground 
 uniform float blade_px = 6.0;                                    // tip travel in a full gust (game px)
 uniform vec2 world_size = vec2(11072.0, 6640.0);
 uniform vec2 cache_world = vec2(1536.0, 1024.0);   // world px covered by the cached picture
+uniform vec2 map_origin = vec2(0.0);               // where this ground map's corner stands in the world (the city round the castle)
 uniform vec2 cache_org = vec2(0.0);                // world position of its top-left corner
 uniform float wind_angle = 0.0;
 uniform vec2 drift = vec2(0.0);
@@ -34,7 +35,7 @@ uniform float player_push = 3.0;
 varying vec2 world;
 
 void vertex() {
-	world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+	world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy - map_origin;
 }
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -55,7 +56,7 @@ void fragment() {
 	float vi = min(floor(sel) + step(0.5, fract(sel)), 2.0);
 
 	// gusty, veering wind (shared with the clouds): fronts travel downwind, the direction swings in space and time
-	vec2 adv = gp - drift;
+	vec2 adv = gp + map_origin - drift;
 	float a = wind_angle + veer * (vnoise(adv / 700.0 + vec2(TIME * 0.05, 0.0)) * 2.0 - 1.0);
 	vec2 dir = vec2(cos(a), sin(a));
 	// gust bands ("cat's paws"): stretched across the wind, short along it, in the wind's own frame so they never
@@ -69,7 +70,7 @@ void fragment() {
 	float push = calm_px * (0.5 + 0.5 * beat) + blade_px * gust * (0.75 + 0.25 * beat);
 	vec2 flow = vec2(dir.x, dir.y * 0.35) * push;
 	float press = 0.0;
-	vec2 d = world - player_pos;
+	vec2 d = world + map_origin - player_pos;
 	float r = player_radius + 6.0 * clamp(length(player_vel) / 120.0, 0.0, 1.0);
 	float dl = length(d);
 	if (dl < r) {

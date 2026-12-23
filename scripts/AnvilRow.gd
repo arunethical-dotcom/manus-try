@@ -10,6 +10,7 @@ extends Node2D
 const FADE_TO := 0.35
 const FADE_TIME := 0.2
 @export var data_path := "res://data/anvil_row.json"     # the Market map uses the same script (scenes/Market.tscn)
+var world: Node2D = null                                 # scripts/World.gd, when the castle carries this city round it (join)
 @export var start_at := Vector2.ZERO                     # where Kael starts (scenes/Warrens.tscn, TannersReach.tscn: the city, started there)
 var DIR := "res://art/game/anvil_row/"
 
@@ -23,7 +24,34 @@ const FADE_CELL := 512.0
 var args := {}
 var frame := 0
 
+## The city round the castle: World.gd adds this node after its own depth group is there. The castle keeps its
+## coordinates, the city hangs at -castle_at; buildings go into the castle's depth group, Kael, trees, wind, clouds
+## and the picture's grade are the castle's.
+func _join() -> void:
+	args = world.args
+	D = JSON.parse_string(FileAccess.get_file_as_string(data_path))
+	DIR = str(D.get("art_dir", DIR))
+	position = -Vector2(D["castle_at"][0], D["castle_at"][1])
+	_ground()
+	depth = Node2D.new(); depth.name = "CityDepth"; depth.y_sort_enabled = true; depth.position = position
+	world.depth.add_child(depth)
+	_buildings()
+	if D.has("kael_plot"):
+		_plot()
+	_walls()
+	_collision()
+
+## a place on the city map, in world coordinates; Vector2.ZERO = Kael's door
+func place(p: Vector2) -> Vector2:
+	if p == Vector2.ZERO:
+		var k: Dictionary = D["kael_plot"]
+		p = Vector2(k["x"] + k["house_door"][0], k["y"] + k["house_door"][1] + 26)
+	return p + position
+
 func _ready() -> void:
+	if world != null:
+		_join()
+		return
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
@@ -92,9 +120,11 @@ func _ground() -> void:
 	m.set_shader_parameter("ctrl_a", load(DIR + "ground/ctrl_a.png"))
 	m.set_shader_parameter("colour_map", load(DIR + "ground/colour.png"))
 	m.set_shader_parameter("world_size", ws)
+	if D.has("castle_at"):
+		m.set_shader_parameter("noise_origin", Vector2(D["castle_at"][0], D["castle_at"][1]))
 	m.set_shader_parameter("tile_world", 512.0)
 	var base := ColorRect.new(); base.mouse_filter = Control.MOUSE_FILTER_IGNORE; base.size = ws; base.material = m
-	gc_live = base.duplicate(); gc_live.material = m; root.add_child(gc_live)
+	gc_live = base.duplicate(); gc_live.material = m; gc_live.z_index = -1; root.add_child(gc_live)
 	gc_vp = SubViewport.new(); gc_vp.disable_3d = true; gc_vp.transparent_bg = false
 	gc_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	root.add_child(gc_vp); gc_vp.add_child(base)
@@ -108,8 +138,9 @@ func _ground() -> void:
 		wm.set_shader_parameter("blades", load("res://art/game/ground3/blades.png"))
 		wm.set_shader_parameter("bend", load("res://art/game/ground3/bend.png"))
 	wm.set_shader_parameter("world_size", ws)
-	gc_sprite.material = wm; gc_sprite.visible = false; root.add_child(gc_sprite)
-	sway_mats.append(wm); gc_world = ws
+	wm.set_shader_parameter("map_origin", position)
+	gc_sprite.material = wm; gc_sprite.visible = false; gc_sprite.z_index = -1; root.add_child(gc_sprite)
+	(world.sway_mats if world != null else sway_mats).append(wm); gc_world = ws
 	chunk_root = Node2D.new(); chunk_root.name = "Chunks"; root.add_child(chunk_root)
 	chunk_size = float(G.get("chunk", 1024))
 	for c in G["overlay"]:
@@ -134,7 +165,7 @@ func _stream_ground() -> void:
 	if cam == null:
 		return
 	var vis := get_viewport().get_visible_rect().size / cam.zoom
-	var c := cam.get_screen_center_position()
+	var c := cam.get_screen_center_position() - position
 	if chunk_wait.is_empty() and c.distance_squared_to(chunk_at) < 64.0 * 64.0:
 		return
 	chunk_at = c
@@ -180,13 +211,18 @@ func _ground_cache_update() -> void:
 	if gc_vp == null or cam == null:
 		return
 	var vis := get_viewport().get_visible_rect().size / cam.zoom
-	var c := cam.get_screen_center_position()
-	var need := Rect2(c - vis * 0.5, vis)
+	var c := cam.get_screen_center_position() - position
+	var need := Rect2(c - vis * 0.5, vis).intersection(Rect2(Vector2.ZERO, gc_world))
+	if not need.has_area():
+		return
 	if gc_frames > 0:
 		gc_frames -= 1
 		if gc_frames == 0:
 			gc_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	if gc_rect.has_area() and gc_rect.grow(-GC_MARGIN * 0.35).encloses(need):
+	var e := GC_MARGIN * 0.35                              # at the map's own edge there is nothing further to draw
+	var inner := gc_rect.grow_individual(-e if gc_rect.position.x > 0.0 else 0.0, -e if gc_rect.position.y > 0.0 else 0.0,
+			-e if gc_rect.end.x < gc_world.x else 0.0, -e if gc_rect.end.y < gc_world.y else 0.0)
+	if gc_rect.has_area() and inner.encloses(need):
 		if not gc_sprite.visible and gc_frames == 0:
 			gc_sprite.visible = true
 		gc_live.visible = not gc_sprite.visible
@@ -239,7 +275,8 @@ func _process(dt: float) -> void:
 		return
 	_stream_ground()
 	_ground_cache_update()
-	_wind(dt)
+	if world == null:
+		_wind(dt)
 
 func _grade() -> void:
 	## the keep's colour grade over everything, so both maps look alike
@@ -416,7 +453,7 @@ func _mosaic(cam: Camera2D) -> void:
 		var x := 0.0
 		var col := 0
 		while x < float(D["size"][0]):
-			cam.global_position = Vector2(x, y) + vis * 0.5
+			cam.global_position = position + Vector2(x, y) + vis * 0.5
 			for i in 8: await get_tree().process_frame
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png("%s/m_%d_%d.png" % [str(args["mosaic"]), row, col])
@@ -425,7 +462,11 @@ func _mosaic(cam: Camera2D) -> void:
 	get_tree().quit()
 
 func _physics_process(dt: float) -> void:
-	var p := player.global_position
+	if player == null:
+		return
+	var p := player.global_position - position
+	if world != null and world.level == 1:                # up on the castle wall nothing of the city hides him
+		p = Vector2(-9999, -9999)
 	var step := (1.0 - FADE_TO) / FADE_TIME * dt
 	if fade_cells.is_empty():                             # which buildings can hide Kael, by map square
 		for f in fades:
@@ -443,7 +484,7 @@ func _physics_process(dt: float) -> void:
 		if target == 1.0 and is_equal_approx(s.modulate.a, 1.0):
 			fading.remove_at(i)
 	frame += 1
-	if args.has("shot") and frame == int(args.get("frames", "30")):
+	if world == null and args.has("shot") and frame == int(args.get("frames", "30")):
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(str(args["shot"]))
 		get_tree().quit()

@@ -3,7 +3,9 @@
 Wheatgate, Drovers' End, Warrens, Tanners' Reach) and the High Terrace with Scholars' Close (tools/city_src/
 high_terrace.json), joined where the city plan puts them, and the rest of the town inside the wall filled in from the
 plan: its streets, squares and pond park (a grove: no water, the user), houses in the plan's roof colours.
-The castle is not part of it: its green stays free.
+The castle stands in the middle at its real size (scripts/World.gd loads this city round it: castle (0, 0) is city
+CASTLE). It is bigger than the plan's green, so the ground north and west of it is moved outwards (warp()): the old
+city keeps its place south of it, the High Terrace goes west, the north quarter north.
 
 The old city keeps its picture: it is moved by whole ground chunks (SX, SY), so chunks nothing changed on are reused.
 
@@ -18,13 +20,27 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import market_layout as ML
 Image.MAX_IMAGE_PIXELS = None
 ROOT = ML.ROOT; SRC = os.path.join(ROOT, 'tools/city_src'); K = 10
-SX, SY = 6144, 6144                                          # where the old city's corner goes (whole 1024 px chunks)
+SX, SY = 8192, 8192                                          # where the old city's corner goes (whole 1024 px chunks)
 core = json.load(open(os.path.join(SRC, 'core.json'))); ht = json.load(open(os.path.join(SRC, 'high_terrace.json')))
 OX, OY = core['city_offset'][0] - SX, core['city_offset'][1] - SY                # this map's corner in city world px
 W, H = 26400 - OX, 20400 - OY
-HX, HY = ht['city_offset'][0] - OX, ht['city_offset'][1] - OY
+CASTLE = (5120, 1536)                                        # the castle map's corner on this map (whole 512 px tiles: the grass runs on)
+MW, MH, MN = 1680, 500, 2100                                 # the west goes this far west and north, the north quarter this far north
+HX, HY = ht['city_offset'][0] - OX - MW, ht['city_offset'][1] - OY - MH
 CW, CH_ = core['size']; TW, TH = ht['size']
-L = lambda *p: [(x * K - OX, y * K - OY) for x, y in p]                           # plan px -> this map
+
+
+def warp(x, y):
+    """plan px -> this map: the plan opened up round the castle"""
+    end = 1700 if y < 640 else 1385
+    w = min(1, max(0, (end - x) / (end - 1235)))
+    west = -MN if y <= 590 else (-MN + (MN - MH) * (y - 590) / 50 if y < 640 else (-MH if y <= 1155 else -MH * max(0, 1 - (y - 1155) / 145)))
+    east = -MN * min(1, max(0, (1000 - y) / 400))
+    v = min(1, max(0, (1385 - x) / 150))
+    return x * K - OX - MW * w, y * K - OY + west * v + east * (1 - v)
+
+
+L = lambda *p: [warp(x, y) for x, y in p]
 rnd = random.Random(7)
 Q = 4                                                                            # occupancy grid, world px per cell
 
@@ -41,8 +57,7 @@ NEW = [
  ('South Lane', 96, False, [(973, 1770), (1165, 1773), (1285, 1770), (1388, 1762)]),
  ('Wheat Street', 110, False, [(1082, 1867), (1215, 1872), (1305, 1867), (1388, 1854.5)]),
  ('Gatewell Lane', 78, False, [(1297, 1868), (1304, 1915), (1312, 1962)]),
- ('Castle Lane', 84, False, [(1246, 1014), (1300, 1016), (1345, 1022), (1378, 1046), (1392, 1090), (1387, 1150), (1383, 1198)]),
- ('North Road', 140, True, [(1621, 478), (1622, 560), (1623, 628)]),
+ ('Castle Lane', 84, False, [(1392, 1032), (1393, 1090), (1387, 1150), (1383, 1198)]),
  ('Ring Lane', 84, False, [(985, 640), (1030, 606), (1100, 580), (1200, 560), (1330, 551), (1480, 546), (1622, 545), (1780, 548), (1900, 560), (2020, 590), (2130, 635), (2220, 672), (2300, 692)]),
  ('Hill Street', 110, True, [(2322, 680), (2300, 694), (2258, 722), (2222, 790), (2200, 880), (2177, 970), (2142, 1040), (2108, 1088), (2061, 1122.5)]),
  ('Hill Street', 84, True, [(2061, 1122.5), (2020, 1143), (1960, 1168), (1884, 1190)]),
@@ -56,8 +71,14 @@ NEW = [
  ('Wall Lane', 96, False, [(2470, 1791), (2495, 1781), (2517, 1772)]),
  ('Fishers Lane', 96, False, [(2470, 1655), (2510, 1649), (2560, 1640)]),
 ]
+NEW_AT = [                                                                        # and round the castle, in this map's own px
+ ('North Road', 140, True, [(10640, 680), (10680, 1300), (10728, 1900), (10728, 2420)]),      # to the back gate
+ ('Castle Lane', 84, False, [(4780, 4618), (5080, 4660), (5190, 4900), (5215, 5600), (5180, 6400), (5160, 7000), (5290, 7480), (5650, 7840), (6300, 8150), (7000, 8250), (8300, 8262), (10728, 8262), (13000, 8272), (14700, 8300), (15840, 8440)]),
+ ('Kingsway', 200, True, [(10728, 8160), (10690, 8280), (10622, 8420)]),
+]
 SQUARES = [(895, 1285, 960, 1350), (2470, 1273, 2545, 1337)]                      # the plan's two light squares outside the old map
-KEEP = [(1330, 625), (1900, 625), (2047, 735), (2053, 970), (1960, 1050), (1290, 1050), (1185, 970), (1192, 730)]      # the castle's green
+RING = [(2380, 790), (5130, 730), (5990, 730), (8840, 790), (9870, 1090), (10700, 1680), (10960, 5120), (10960, 5560), (9900, 6260), (6780, 6290),
+        (6000, 5760), (5220, 5760), (4460, 6290), (1290, 6260), (270, 5560), (270, 5120), (530, 1680), (1350, 1090)]          # the castle wall as seen, castle px
 POND = (1262, 1240, 76, 44)                                                      # the pond park: a grove
 
 NOBLE_S = {'51_noble_townhouse_S': 6, '08_house_large_S': 5, '13_town_house_S': 3, '17_town_house_narrow_S': 2, '23_priests_house_S': 1.2}
@@ -72,13 +93,12 @@ POOR_E = {'06_house_small_E': 5, '04_house_medium_E': 3, '26_old_house_E': 3, '4
 
 def style(x, y):
     """the plan's roof colours: blue villas, orange town, tan and grey small houses"""
-    px, py = (x + OX) / K, (y + OY) / K
-    if px < 1580 and py < 1000: return 'noble'
-    if px < 2010 and py < 700: return 'town'
-    if px > 2010 and py < 1130: return 'town' if px < 2180 and py > 760 else 'poor'
-    if px > 2300 and py < 1700: return 'poor'
-    if py > 1690: return 'plain' if px > 1100 else 'town'
-    return 'town' if py > 1360 else 'plain'
+    if x < 10700 and y < 7600: return 'noble'
+    if x < 14400 and y < 2400: return 'town'
+    if x > 14400 and y < 9300: return 'town' if x < 16500 and y > 5400 else 'poor'
+    if x > 17400 and y < 15000: return 'poor'
+    if y > 14900: return 'plain' if x > 3700 else 'town'
+    return 'town' if y > 11600 else 'plain'
 
 
 KIND = {'noble': (NOBLE_S, NOBLE_E, (70, 150), (110, 240)), 'town': (TOWN_S, TOWN_E, (6, 30), (24, 80)),
@@ -90,6 +110,12 @@ def smooth(p):
     q = np.stack([np.interp(u, t, p[:, k]) for k in (0, 1)], 1); k = min(21, len(q) // 3); e = np.pad(q, ((k, k), (0, 0)), mode='reflect', reflect_type='odd')
     g = np.exp(-np.linspace(-2, 2, 2 * k + 1) ** 2); g /= g.sum()
     return np.stack([np.convolve(e[:, j], g, 'valid') for j in (0, 1)], 1)
+
+
+def dense_line(p):
+    out = []
+    for a, b in zip(p[:-1], p[1:]): out += [warp(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t) for t in np.linspace(0, 1, 5, endpoint=False)]
+    return out + [warp(*p[-1])]
 
 
 def solid(b):                                                                    # the ground a building takes
@@ -126,8 +152,11 @@ def main():
     hull, river, wood = city_wall()
     gw, gh = W // Q + 1, H // Q + 1
     gridof = lambda m: cv2.warpAffine(m, np.array([[K / Q, 0, -OX / Q], [0, K / Q, -OY / Q]], float), (gw, gh), flags=cv2.INTER_NEAREST)       # a plan mask on the occupancy grid
-    town = np.zeros(river.shape, np.uint8); cv2.fillPoly(town, [hull.astype(np.int32)], 1)
-    inside = gridof(cv2.erode(town, np.ones((19, 19), np.uint8))); river = gridof(river); woodg = gridof(wood); townw = gridof(cv2.dilate(town, np.ones((25, 25), np.uint8)))
+    wallp = np.array([warp(*q) for q in np.array(hull, float)[np.arange(0, len(hull), 1)]])
+    dense = lambda P_: np.array([warp(*(a + (b - a) * t)) for a, b in zip(P_, np.roll(P_, -1, 0)) for t in np.linspace(0, 1, 12, endpoint=False)])
+    wallp = dense(np.array(hull, float)); town = np.zeros((gh, gw), np.uint8); cv2.fillPoly(town, [(wallp / Q).round().astype(np.int32)], 1)
+    grow = lambda m, px: cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * px // Q + 1,) * 2)); shrink = lambda m, px: 1 - grow(1 - m, px)
+    inside = shrink(town, 100); townw = grow(town, 130); river = gridof(river); woodg = gridof(wood)
 
     # ---------------------------------------------------------------- streets
     road = np.zeros((H, W), np.uint8); old = np.zeros((H, W), np.uint8)
@@ -136,11 +165,11 @@ def main():
     for f in ('sq',):                                                            # the strip of the east square that the old map drew as a lane
         x0, y0 = L((2470, 1266))[0]; x1, y1 = L((2481, 1345))[0]; road |= old; road[int(y0) + 80:int(y1), int(x0):int(x1)] = 0
     lines = []; cob = [[[[x + HX, y + HY] for x, y in q], wd] for q, wd in ht['cobble_lines']]; newroad = np.zeros((H, W), np.uint8)
-    for name, wd, c, p in NEW:
-        q = smooth(L(*p)); lines.append((name, wd, q)); cv2.polylines(newroad, [q.round().astype(np.int32)], False, 1, wd)
+    for name, wd, c, p in [(n_, w_, c_, dense_line(p_)) for n_, w_, c_, p_ in NEW] + NEW_AT:
+        q = smooth(p); lines.append((name, wd, q)); cv2.polylines(newroad, [q.round().astype(np.int32)], False, 1, wd)
         if c: cob.append([q[::4].round(1).tolist() + [q[-1].round(1).tolist()], wd])
     road |= newroad
-    squares = [[q[0] + SX, q[1] + SY, q[2] + SX, q[3] + SY] for q in core['squares']] + [[*L((a, b))[0], *L((c, d))[0]] for a, b, c, d in SQUARES]
+    squares = [[q[0] + SX, q[1] + SY, q[2] + SX, q[3] + SY] for q in core['squares']] + [(lambda m: [m[0] - (c - a) * 5, m[1] - (d - b) * 5, m[0] + (c - a) * 5, m[1] + (d - b) * 5])(L(((a + c) / 2, (b + d) / 2))[0]) for a, b, c, d in SQUARES]
 
     # ---------------------------------------------------------------- the two maps' own things
     CA = 'res://art/game/anvil_row/'
@@ -163,7 +192,10 @@ def main():
     take(SX - 10, SY, SX + CW + 10, SY + CH_); take(HX, HY, HX + TW, HY + TH - 20)
     # the old map kept 20-60 px off its own edge and off the wall: open its rim again where nothing stands
     core_in = np.zeros_like(taken); cv2.rectangle(core_in, (SX // Q, SY // Q), ((SX + CW) // Q, (SY + CH_) // Q), 1, -1)
-    keepg = np.zeros_like(taken); cv2.fillPoly(keepg, [(np.array(L(*KEEP)) / Q).round().astype(np.int32)], 1); taken |= keepg
+    ring = np.array(RING, float) + CASTLE; keepg = np.zeros_like(taken); cv2.fillPoly(keepg, [(ring / Q).round().astype(np.int32)], 1); keepg = grow(keepg, 150); taken |= keepg
+    take(CASTLE[0] + 60, CASTLE[1] + 5200, CASTLE[0] + 11000, CASTLE[1] + 6690); take(CASTLE[0] + 60, CASTLE[1] + 1700, CASTLE[0] + 400, CASTLE[1] + 5600)     # open ground below the walls
+    KT = json.load(open(os.path.join(ROOT, 'data/trees.json')))['trees']                                             # and its trees outside the wall
+    for t in KT: take(t['x'] + CASTLE[0] - 110, t['y'] + CASTLE[1] - 290, t['x'] + CASTLE[0] + 110, t['y'] + CASTLE[1] + 24)
     px, py, prx, pry = POND; pc = L((px, py))[0]
     cv2.ellipse(taken, (int(pc[0] / Q), int(pc[1] / Q)), (prx * K // Q, pry * K // Q), 0, 0, 360, 1, -1)
     for b in B: take(*solid(b))
@@ -257,15 +289,18 @@ def main():
 
     # ---------------------------------------------------------------- trees
     S3 = json.load(open(os.path.join(ROOT, 'data/trees.json'))); names = list(S3['sprites'])
-    trees = [dict(t, x=round(t['x'] + HX, 1), y=round(t['y'] + HY, 1)) for t in ht['trees']]; own = len(trees)
+    ktrees = [dict(x=t['x'] + CASTLE[0], y=t['y'] + CASTLE[1], castle=True) for t in KT]
+    trees = ktrees + [dict(t, x=round(t['x'] + HX, 1), y=round(t['y'] + HY, 1)) for t in ht['trees']]; own = len(trees) - len(KT)
     busy = taken.copy(); busy[(inside == 0)] = 0; busy |= roadg
     for b in B: R = solid(b); cv2.rectangle(busy, (int(R[0]) // Q, int(R[1]) // Q), (int(R[2]) // Q, int(R[3]) // Q), 1, -1)
+    openg = roadg.copy()                                                          # no crown over a street or a square
+    for q in squares: cv2.rectangle(openg, (int(q[0]) // Q, int(q[1]) // Q), (int(q[2]) // Q, int(q[3]) // Q), 1, -1)
     F = fronts[:nf]
     def tree(x, y, k, need, force=False):
         if x < 80 or x > W - 80 or y < 60 or y > H - 20: return False
         if any((x - t['x']) ** 2 + 2.6 * (y - t['y']) ** 2 < need * need for t in trees): return False
         if not force and busy[int(y - 34) // Q:int(y + 24) // Q, int(x - 40) // Q:int(x + 40) // Q].any(): return False
-        if roadg[max(0, int(y - 330 * k)) // Q:int(y) // Q, int(x - 150 * k) // Q:int(x + 150 * k) // Q].mean() > .04: return False
+        if openg[max(0, int(y - 330 * k)) // Q:int(y) // Q + 1, max(0, int(x - 150 * k)) // Q:int(x + 150 * k) // Q].mean() > .04: return False
         if ((F[:, 0] - 60 * k < x) & (x < F[:, 2] + 60 * k) & (F[:, 3] + 4 < y) & (y - 330 * k < F[:, 3])).any(): return False             # not in front of a house
         kind = rnd.choices(['elder_oak', 'silverbark', 'weeping_heart'], (4, 5, 2))[0]; nm = rnd.choice([n for n in names if n.startswith(kind)]); base = S3['kinds'][kind]['scale']
         trees.append(dict(name=nm, kind=kind, x=round(x, 1), y=round(y, 1), flip=rnd.random() < .5, scale=round(base * k * rnd.uniform(.86, 1.08), 3), seed=rnd.randint(1, 99999))); return True
@@ -289,19 +324,20 @@ def main():
         o += tree(x, y, 1.0, 200)
         if o >= 260: break
 
+    trees = trees[len(KT):]
     # ---------------------------------------------------------------- the file
     k = dict(core['kael_plot']); k['x'] += SX; k['y'] += SY
     st = [dict(s, pts=[[p[0] + (SX if s['kind'] == 'ew' else SY), p[1] + (SY if s['kind'] == 'ew' else SX), p[2] + (SY if s['kind'] == 'ew' else SX)] for p in s['pts']]) for s in core['streets']]
     lawns = [[[x + HX, y + HY] for x, y in q] for q in ht['lawns']]
-    lawns[0] = [[round(x, 1), round(y, 1)] for x, y in L(*KEEP)]
+    lawns[0] = ring.round(1).tolist()
     lawns.append([[round(pc[0] + prx * K * math.cos(a), 1), round(pc[1] + pry * K * math.sin(a), 1)] for a in np.linspace(0, 2 * math.pi, 48)])
     sh = lambda r, dx, dy: [r[0] + dx, r[1] + dy, r[2] + dx, r[3] + dy]
-    data = dict(name='city', size=[W, H], city_offset=[OX, OY], noise_origin=[SX, SY], art_dir='res://art/game/city/', streets=st, cobble_lines=cob, squares=squares, cobbled=core['cobbled'], earth_roads=True,
-                lawns=lawns, tended_areas=[[HX - 200, -400, L((1560, 0))[0][0], HY + TH - 600, .55], [pc[0] - prx * K, pc[1] - pry * K, pc[0] + prx * K, pc[1] + pry * K, .55]],
+    data = dict(name='city', size=[W, H], city_offset=[OX, OY], noise_origin=[SX, SY], castle_at=list(CASTLE), art_dir='res://art/game/city/', streets=st, cobble_lines=cob, squares=squares, cobbled=core['cobbled'], earth_roads=True,
+                lawns=lawns, tended_areas=[[HX - 200, -400, 10400, HY + TH - 600, .55], [pc[0] - prx * K, pc[1] - pry * K, pc[0] + prx * K, pc[1] + pry * K, .55]],
                 floors=[dict(f, pos=[f['pos'][0] + HX, f['pos'][1] + HY]) for f in ht['floors']], river=[], walls=walls, walls_v=walls_v, kael_plot=k,
                 yards=[[[p[0] + SX, p[1] + SY] for p in q] for q in core.get('yards', [])],
                 districts={**{n: sh(r, SX, SY) for n, r in core['districts'].items()}, **{n: sh(r, HX, HY) for n, r in ht['districts'].items()}},
-                city_wall=[[int(x) * K - OX, int(y) * K - OY] for x, y in hull], keep_green=lawns[0], spawn=[core['spawn'][0] + SX, core['spawn'][1] + SY],
+                city_wall=wallp.round(1).tolist(), keep_green=lawns[0], spawn=[core['spawn'][0] + SX, core['spawn'][1] + SY],
                 buildings=sorted(B, key=lambda b: b['y']), trees=trees)
     json.dump(data, open(os.path.join(ROOT, 'data/city.json'), 'w'), indent=1, default=float)
     np.save('/tmp/city_road.npy', road)
@@ -324,6 +360,7 @@ def preview(D, road, path, s=8):
     im = (im * (1 - r) + np.array([170, 146, 108]) * r).astype(np.uint8)
     for q in D['squares']: cv2.rectangle(im, (int(q[0]) // s, int(q[1]) // s), (int(q[2]) // s, int(q[3]) // s), (190, 178, 152), -1)
     cv2.polylines(im, [(np.array(D['city_wall']) / s).astype(np.int32)], True, (90, 80, 70), 3); C = {}
+    cx, cy = CASTLE; k_ = np.asarray(Image.open(os.path.join(ROOT, 'art/game/minimap.png')).convert('RGB')); im[cy // s:cy // s + 830, cx // s:cx // s + 1384] = k_
     T = json.load(open(os.path.join(ROOT, 'data/trees.json')))['sprites']
     def spr(f, w, h, fl):
         k = (f, w, h, fl)

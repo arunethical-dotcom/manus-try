@@ -298,8 +298,20 @@ def main():
         col = lerp(lerp(lerp(col, DRY, smooth(golden, 0.3, 0.7) * 0.6), hexc('#5C8A38'), deepg * 0.6), hexc('#7C8A40'), moss * 0.6)
         col = cv2.GaussianBlur(col, (0, 0), 1.1)
         to8 = lambda x: (np.clip(x, 0, 1) * 255 + 0.5).astype(np.uint8)
-        Image.fromarray(np.dstack([np.clip(col, 0, 255).astype(np.uint8), to8(smooth(nq(1300, 71, 0), 0, 1))]), 'RGBA').save(os.path.join(OUTD, 'colour.png'))
-        Image.fromarray(np.dstack([to8(golden), to8(deepg), to8(moss), to8(np.zeros_like(golden))]), 'RGBA').save(os.path.join(OUTD, 'ctrl_a.png'))
+        cmap = np.dstack([np.clip(col, 0, 255).astype(np.uint8), to8(smooth(nq(1300, 71, 0), 0, 1))])
+        ctrl = np.dstack([to8(golden), to8(deepg), to8(moss), to8(np.zeros_like(golden))])
+        if 'castle_at' in D:                             # the castle's own ground, texel for texel, blended out over 720 px round it
+            kx, ky = D['castle_at'][0] // Q, D['castle_at'][1] // Q; B_ = 90
+            G3 = lambda n: np.asarray(Image.open(os.path.join(ROOT, 'art/game/ground3/%s.png' % n)).convert('RGBA')); kc, ka = G3('colour'), G3('ctrl_a'); kh, kw = kc.shape[:2]
+            ex = np.maximum(0, np.maximum(kx - np.arange(qw), np.arange(qw) - (kx + kw - 1))); ey = np.maximum(0, np.maximum(ky - np.arange(qh), np.arange(qh) - (ky + kh - 1)))
+            wt = np.clip(1 - np.hypot(ex[None, :], ey[:, None]) / B_, 0, 1); wt = (wt * wt * (3 - 2 * wt))[..., None]
+            def paste(big, small):
+                full = np.zeros_like(big); e = cv2.copyMakeBorder(small, B_, B_, B_, B_, cv2.BORDER_REFLECT_101)
+                y0, x0 = ky - B_, kx - B_; ys, xs = slice(max(0, y0), min(qh, y0 + e.shape[0])), slice(max(0, x0), min(qw, x0 + e.shape[1]))
+                full[ys, xs] = e[ys.start - y0:ys.stop - y0, xs.start - x0:xs.stop - x0]
+                return (big * (1 - wt) + full * wt + 0.5).astype(np.uint8)
+            cmap, ctrl = paste(cmap, kc), paste(ctrl, ka)
+        Image.fromarray(cmap, 'RGBA').save(os.path.join(OUTD, 'colour.png')); Image.fromarray(ctrl, 'RGBA').save(os.path.join(OUTD, 'ctrl_a.png'))
         print('maps', qw, qh)
     elif mode == 'tiles':
         k, n = int(sys.argv[2]), int(sys.argv[3])

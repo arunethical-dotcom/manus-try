@@ -14,6 +14,7 @@ uniform sampler2D ctrl_a : filter_linear;       // r golden, g deep, b moss, a e
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform vec2 world_size = vec2(11072.0, 6640.0);
 uniform float tile_world = 512.0;
+uniform vec2 noise_origin = vec2(0.0);           // the castle's corner on the city map: its ground keeps its own marks
 uniform float detail = 0.8;                    // strength of the tile marks
 uniform float bands = 16.0;                    // painted tone steps across the land's brightness
 uniform float sat = 0.90;                      // the game's colour grade adds saturation; this brings the land back to the example's
@@ -110,7 +111,7 @@ void fragment() {
 	if (wu > 0.03) d = mix(d, marks(14.0, 2.0, M_DUST, tuv, sel), wu);
 
 	// mixed land: a slow field decides where the ground is smooth and where it is painted in steps
-	float rough = smoothstep(0.62 - rough_share * 0.5, 0.78 - rough_share * 0.5, texture(noise_tex, w / 3400.0 + vec2(0.31, 0.17)).g);
+	float rough = smoothstep(0.62 - rough_share * 0.5, 0.78 - rough_share * 0.5, texture(noise_tex, (w - noise_origin) / 3400.0 + vec2(0.31, 0.17)).g);
 	float bm = band_mix * rough;
 	float rb = texture(noise_tex, (floor(w) + 0.5) / 256.0).r;      // smooth fractal noise (no per-pixel speckle)
 	float cl = dot(col, vec3(0.333));

@@ -1,8 +1,7 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://scripts/AnvilRow.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/World.gd" id="1"]
 
 [node name="ScholarsClose" type="Node2D"]
 script = ExtResource("1")
-data_path = "res://data/city.json"
-start_at = Vector2(2724, 7289)
+start_city = Vector2(3092, 8837)
