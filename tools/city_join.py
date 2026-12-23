@@ -296,7 +296,7 @@ def main():
     lawns[0] = [[round(x, 1), round(y, 1)] for x, y in L(*KEEP)]
     lawns.append([[round(pc[0] + prx * K * math.cos(a), 1), round(pc[1] + pry * K * math.sin(a), 1)] for a in np.linspace(0, 2 * math.pi, 48)])
     sh = lambda r, dx, dy: [r[0] + dx, r[1] + dy, r[2] + dx, r[3] + dy]
-    data = dict(name='city', size=[W, H], city_offset=[OX, OY], noise_origin=[SX, SY], art_dir='res://art/game/city/', streets=st, cobble_lines=cob, squares=squares, cobbled=core['cobbled'],
+    data = dict(name='city', size=[W, H], city_offset=[OX, OY], noise_origin=[SX, SY], art_dir='res://art/game/city/', streets=st, cobble_lines=cob, squares=squares, cobbled=core['cobbled'], earth_roads=True,
                 lawns=lawns, tended_areas=[[HX - 200, -400, L((1560, 0))[0][0], HY + TH - 600, .55], [pc[0] - prx * K, pc[1] - pry * K, pc[0] + prx * K, pc[1] + pry * K, .55]],
                 floors=[dict(f, pos=[f['pos'][0] + HX, f['pos'][1] + HY]) for f in ht['floors']], river=[], walls=walls, walls_v=walls_v, kael_plot=k,
                 yards=[[[p[0] + SX, p[1] + SY] for p in q] for q in core.get('yards', [])],

@@ -214,12 +214,43 @@ def paint(D, M, y0, x0, h, w):
     ys, xs = pick(np.where(mud & (dM > 3), 0.004, 0), 12); stamp(g, mud, ys, xs, [(0, 0, 0), (0, 1, 0)], np.array([hexc('#8C7A62')]))
 
     # 4. streets and squares
+    big, small = cob, lane
+    main = (cob | lane) & (1 - square) if D.get('earth_roads') else np.zeros_like(cob)      # every road is trodden earth, no paving (the user)
+    if D.get('earth_roads'): cob = np.zeros_like(cob); lane = np.zeros_like(lane)
+    whole = main if main.any() else lane
     ly, lx = np.nonzero(lane)
     if len(ly):
         g[ly, lx] = hexc('#A08A66') * (0.86 + 0.2 * N(26, 3, 30)[ly, lx, None]) + earth_at(ly, lx) * 0.8
-        dl = dist_in(lane); wl = cv2.dilate(dl, np.ones((61, 61), np.uint8)); rd = np.abs(dl - wl * 0.42); del wl
+        dl = dist_in(whole); wl = cv2.dilate(dl, np.ones((61, 61), np.uint8)); rd = np.abs(dl - wl * 0.42); del wl
         g[(rd < 1.3) & (lane > 0)] *= 0.72; g[(rd >= 1.3) & (rd < 2.4) & (lane > 0)] *= 1.08; del rd, dl
         ys2, xs2 = pick(np.where(lane > 0, 0.02, 0), 13); stamp(g, lane > 0, ys2, xs2, [(0, 0, 0), (0, 1, 1)], stone_c)
+    my, mx = np.nonzero(main)
+    if len(my):
+        dl = dist_in(whole); half = cv2.GaussianBlur(cv2.dilate(dl, np.ones((121, 121), np.uint8)), (0, 0), 12)
+        on = (main > 0) & (dl > 1.5 + 13 * N(9, 2, 37) * N(60, 2, 38) * 1.6)      # a ragged edge, trodden out into the dirt
+        my, mx = np.nonzero(on)
+        damp = smooth(WP(150, 32, 130), 0.48, 0.74)[my, mx] * np.clip(dl[my, mx] / 18, 0, 1)
+        base = hexc('#98825E') * (0.84 + 0.22 * N(30, 3, 33)[my, mx, None])
+        base = base * (1 - damp[:, None] * 0.66) + hexc('#6A543A') * damp[:, None] * 0.66
+        # wheel tracks: wide, shallow and soft, wandering, deeper where it is damp, lost at the crossings
+        cross = np.ones((H, W), np.float32)
+        if big.any() and small.any(): cross = np.where(big > 0, np.clip(dist_out(small) / 70 - 0.25, 0, 1), np.clip(dist_out(big) / 40, 0, 1))
+        cross = cross[my, mx]
+        rut = np.zeros(len(my), np.float32); lip = np.zeros(len(my), np.float32)
+        for i_, k_ in enumerate((0.30, 0.52, 0.86)):
+            r_ = (dl + (N(110, 3, 41 + i_) - 0.5) * np.where(big > 0, 22, 9) - half * k_)[my, mx]; f_ = smooth(N(80, 2, 51 + i_), 0.30, 0.62)[my, mx]
+            if i_ != 1: f_ = f_ * (big[my, mx] > 0)                               # a lane has one pair of tracks, a big road several
+            else: f_ = np.where(big[my, mx] > 0, f_, 0.35 + 0.65 * f_)
+            rut = np.maximum(rut, np.exp(-(r_ / 3.2) ** 2) * f_); lip = np.maximum(lip, np.exp(-((np.abs(r_) - 6.5) / 2.2) ** 2) * f_)
+        rut *= cross; lip *= cross
+        base *= (1 - rut * (0.20 + 0.10 * damp))[:, None] * (1 + 0.07 * lip * (1 - rut))[:, None]
+        g[my, mx] = base + earth_at(my, mx) * 1.5
+        g[on & (R(38) < 0.02)] *= 0.86
+        ys2, xs2 = pick(np.where(on, 0.012, 0), 13); stamp(g, on, ys2, xs2, [(0, 0, 0), (0, 1, 1)], stone_c)
+        edge = np.where(on & (dl < 16), 0.012, np.where(on, 0.0012, 0))           # stones kicked to the sides
+        ys2, xs2 = pick(edge, 35); stamp(g, on, ys2, xs2, [(0, 0, 3), (0, 1, 0), (0, 2, 0), (1, -1, 1), (1, 0, 0), (1, 1, 0), (1, 2, 1), (2, 0, 2), (2, 1, 2)], stone_c)
+        ys2, xs2 = pick(np.where(on & (dl < 8), 0.006, 0), 36)                    # and grass at the very edge
+        stamp(g, on, ys2, xs2, [(0, 0, 0), (-1, 0, 1), (-1, 1, 0), (-2, 0, 1)], np.array([hexc('#5E7E34'), hexc('#7C9C44')]))
     cy_, cx_ = np.nonzero(cob)
     if len(cy_):
         dcv = dist_in(cob)[cy_, cx_]
