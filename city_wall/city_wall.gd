@@ -49,7 +49,11 @@ func build() -> void:
 			s.offset = origin - s.position
 			s.region_enabled = true
 			s.region_rect = Rect2(row[4], row[5], row[6], row[7])
+			# Joined regions share a world-pixel grid. Never sample the transparent
+			# gutter or a neighbouring atlas entry at a magnified edge.
+			s.region_filter_clip_enabled = true
 			s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			s.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
 			var box := Rect2(origin, s.region_rect.size)
 			bounds = box if sprites.is_empty() else bounds.merge(box)
 			sprites.append(s)

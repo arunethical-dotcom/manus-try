@@ -16,6 +16,31 @@ func travel(p: Vector2, d: Vector2) -> bool:
 	player.global_position = p - d
 	return player.move_and_collide(2.0 * d) == null
 
+func check_wall_regions(art: Dictionary) -> void:
+	# Inspect each sprite once, including pages outside the initial viewport.
+	var count := 0
+	for i in art.pages.size():
+		var page: Dictionary = wall._pages[i]
+		var atlas := load(page.path) as Texture2D
+		check(atlas != null, "Missing atlas " + page.path)
+		if atlas == null:
+			continue
+		var bounds := Rect2(Vector2.ZERO, atlas.get_size())
+		for j in page.sprites.size():
+			var s: Sprite2D = page.sprites[j]
+			var row: Array = art.pages[i].entries[j]
+			var origin := Vector2(row[2], row[3])
+			var label := "%s at %s" % [page.path, origin]
+			check(s.region_enabled and s.region_filter_clip_enabled, "Unclipped region " + label)
+			check(s.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "Filtered edge " + label)
+			check(s.texture_repeat == CanvasItem.TEXTURE_REPEAT_DISABLED, "Wrapping " + label)
+			check(not s.centered and s.position + s.offset == origin and origin == origin.round(),
+				"Off-grid wall " + label)
+			check(s.region_rect == Rect2(row[4], row[5], row[6], row[7])
+				and bounds.encloses(s.region_rect), "Wrong region " + label)
+			count += 1
+	print(count, " wall regions checked")
+
 func run() -> void:
 	var depth := Node2D.new()
 	depth.y_sort_enabled = true
@@ -37,6 +62,7 @@ func run() -> void:
 	check(wall.get_node("WallCollision").get_child_count() == data.solids.size(), "Collision count")
 	check(wall._barriers.size() == 7, "Road gates")
 	check(art.river.size() == 2, "River crossings")
+	check_wall_regions(art)
 	var max_pages := 0
 	var count := 0
 	for t in data.towers:
