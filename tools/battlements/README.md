@@ -8,6 +8,12 @@ The game reads city_wall/city_wall.json for the measured ground solids and city_
 
 The offline kit shares an arch bay, merlon, tower, road gate and water gate. The render cache preserves the individual projected angles and depth at the joints. It packs ground-sorted regions into 18 WebP atlas pages. The game loads nearby pages and releases offscreen pages, with an extra margin for rapid camera movement. RGB uses quality 94 and alpha is lossless. The art replaces the old optional decal pass. All positions in the manifest are in world pixels. Each entry stores ground pivot, sprite origin, texture rectangle, gate flag and optional closed texture origin.
 
+## Tower connections
+
+Each ordinary wall spans two tower centres. The plan leaves 60 units at each end. The baker finds both octagons and intersects their faces with the wall and parapet lines. It spaces the arches between the two supports and keeps the merlon caps clear of the tower. Keep the 60-unit inset in plan.cjs and bake.cpp in sync.
+
+The shared model in abutment.inc builds each end from stone courses, a splayed footing, a stepped capital and a shoulder under the cornice. It uses the tower's foundation levels and the spring height of the adjacent arch. The geometry is projected with the rest of the wall before packing the regions for depth sorting. It needs no extra connector sprite or runtime node. Water gates and road openings keep their own geometry.
+
 ## Rebuild
 
 The generated art is committed. Normal gameplay needs only Godot. For regeneration install Node.js with Sharp (tested with 0.35.6), GNU C++17 and Bash. Run from the project root with a clean working tree.

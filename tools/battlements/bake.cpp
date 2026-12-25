@@ -211,13 +211,38 @@ void merlon(Axis f,double x,double y,double z){
  box(f,x,y,z+12.45,17,14.7,1.65,0xc58950);
  box(f,x,y,z+14,18,15.8,4.7,0xffe4a5,1.);
 }
-void wall(Axis f,double length,int N){
- double b=length/N;
+// Return the exposed edge of the octagon on a line parallel to the wall.
+// "side" is the signed offset from the centreline in the wall's local frame.
+double tower_edge(Axis wall,Axis tower,double side,double radius){
+ V delta=wall.p(0,side,0)-tower.o;
+ double edge=1e9;
+ for(int i=0;i<8;i++){
+  V normal=tower.at(0,0,i*pi/4).n;
+  double toward=normal.x*wall.u.x+normal.y*wall.u.y;
+  if(toward>1e-8)edge=min(edge,(radius-normal.x*delta.x-normal.y*delta.y)/toward);
+ }
+ return edge;
+}
+#include "abutment.inc"
+void wall(Axis f,double length,int N,Axis first,Axis last){
+ auto back=f.at(length,0,pi);
+ auto start=[&](int sign){return tower_edge(f,first,sign*48,78)+16.0;};
+ auto finish=[&](int sign){return length-tower_edge(back,last,-sign*48,78)-16.0;};
  for(int k:{0,1}){
-  Axis g=k?f.at(length,0,pi):f;
+  Axis g=k?back:f;
   if(g.n.y*view<=.0001)continue;
+  double left=k?length-finish(-1):start(1);
+  double right=k?length-start(-1):finish(1);
+  double b=(right-left)/N,spring=144-b*.5;
+  // Both ends are dimensioned in the same local frame as the arches.
+  Abutment{g,k?last:first,left,1}.build(spring);
+  Abutment{g,k?first:last,right,-1}.build(spring);
+  for(double l:{left-32,right}){
+   panel(g,l,l+32,48,0,83,{0x929398,GREY,32,83});
+   panel(g,l,l+32,48,83,177,{0xf6c485,STONE,32,94});
+  }
   for(int i=0;i<N;i++){
-   Axis t=g.at(i*b,0);double x=b/2.,r=x-8,h=143-r-7;
+   Axis t=g.at(left+i*b,0);double x=b/2.,r=x-8,h=spring;
    panel(t,0,b,48,0,81,{0,RUBBLE,b,81});
    panel(t,0,b,48,81,177,{0xf6c485,STONE,b,96});
    for(int j=0;j<24;j++){
@@ -232,6 +257,9 @@ void wall(Axis f,double length,int N){
    for(int j=0;j<7;j++)box(t,(j+.5)*b/7,49.5,147,6,4,6,0xf3c589);
    box(t,x,49,153,b,6,5,cream,1);
    panel(t,0,b,48.12,158,177,{0xfacd91,STONE,b,19});
+  }
+  for(int i=1;i<N;i++){
+   Axis t=g.at(left+i*b,0);double h=spring;
    for(int j=0;j<8;j++)box(t,0,49,j*10,16,6,10,j%2?0x89898b:0x7e8081,.72);
    box(t,0,49,0,20,8,8,0x6b6c6e); box(t,0,49,34,18,7,4,0x8b8d8f);
    box(t,0,49,78,18,6,5,grey);
@@ -241,15 +269,21 @@ void wall(Axis f,double length,int N){
    box(t,0,49,h-2,19,8,5,cream);
   }
  }
- int n=round((length-44)/28);
+ double b=length/N;
  for(int i=0;i<N;i++)cap(f,b*i,b*(i+1),-48,48,177,{0x838286,DECK,b,96});
  for(int sign:{-1,1}){
-  for(int i=0;i<n+2;i++){
-   double pitch=length/(n+2),x=(i+.5)*pitch;
+  // Clear the tower at the inner corners of the two merlon caps.
+  double l=tower_edge(f,first,sign*33.1,78)+10;
+  double r=length-tower_edge(back,last,-sign*33.1,78)-10;
+  int n=max(1,int(round((r-l)/28)));
+  double pitch=(r-l)/n;
+  int lo=floor((start(sign)-18-l)/pitch),hi=ceil((finish(sign)+18-l)/pitch);
+  for(int i=lo;i<hi;i++){
+   double x=l+(i+.5)*pitch;
    box(f,x,sign*41,176.9,pitch,14,10.5,0xf4c385,.65);
    box(f,x,sign*41,187.4,pitch,15,3.3,0xf9cc91,.77);
   }
-  for(int i=0;i<n;i++)merlon(f,22+(i+.5)*(length-44)/n,sign*41,190.7);
+  for(int i=0;i<=n;i++)merlon(f,l+i*pitch,sign*41,190.7);
  }
 }
 void band(Axis f,double r,double z,double h,int col,int mode=TRIM,double brightness=1){
@@ -410,7 +444,16 @@ int main(int argc,char**argv){
   for(int idx=0;idx<(int)parts.size();idx++){auto p=parts[idx];part_id=idx;
    if(p.x2<X||p.x1>X+w||p.y2<Y||p.y1>Y+h)continue;
    Axis f({p.x,p.y/.55,0},p.a);
-   if(p.type==0)wall(f,p.l,p.b);
+   if(p.type==0){
+    // plan.cjs starts and stops each straight run 60 units from each tower centre.
+    auto anchor=[&](double along){
+     V pos=f.p(along,0,0);
+     for(auto& t:parts)if(t.type==1&&hypot(pos.x-t.x,pos.y-t.y/.55)<.01)
+       return Axis({t.x,t.y/.55,0},t.a);
+     throw runtime_error("Missing end tower on wall "+to_string(p.id));
+    };
+    wall(f,p.l,p.b,anchor(-60),anchor(p.l+60));
+   }
    if(p.type==1)tower(f,int(p.l),p.b,p.c);
    if(p.type==2){
     gate(f,closed,p.b,p.l);
