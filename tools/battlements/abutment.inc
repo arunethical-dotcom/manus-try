@@ -52,41 +52,58 @@ struct Abutment {
    quad(D[j],D[j+1],point(-6,42,z+height),point(-6,42,z+height),color,1.12);
   }
  }
+ // One unbroken face per plane. Sample world elevation, never a local
+ // row count. A continuous lateral coordinate wraps around the bevels.
+ void masonry(double z0,double z1,double radius,double reach,double shoulder,
+              double depth,int tint,int kind,double offset)const{
+  double edge=joint(depth+3,radius);
+  double neck=min(shoulder-4.,max(edge+1.,-12.));
+  double station[5]={edge-1.5,neck,shoulder,reach,reach};
+  double d[5]={depth+3,depth,depth,48,44};
+  double u=offset;
+  for(int i=0;i<4;i++){
+   V a=point(station[i],d[i],z0),b=point(station[i+1],d[i+1],z0);
+   V v=b-a;double length=hypot(v.x,v.y);
+   double nx=-v.y*hand/length,ny=v.x*hand/length;
+   if(ny*view>0){
+    V up={0,0,z1-z0};
+    Mat m(tint,kind,hand*length,z1-z0,u);
+    m.level=z0;
+    quad(a,b,b+up,a+up,m,.89+.11*ny-.066*nx);
+    quad(a+up,b+up,point(-12,43,z1),point(-12,43,z1),tint,1.09);
+   }
+   u+=hand*length;
+  }
+ }
  void build(double spring)const{
-  // Flared, stepped foot and a string course carried off the tower.
-  course(0,5,83,22,13,63,0x74757b,-1,1.5);
-  const double unit=83./8;
-  for(int i=0;i<3;i++){
-   double a=max(5.,i*unit),b=min(31.,(i+1)*unit);
-   course(a,b-a,80,20-i,12-i,61-i,0x909198,i,1);
+  // Keep the pier plumb beneath the springing of the end arch. Return
+  // the backing into the octagon; only the narrow pier comes forward.
+  masonry(0,83,80,9,6,48.35,0x7e8084,ASHLAR,hand*4);
+  course(0,5,83,10,8,49.5,0x68686b);
+  course(31,3,81,9,7,49,0x555557);
+  course(34,3,82,9,7,49.6,0x75767b);
+  course(37,6,82,9.5,7,49.8,0x86878b);
+  course(43,3,81.5,9,7,49.2,0x87888b);
+  course(81,2,80,9,7,49,0x747579);
+  box(wall,x,50.2,0,20,7.5,5,0x6f7074);
+  for(int j=0;j<3;j++){
+   box(wall,x,50,5+9*j,18,7,9,j==1?0x808185:0x85868b);
+   if(j!=1)box(wall,x+hand*(j?3.6:-2.5),53.5,5+9*j,.8,.2,9,0x505154,.1);
   }
-  course(31,2,82,20,12,61,0x757680);
-  course(33,4,82,20,12,61,0xa09fa1,-1,0,1.4);
-  for(int i=3;i<8;i++){
-   double a=max(37.,i*unit),b=min(78.,(i+1)*unit),batter=(i-3)*.7;
-   course(a,b-a,80,17-batter,10-batter,58-batter,0x959699,i,.7);
-  }
-  course(78,2,81,16,10,58,0x73757c);
-  course(80,3,81,16,10,58,0xaaa8a3,-1,0,1.3);
-  // Sandstone respond and stepped impost under the arch.
-  course(83,3,78,14,9,56.5,0xe8ae6e);
-  course(86,2,78,13,8,56,0xffda95);
-  double step=(spring-6-88)/2;
-  for(int i=0;i<2;i++)course(88+i*step,step,78,10,6,54.5,0xf2bf7c,i);
-  // Two narrow fillets turn the load of the arch into the plinth.
-  for(double s:{-2.,4.}){
-   box(wall,x+hand*s,54.8,87.4,2.2,2.6,spring-92,0xfbd18c,.48);
-  }
-  course(spring-6,2,78,11,7,55,0xc8874a);
-  course(spring-4,3,78,12,8,56,0xefb673);
-  course(spring-1,4,78,14,10,57,0xffdfa0);
-  // Carry the shoulder up to the corbel table, set back from the voussoirs.
-  double upper=spring+3,dh=(146-upper)/4;
-  for(int i=0;i<4;i++)course(upper+dh*i,dh,78,-.5+i*1.45,-3+i*1.45,51,0xf6c588,i);
+  box(wall,x,50.2,32,19,7.8,3,0x626266);
+  box(wall,x,50.4,35,19,8,6,0x8a8b8e);
+  box(wall,x,50.2,41,17,7,4,0x898a8e);
+  for(int j=0;j<4;j++)box(wall,x,50,45+j*9.5,13.5,6,9.5,j%2?0x909195:0x8b8c91);
+  for(double s:{-6.,6.})box(wall,x+hand*s,53,45,2,1.3,36,0x818286,.32);
+  box(wall,x,50,80.7,15.8,7,2.3,0x797a7e);
+  box(wall,x,49,83,13.8,6,spring-83,0xeab574);
+  bonded(wall,x-6.9,x+6.9,52.03,83,spring,0xeab574,FREESTONE,-x);
+  for(int j:{-1,1})box(wall,x+j*4,52,84,1.7,2,spring-88,0xfac888);
+  box(wall,x,49,spring-5,15,7,3,0xd9945e);
+  box(wall,x,49,spring-2,19,8,5,0xffdfa0);
   course(146,2,80,6,3,53,0xc5874a);
   course(148,5,80,7,4,54,0xf2bf7c);
   box(wall,x+hand*.7,54.1,147.5,6.1,3.3,6,0xffd495);
   course(153,5,80,8,4,55,0xffdaa1);
-  for(int i=0;i<2;i++)course(158+i*9.5,9.5,78,4,1,50.5,0xf7cd8f,i);
  }
 };

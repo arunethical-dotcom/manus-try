@@ -27,13 +27,61 @@ struct Axis{
  Axis at(double x,double y,double a=0,double z=0)const{return Axis(p(x,y,z),dir()+a);}
 };
 unsigned char field[768*768*3];
-enum Mode {PLAIN,STONE,GREY,RUBBLE,DECK,ROOF,WOOD,TRIM};
+enum Mode {PLAIN,STONE,GREY,RUBBLE,DECK,ROOF,WOOD,TRIM,ASHLAR,FREESTONE};
 struct Mat{
- Col c;int m;double w,h,bias=0,gain=1;
+ Col c;int m;double w,h,bias=0,gain=1,level=0;bool single=false;double span=0;int count=0;
  Mat(int color=0,int mode=0,double width=1,double height=1,double B=0,double G=1):c(color),m(mode),w(width),h(height),bias(B),gain(G){}
  Col paint(double U,double V)const{
   double u=U*w+bias,v=V*h;
   if(m==PLAIN)return c;
+  if(m==ASHLAR||m==FREESTONE){
+   bool base=m==ASHLAR;
+   double z=v+level;
+   double rise=base?(z<32?9.:7.):9.;
+   double zero=base?(z<32?5.:46.):83.;
+   if(!base&&z>=146){
+    // Continue up through the string course, then fit two whole courses
+    // from the top of the corbel table to the walk. No sliver at the cap.
+    if(z<158){zero=146;rise=12;}
+    else if(z<177){zero=158;rise=9.5;}
+    else{zero=177;rise=67./7;}
+   }
+   double pitch=(base?160.:156.)*tan(pi/8)/(base&&z<32?2.:3.);
+   double row=(z-zero)/rise;
+   int j=floor(row);
+   double col=u/pitch+(j&1)*.5;
+   if(span>0){
+    // Set out full and half stones between the visible edges of the piers.
+    // The end supports are wider, so their exposed bays have their own length.
+    int k=clamp(int(floor(u/span)),0,count-1);
+    double a=span*k+(k==0?17:9.5),b=span*(k+1)-(k==count-1?17:9.5);
+    if(base){
+     pitch=(b-a)*.5;
+     col=(u-a)/pitch+2*k+.5*(j&1);
+    }else{
+     pitch=span/3;
+     col=u/pitch+.5*(j&1);
+    }
+   }
+   if(single)col=.5;
+   int i=floor(col);
+   double x=frac(col)*pitch,y=frac(row)*rise;
+   double a=min(x,pitch-x),b=min(y,rise-y);
+   double edge=min({a,b,(a+b-.87)*.707})+.09*noise(floor(u),floor(z));
+   double variation=noise(i+33,j+14);
+   double grain=.115*per(u*.64,z*.64)+.092*per(u*.131,z*.165)+.076*noise(floor(u*4),floor(z*4));
+   if(base){
+    double q=per(u*.27+2,z*.34)+.72*per(u*.54,z*.47);
+    grain+=q*.092;
+   }
+   Col rock=c*(.998+grain+.117*variation);
+   if(edge<.39)return rock*(base?.55:.57);
+   if(edge<1.24){
+    bool lit=(b<a?y>rise*.5:x<pitch*.5);
+    return lit?rock*1.13+Col(15,16,16):rock*.855;
+   }
+   return rock*(.998+.018*sat(edge/2));
+  }
   if(m==RUBBLE){
    int x=clamp(int(frac(U*.39+.082)*767),0,767),y=clamp(int(((1.-V)*.49+.26)*767),0,767);
    unsigned char *p=field+3*(y*768+x);
@@ -112,6 +160,11 @@ double facing(Axis F){double x=F.n.x*view,y=F.n.y*view;return .898+.102*abs(y)-.
 void panel(Axis F,double l,double r,double y,double z,double t,Mat m,double val=1){
  if(F.n.y*view<.000001)return;
  quad(F.p(l,y,z),F.p(r,y,z),F.p(r,y,t),F.p(l,y,t),m,val*facing(F));
+}
+void bonded(Axis g,double l,double r,double d,double low,double high,int color,int kind,double origin=0,double bay=0,int count=0){
+ Mat m(color,kind,r-l,high-low,l+origin);
+ m.level=low;m.span=bay;m.count=count;m.single=r-l<18;
+ panel(g,l,r,d,low,high,m);
 }
 void cap(Axis F,double l,double r,double a,double b,double z,Mat m){quad(F.p(l,a,z),F.p(r,a,z),F.p(r,b,z),F.p(l,b,z),m);}
 void box(Axis F,double x,double y,double z,double w,double d,double h,int C,double bevel=.75){
@@ -237,33 +290,33 @@ void wall(Axis f,double length,int N,Axis first,Axis last){
   // Both ends are dimensioned in the same local frame as the arches.
   Abutment{g,k?last:first,left,1}.build(spring);
   Abutment{g,k?first:last,right,-1}.build(spring);
-  for(double l:{left-32,right}){
-   panel(g,l,l+32,48,0,83,{0x929398,GREY,32,83});
-   panel(g,l,l+32,48,83,177,{0xf6c485,STONE,32,94});
-  }
+  for(double l:{left-32,right})
+   panel(g,l,l+32,48,0,83,{0x818286,ASHLAR,32,83,l});
+  bonded(g,left-32,right+32,48,81,177,0xf6c485,FREESTONE,-left,b,N);
   for(int i=0;i<N;i++){
    Axis t=g.at(left+i*b,0);double x=b/2.,r=x-8,h=spring;
    panel(t,0,b,48,0,81,{0,RUBBLE,b,81});
-   panel(t,0,b,48,81,177,{0xf6c485,STONE,b,96});
    for(int j=0;j<24;j++){
     double a=pi*j/24.,d=pi*(j+1)/24.;
-    auto Q=[&](double u,double R){double X=x+R*cos(u),Z=h+R*sin(u);return vertex(t.p(X,48.028,Z),X/b,(Z-81)/96.);};
-    Mat stone(0xf6c485,STONE,b,96);
+    auto Q=[&](double u,double R){double X=x+R*cos(u),Z=h+R*sin(u);return vertex(t.p(X,48.028,Z),X/b,(Z-83)/94.);};
+    Mat stone(0xf6c485,FREESTONE,b,94,i*b);stone.level=83;stone.span=b;stone.count=N;
     for(int m=0;m<8;m++){double r1=r-8+m,r2=r1+1;double br=facing(t)*(1-.34*pow((m+.5)/8.,2));tri(Q(a,r1),Q(d,r1),Q(d,r2),stone,br);tri(Q(a,r1),Q(d,r2),Q(a,r2),stone,br);}
    }
    arch(t,x,48,83,h,r,7,false);
+
    box(t,x,48.3,79.8,b,2,3.5,0x8b8a87,.46);
    box(t,x,48.6,144,b,2,3.5,0xc3834a,.7);
    for(int j=0;j<7;j++)box(t,(j+.5)*b/7,49.5,147,6,4,6,0xf3c589);
    box(t,x,49,153,b,6,5,cream,1);
-   panel(t,0,b,48.12,158,177,{0xfacd91,STONE,b,19});
+   bonded(t,0,b,48.12,158,177,0xfacd91,FREESTONE,i*b,b,N);
   }
   for(int i=1;i<N;i++){
    Axis t=g.at(left+i*b,0);double h=spring;
    for(int j=0;j<8;j++)box(t,0,49,j*10,16,6,10,j%2?0x89898b:0x7e8081,.72);
    box(t,0,49,0,20,8,8,0x6b6c6e); box(t,0,49,34,18,7,4,0x8b8d8f);
    box(t,0,49,78,18,6,5,grey);
-   for(int j=0;j<3;j++)box(t,0,49,82+j*(h-82)/3,13.8,6,(h-82)/3,0xeab574);
+   box(t,0,49,83,13.8,6,h-83,0xeab574);
+   bonded(t,-6.9,6.9,52.03,83,h,0xeab574,FREESTONE,0);
    for(int j:{-1,1})box(t,j*4,52,84,1.7,2,h-88,0xfac888);
    box(t,0,49,h-5,15,7,3,0xd9945e);
    box(t,0,49,h-2,19,8,5,cream);
@@ -289,7 +342,8 @@ void wall(Axis f,double length,int N,Axis first,Axis last){
 void band(Axis f,double r,double z,double h,int col,int mode=TRIM,double brightness=1){
  double w=r*tan(pi/8);
  for(int j=0;j<8;j++){Axis g=f.at(0,0,j*pi/4);
- panel(g,-w,w,r,z,z+h,{col,mode,w*2,h,0,brightness});
+ if(mode==ASHLAR||mode==FREESTONE)bonded(g,-w,w,r,z,z+h,col,mode,w);
+ else panel(g,-w,w,r,z,z+h,{col,mode,w*2,h,0,brightness});
  quad(g.p(-w,r,z+h),g.p(w,r,z+h),g.p(w*.82,r*.82,z+h),g.p(-w*.82,r*.82,z+h),col,1.14);
  }
 }
@@ -298,15 +352,34 @@ void crown(Axis f,double r,double z,double h,int col){
  band(f,r,z,h,col);
  band(f,r+.1,z,h*.18,col,PLAIN,.68);band(f,r+.15,z+h-1.1,1.2,col,PLAIN,1.22);
 }
+// Octagonal foundations. The fine courses above the ledge and heavy
+// foot stones below it each wrap the full circumference in running bond.
+void tower_foot(Axis f){
+ band(f,80,0,83,0x898a8e,ASHLAR);
+ crown(f,83,0,5,0x737579);
+ band(f,81,31,3,0x49484b);
+ band(f,82,34,3,0x737479);
+ band(f,82.4,37,5,0x8a8b8f);
+ band(f,82.5,42,1,0xa7a8aa);
+ band(f,81.6,43,2.5,0x898a8e);
+ band(f,81.7,45.5,.65,0xadaeb0);
+ band(f,80.2,81,2,0x757579);
+}
 void tower(Axis f,int passage,int gateSide=0,bool river=false){
  if(river){band(f,100,-11,13,0x77777a);crown(f,101,-4,5,0x9c9b99);for(int j=0;j<8;j++){Axis a=f.at(0,0,j*pi/4);cap(a,-40,40,69,98,1.2,{0x8a8988,GREY,80,29});}}
- band(f,80,0,83,0x969799,GREY);
- crown(f,83,0,5,0x696a6d);crown(f,82,31,6,0x969798);crown(f,81,78,5,0x929497);
- band(f,78,83,183,sand,STONE);
+ tower_foot(f);
+ band(f,78,83,183,sand,FREESTONE);
  crown(f,80,146,6,0xf1c185);crown(f,80,244,6,0xf5c58a);
  for(int i=0;i<8;i++){
   Axis g=f.at(0,0,i*pi/4);
   if(g.n.y*view<1e-6)continue;
+  for(double sign:{-1.,1.}){
+    double u=sign*(78*tan(pi/8)-1.75);
+    for(int row=0;row<7;row++)box(g,u,78.24,83+row*9,3.1,1.35,9,0xffd99a,.32);
+    double levels[]={152,158,167.5,177,177+67./7,177+134./7,177+201./7,177+268./7,177+335./7,177+402./7,244};
+    for(int row=0;row<10;row++)box(g,u,78.24,levels[row],3.1,1.35,levels[row+1]-levels[row],0xffd69b,.32);
+    for(int row=0;row<5;row++)box(g,sign*(80*tan(pi/8)-1.65),80.15,46+row*7,3,1.2,7,0x909196,.32);
+   }
   if(i==0){
    double offset=0;
    arch(g,offset,83.4,0,35,14.5,5.5,true,true);
@@ -319,7 +392,7 @@ void tower(Axis f,int passage,int gateSide=0,bool river=false){
    box(g,0,79,177,50,6,2.2,0xebe0c2);
    box(g,0,78.6,237,56,4,4,0xf1bf7b);
   }
-  if(!(i%2)&&!hole){
+  if(!(i%2)&&!hole&&(gateSide||river||i!=4)){
    for(int z:{96,181}){
     if(gateSide&&i!=0&&i!=4)continue;
     if(i==4&&passage!=0&&(passage==72||passage==36))continue;
@@ -354,7 +427,7 @@ void gate(Axis f,bool closed,bool side,double extent){
   double y=51;
   for(int k:{-1,1}){
    double extra=side?(extent-160)*.5:0;double x=k*(104+extra);
-   panel(g,x-46-extra,x+46+extra,y,0,83,{grey,GREY,92,83});panel(g,x-46-extra,x+46+extra,y,83,167,{sand,STONE,92,84});
+   panel(g,x-46-extra,x+46+extra,y,0,83,{grey,GREY,92,83});bonded(g,x-46-extra,x+46+extra,y,83,167,sand,FREESTONE);
    box(g,x,y,79,92+2*extra,4,5,0xaba3a0);
    Axis inset=g.at(k*58,0,k*pi/2);
    panel(inset,-51,51,0,0,93,{0x726d72,GREY,102,93,0,.89});
@@ -364,7 +437,7 @@ void gate(Axis f,bool closed,bool side,double extent){
    double t=pi*i/32,s=pi*(i+1)/32;
    double a=r*cos(s),b=r*cos(t),z=h+r*sin(s),Z=h+r*sin(t);
    auto Q=[&](double x,double k){return vertex(g.p(x,y,k),(x+58)/116.,(k-83)/84.);};
-   Mat stone(sand,STONE,116,84);
+   Mat stone(sand,FREESTONE,116,84,-58);stone.level=83;
    tri(Q(a,z),Q(b,Z),Q(b,167),stone,facing(g));tri(Q(a,z),Q(b,167),Q(a,167),stone,facing(g));
    quad(g.p(a,-y,z),g.p(b,-y,Z),g.p(b,y,Z),g.p(a,y,z),0x826850);
   }
@@ -387,7 +460,7 @@ void gate(Axis f,bool closed,bool side,double extent){
    }
   }
   if(side){box(g,0,51.2,156,extent*2-40,4,5,0xdfaa68);continue;}
-  panel(g,-120,120,51,167,237,{sand,STONE,240,70});
+  bonded(g,-120,120,51,167,237,sand,FREESTONE);
   box(g,0,52,164,240,6,6,0xf8cf92);box(g,0,52,225,240,6,6,cream);
   for(int i=-2;i<=2;i++){
    double x=i*30;
