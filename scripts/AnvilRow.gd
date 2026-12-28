@@ -271,6 +271,11 @@ func _wind(dt: float) -> void:
 		m.set_shader_parameter("player_vel", player.velocity)
 
 func _process(dt: float) -> void:
+	if not _shop_clock_override and not _shutters.is_empty():
+		_shop_poll -= dt
+		if _shop_poll <= 0.0:
+			_shop_poll = 1.0
+			_show_shutters(Time.get_time_dict_from_system().hour)
 	if player == null:
 		return
 	_stream_ground()
@@ -287,6 +292,37 @@ func _grade() -> void:
 		m.set_shader_parameter("vignette", 0.0)
 	cl.add_child(r)
 	r.visible = not args.has("nograde")
+
+# Hatch rectangles in the original 2x PNG coordinates.
+const SHOP_HATCHES := {
+	"37_bakery_S.png": Rect2(173, 360, 279, 140),
+	"30_chandler_shop_S.png": Rect2(169, 397, 222, 107),
+}
+var _shutters: Array[Sprite2D] = []
+var _shop_clock_override := false
+var _shop_poll := 0.0
+
+# An in-game clock can call this on hour changes instead of using device time.
+func set_shop_hour(hour: int) -> void:
+	_shop_clock_override = true
+	_show_shutters(hour)
+
+func _show_shutters(hour: int) -> void:
+	for shutter in _shutters:
+		shutter.visible = hour >= 20 or hour < 6
+
+func _add_shutter(s: Sprite2D, hatch: Rect2) -> void:
+	var board := Sprite2D.new()
+	board.name = "ShopShutter"
+	board.texture = preload("res://art/game/shop_shutter.png")
+	board.centered = false
+	board.scale = hatch.size / board.texture.get_size()
+	board.flip_h = s.flip_h
+	if s.flip_h:
+		hatch.position.x = s.texture.get_width() - hatch.end.x
+	board.position = s.offset + hatch.position
+	s.add_child(board)
+	_shutters.append(board)
 
 func _buildings() -> void:
 	for b in D["buildings"]:
@@ -314,6 +350,8 @@ func _buildings() -> void:
 			s.offset = Vector2(-eaves * 2.0, -float(b["base"]) * 2.0)  # the eaves stick out left of the footprint
 			if b.get("flip", false):                           # a mirrored house, for variety
 				s.flip_h = true
+			if SHOP_HATCHES.has(b["sprite"]):
+				_add_shutter(s, SHOP_HATCHES[b["sprite"]])
 			h.add_child(s)
 			fades.append([s, fr])
 		if b.has("solids"):                                    # measured ground shapes: [x0, y0, x1, y1] from the corner
@@ -322,6 +360,11 @@ func _buildings() -> void:
 		else:
 			_wall(h, Rect2(0, -float(b["fd"]), b["fw"], b["fd"]))
 		depth.add_child(h)
+	if not _shutters.is_empty():
+		if args.has("hour"):
+			set_shop_hour(posmod(int(args["hour"]), 24))
+		else:
+			_show_shutters(Time.get_time_dict_from_system().hour)
 
 func _bsprite(tex: Texture2D) -> Sprite2D:
 	var s := Sprite2D.new()
