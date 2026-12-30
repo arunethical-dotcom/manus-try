@@ -295,8 +295,9 @@ func _grade() -> void:
 
 # Hatch rectangles in the original 2x PNG coordinates.
 const SHOP_HATCHES := {
-	"37_bakery_S.png": Rect2(173, 360, 279, 140),
-	"30_chandler_shop_S.png": Rect2(169, 397, 222, 107),
+	"21_market_shop_S.png": Rect2(179, 320, 205, 52),
+	"37_bakery_S.png": Rect2(272, 427, 242, 100),
+	"30_chandler_shop_S.png": Rect2(42, 417, 282, 86),
 }
 var _shutters: Array[Sprite2D] = []
 var _shop_clock_override := false
