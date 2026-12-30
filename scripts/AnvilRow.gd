@@ -325,7 +325,76 @@ func _add_shutter(s: Sprite2D, hatch: Rect2) -> void:
 	s.add_child(board)
 	_shutters.append(board)
 
+# World pixels at 1/2 texture scale: left and right wall edges, ground line.
+# The roof can overhang the walkable area. Keep the original plot depth.
+const HOUSE_WALLS := {
+	"03_house_medium_N.png": Vector3(14, 295, 327.5),
+	"07_house_small_N.png": Vector3(12.5, 303.5, 232),
+	"08_house_large_N.png": Vector3(14.5, 388, 352),
+	"14_town_house_N.png": Vector3(10.5, 305, 397),
+	"25_old_house_N.png": Vector3(7.5, 299, 330.5),
+	"39_timber_house_S.png": Vector3(17, 302.5, 395.5),
+	"42_warren_tenement_S.png": Vector3(22.5, 237, 344.5),
+}
+
+# Index the original plots before fitting any houses so draw order cannot
+# affect the space each neighbour receives. Each entry owns half a free gap.
+func _house_plots() -> Dictionary:
+	var rows := {}
+	for b in D["buildings"]:
+		var plot := Rect2(b.x, b.y - b.fd, b.fw, b.fd)
+		if b.sprite == "42_warren_tenement_S.png":
+			# The old tenement had a detached laundry line and barrel.
+			plot.position.x -= 7
+			plot.size.x += 7
+		elif b.has("solids"):
+			for r in b.solids:
+				plot = plot.merge(Rect2(b.x + r[0], b.y + r[1], r[2] - r[0], r[3] - r[1]))
+		for row in range(floori(plot.position.y / 256), floori(plot.end.y / 256) + 1):
+			rows.get_or_add(row, []).append(plot)
+	return rows
+
+func _fit_house(b: Dictionary, s: Sprite2D, rows: Dictionary) -> void:
+	var wall: Vector3 = HOUSE_WALLS[b.sprite]
+	var start := -7.0 if b.sprite == "42_warren_tenement_S.png" else 0.0
+	var left: float = b.x + start
+	var right: float = b.x + b.fw
+	var target := wall.y - wall.x
+	var extra := maxf(0, target - (right - left))
+	var west := extra
+	var east := extra
+	# Leave at least 20 px between walls for Kael's 12 px collider.
+	# In already narrower alleys neither wall can expand into the gap.
+	for row in range(floori((b.y - b.fd) / 256.0), floori(b.y / 256.0) + 1):
+		for p: Rect2 in rows[row]:
+			if p.end.y <= b.y - b.fd or p.position.y >= b.y:
+				continue
+			if p.get_center().x < left:
+				west = minf(west, maxf(0, (left - p.end.x - 20) * 0.5))
+			elif p.get_center().x > right:
+				east = minf(east, maxf(0, (p.position.x - right - 20) * 0.5))
+	var grow := minf(extra, west + east)
+	var x := start - clampf(grow * 0.5, grow - east, west)
+	var width := right - left + grow
+	var factor := width / target
+	var size := s.texture.get_size() * 0.5
+	var inset := size.x - wall.y if s.flip_h else wall.x
+	s.scale.x = factor * 0.5
+	s.offset = Vector2((x / factor - inset) * 2, -wall.z * 2)
+	b.solids = [[x, -float(b.fd), x + width, 0]]
+	b.sw = size.x * factor
+	b.sh = size.y
+	b.base = wall.z
+	b.eaves = inset * factor - x
+	b.fade = [b.x - b.eaves, b.y - b.base, b.x - b.eaves + b.sw, b.y - b.fd]
+	if b.sprite == "42_warren_tenement_S.png":
+		for effect in b.get("effects", []):
+			if effect.kind == "smoke":
+				effect.x = (size.x - 164 if s.flip_h else 164) * factor - b.eaves
+				effect.y = 4 - wall.z
+
 func _buildings() -> void:
+	var plots := _house_plots()
 	for b in D["buildings"]:
 		var h := Node2D.new()
 		h.name = "%s_%d_%d" % [b["sprite"].get_basename(), int(b["x"]), int(b["y"])]
@@ -351,6 +420,9 @@ func _buildings() -> void:
 			s.offset = Vector2(-eaves * 2.0, -float(b["base"]) * 2.0)  # the eaves stick out left of the footprint
 			if b.get("flip", false):                           # a mirrored house, for variety
 				s.flip_h = true
+			if HOUSE_WALLS.has(b.sprite):
+				_fit_house(b, s, plots)
+				fr = Rect2(b.x - b.eaves, b.y - b.base, b.sw, b.base - b.fd)
 			if SHOP_HATCHES.has(b["sprite"]):
 				_add_shutter(s, SHOP_HATCHES[b["sprite"]])
 			h.add_child(s)
