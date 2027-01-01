@@ -41,9 +41,11 @@ func _join() -> void:
 	_walls()
 	_collision()
 
-## a place on the city map, in world coordinates; Vector2.ZERO = Kael's door
+## A zero start uses the house door when present, otherwise the city spawn.
 func place(p: Vector2) -> Vector2:
-	if p == Vector2.ZERO:
+	if p == Vector2.ZERO and not D.has("kael_plot"):
+		p = Vector2(D["spawn"][0], D["spawn"][1])
+	elif p == Vector2.ZERO:
 		var k: Dictionary = D["kael_plot"]
 		p = Vector2(k["x"] + k["house_door"][0], k["y"] + k["house_door"][1] + 26)
 	return p + position
