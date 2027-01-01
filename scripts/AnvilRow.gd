@@ -328,6 +328,13 @@ func _add_shutter(s: Sprite2D, hatch: Rect2) -> void:
 # World pixels at 1/2 texture scale: left and right wall edges, ground line.
 # The roof can overhang the walkable area. Keep the original plot depth.
 const HOUSE_WALLS := {
+	"05_house_medium_W.png": Vector3(23.5, 303.5, 397),
+	"06_house_small_W.png": Vector3(11.5, 246.5, 259),
+	"08_house_large_W.png": Vector3(9, 246, 410),
+	"16_town_house_W.png": Vector3(14.5, 277, 378),
+	"27_old_house_W.png": Vector3(15.5, 235.5, 351),
+	"51_noble_townhouse_S.png": Vector3(12, 325.5, 339),
+	"53_noble_townhouse_E.png": Vector3(7, 316.5, 407),
 	"03_house_medium_N.png": Vector3(14, 295, 327.5),
 	"07_house_small_N.png": Vector3(12.5, 303.5, 232),
 	"08_house_large_N.png": Vector3(14.5, 388, 352),
@@ -392,6 +399,14 @@ func _fit_house(b: Dictionary, s: Sprite2D, rows: Dictionary) -> void:
 			if effect.kind == "smoke":
 				effect.x = (size.x - 164 if s.flip_h else 164) * factor - b.eaves
 				effect.y = 4 - wall.z
+	elif b.sprite == "51_noble_townhouse_S.png":
+		# Smoke entries are ordered by chimney in the unflipped artwork.
+		var chimney := 86.5
+		for effect in b.get("effects", []):
+			if effect.kind == "smoke":
+				effect.x = (size.x - chimney if s.flip_h else chimney) * factor - b.eaves
+				effect.y = 2 - wall.z
+				chimney = 260.0
 
 func _buildings() -> void:
 	var plots := _house_plots()
